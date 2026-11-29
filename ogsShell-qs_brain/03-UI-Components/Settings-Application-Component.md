@@ -14,7 +14,7 @@ status: active
 # Settings Application & Unified Configuration Hub (`settings_app/`)
 
 > [!NOTE]
-> `[[Apple-HIG-Minimal-Design-System]]` ve `[[Style-Design-Tokens]]` rehberliğinde tamamen yenilenen bağımsız **Sistem Ayarları** uygulaması (`980×680`, `app-id: ogs-settings`): gruplu sol menü, anlık Türkçe arama, kaymayan yüzer toast bildirimleri, `Loader` tabanlı hızlı sayfa geçişleri ve **boş yer tutucu içermeyen 9 eksiksiz ayar sayfası**.
+> `[[Apple-HIG-Minimal-Design-System]]` ve `[[Style-Design-Tokens]]` rehberliğinde tamamen yenilenen bağımsız **Sistem Ayarları** uygulaması (varsayılan `980×680`, dinamik boyutlandırılabilir, `app-id: ogs-settings`): gruplu sol menü, anlık Türkçe arama, canlı yazı boyutu/yoğunluk ölçeklemesi, kaymayan yüzer toast bildirimleri, `Loader` tabanlı hızlı sayfa geçişleri ve **boş yer tutucu içermeyen 10 eksiksiz ayar sayfası**.
 
 ---
 
@@ -23,10 +23,10 @@ status: active
 * **Gruplu Sol Kenar Çubuğu (`244px`):**
   * Üstte anlık anahtar kelime araması (`"Ayar ara..."` — başlık, alt başlık ve Türkçe etiketlerde canlı filtreleme).
   * Alt kısımda aktif tema rengi ve sunum formatı (`Dynamic Notch` / `Dynamic Island`) özet kartı.
-  * **3 Net Kategori Grubu (9 Tam Çalışan Sayfa):**
+  * **3 Net Kategori Grubu (10 Tam Çalışan Sayfa):**
     * **Kabuk ve Görünüm:** `Görünüm ve Tema` (`AppearancePage`), `Ada ve Çentik` (`IslandPage`), `Kilit Ekranı` (`LockScreenPage`), `Hyprland` (`HyprlandPage`)
     * **Bağlantı ve Donanım:** `Ağ ve DNS` (`NetworkPage`), `Bluetooth` (`BluetoothPage`), `Ses` (`SoundPage`)
-    * **Sistem:** `Bildirimler` (`NotificationsPage`), `Klavye ve Sistem` (`SystemPage`)
+    * **Sistem:** `Bildirimler` (`NotificationsPage`), `Klavye ve Sistem` (`SystemPage`), `Uygulama Ayarları` (`AppSettingsPage`)
 * **Sağ İçerik Alanı:** Sayfa ikonu, başlık ve 1 satırlık sade Türkçe açıklama başlığı + `Loader.setSource(url, { "ipc": ipcService })` ile `Component.onCompleted` öncesinde IPC bağlantısının sağlanması (sayfa geçişlerinde ayarların varsayılana dönmesini engeller; `HyprlandPage` ayrıca kapanışta bekleyen debounce kayıtlarını anında diske yazar) + sağ altta düzeni bozmayan yüzer geri bildirim kapsülü (`showToast`).
 
 ---
@@ -51,6 +51,7 @@ status: active
 7. **`SoundPage.qml`:** Canlı PipeWire çıkış kaydırıcısı + hızlı seviye presetleri (`%25–%150`), `%150` ses yükseltme (`auto-clamp`), akustik geri bildirim ve köşe OSD ayarları.
 8. **`NotificationsPage.qml`:** `[[Notification-Service]]` DND modu, kart görünürlüğü/süresi, geçmiş temizleme ve uygulama filtre kuralları.
 9. **`SystemPage.qml`:** `[[Keyboard-Service]]` klavye dili değiştirici, `[[Currency-Service]]` döviz çevirici ayarları ve `ogsShell` yeniden yükleme / kilitleme hızlı işlemleri.
+10. **`AppSettingsPage.qml`:** Canlı tipografi/yoğunluk önizleme kartı, hızlı yazı boyutu presetleri (`%90`–`%125`) + `%85`–`%135` hassas ölçek kaydırıcısı (`Config.appFontSize`), arayüz yoğunluğu (`Sıkı` / `Dengeli` / `Geniş`), kenar çubuğu genişliği (`200–320px`), pencere köşe yuvarlatması ve başlangıç boyutu, arama/durum kartı/alt metin görünürlüğü, son açık sekmeyi hatırlama ve tek tıkla sıfırlama (`config.json` -> `settings_app`).
 
 ---
 

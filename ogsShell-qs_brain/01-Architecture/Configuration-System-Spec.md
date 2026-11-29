@@ -211,6 +211,22 @@ The configuration system continuously watches both locations using a real-time e
         "show_power": { "type": "bool", "default": true, "description": "Shows bottom-right circular session action buttons (Suspend, Reboot, Poweroff)" },
         "pam_config": { "type": "string", "default": "login", "description": "PAM service profile under /etc/pam.d/ used by PamContext" }
       }
+    },
+    "settings_app": {
+      "type": "object",
+      "properties": {
+        "font_scale": { "type": "number", "default": 1.0, "description": "Global typography scale multiplier (0.85 - 1.35) for the standalone Settings App" },
+        "density": { "type": "string", "enum": ["compact", "comfortable", "spacious"], "default": "comfortable", "description": "Row height and padding density preset in the Settings App" },
+        "sidebar_width": { "type": "integer", "default": 244, "description": "Left navigation sidebar width in pixels (200 - 320)" },
+        "window_radius": { "type": "integer", "default": 12, "description": "Outer corner radius of the Settings App window (0 - 24)" },
+        "window_width": { "type": "integer", "default": 980, "description": "Default startup width of the Settings App window (840 - 1400)" },
+        "window_height": { "type": "integer", "default": 680, "description": "Default startup height of the Settings App window (560 - 960)" },
+        "show_search": { "type": "bool", "default": true, "description": "Shows or hides the sidebar instant search box" },
+        "show_status_card": { "type": "bool", "default": true, "description": "Shows or hides the bottom theme/form-factor summary card in the sidebar" },
+        "show_subtitles": { "type": "bool", "default": true, "description": "Shows or hides helper subtitle descriptions across settings rows and headers" },
+        "remember_last_page": { "type": "bool", "default": true, "description": "Restores the last visited settings category upon relaunching the app" },
+        "last_page": { "type": "string", "default": "appearance", "description": "Category ID of the last opened settings page" }
+      }
     }
   }
 }

@@ -27,7 +27,8 @@ status: active
 * **Üst Notch / Island Parola Merkezi:** `shell/components/lockscreen/LockScreenAuthNotch.qml`
 * **Kök Bağlantı:** `shell/shell.qml` (`WlSessionLock` + `WlSessionLockSurface`)
 * **Tetikleyiciler:**
-  * CLI: `ogsshell lock` (`scripts/ogsshell.sh` $\to$ `open_app {"app": "lock"}`)
+  * Hyprland Kısayolu: `SUPER + SHIFT + L` (`~/.config/hypr/lua/core/apps.lua` -> `apps.lock` & `~/.config/hypr/lua/core/keybinds.lua` -> `~/.config/ogsShell/ogsshell.sh lock`)
+  * CLI: `ogsshell lock` / `ogsshell lockscreen` (`scripts/ogsshell.sh` `cmd_lock` $\to$ `open_app {"app": "lock"}`; ogsShell aktif değilse güvenlik yedeği olarak `hyprlock` çalıştırır)
   * Komut Paleti: `[[Bottom-Command-Notch]]` üzerinden `:lock` komutu
 
 ---
@@ -59,7 +60,7 @@ stateDiagram-v2
 ```
 
 * **`LOCKED_IDLE`:** Yalnızca üzerinde kilit simgesi (`󰌾`) bulunan kompakt `#000000` saf OLED siyah çentik/ada (`96×28px`, aktif `notch.idle_height` / `island.idle_height` ile eşleşir). Görünmez odak hazır bekler; kullanıcının tıklamasına gerek kalmaz.
-* **`LOCKED_TYPING`:** İlk karakter basıldığı anda tek satırlık sade bir giriş kapsülüne (`284×44px`) genişler. Gereksiz başlık/telemetri/iç kutu barındırmaz; doğrudan saf siyah çentik üzerinde kilit ikonu, **`*` karakterli kenarlıksız parola girişi** (`passwordCharacter: "*"`) ve minimalist gönder ikonu yer alır.
+* **`LOCKED_TYPING`:** İlk karakter basıldığı anda kompakt bir giriş kapsülüne (`148×42px` başlangıç) açılır ve **yazılan her karakterle birlikte dinamik olarak genişler** (karakter başına `+13px`, üst sınır `440px`; silindikçe akıcı biçimde daralır). Simetrik `24×24px` sol/sağ yuvalar sayesinde ince **`5×5px` yumuşak haleli vektörel noktalar** daima çentiğin tam merkezinde durur; `440px` üst sınırını aşan çok uzun parolalarda nokta şeridi taşmadan sola kayar.
 * **`AUTHENTICATING`:** `PamContext` (`config: "login"`) üzerinden asenkron doğrulama yapılır. Hatalı girişte yumuşak yatay sarsılma ve geçici kırmızı ikon vurgusu gösterilip parola alanı hızla yeniden yazmaya hazır hale gelir.
 
 ---
