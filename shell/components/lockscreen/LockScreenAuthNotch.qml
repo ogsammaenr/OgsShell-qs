@@ -15,11 +15,23 @@ Item {
   readonly property bool hasError: LockScreenService.errorMessage.length > 0
   property real shakeOffset: 0
 
-  // Sleek, Notch-Native Dimensions (Matches DynamicIsland idle height & proportions)
+  // Sleek, Notch-Native Dimensions (Dynamic width expands fluidly with password length)
   readonly property int idleW: 96
   readonly property int idleH: Config.isNotch ? Math.max(28, Config.notchIdleHeight) : Math.max(32, Config.islandIdleHeight)
-  readonly property int expandedW: 284
-  readonly property int expandedH: Config.isNotch ? 44 : 46
+  readonly property int minExpandedW: 148
+  readonly property int maxExpandedW: 440
+  readonly property int expandedH: Config.isNotch ? 42 : 44
+
+  readonly property int dynamicExpandedW: {
+    let count = passwordDotModel.count
+    if (count > 0) {
+      // Each dot delegate is 7px + 6px spacing; 92px symmetric chrome + 48px airy padding = 140px
+      let dotsW = count * 7 + (count - 1) * 6
+      return Math.max(minExpandedW, Math.min(maxExpandedW, 140 + dotsW))
+    }
+    let hintW = placeholderLabel ? Math.ceil(placeholderLabel.implicitWidth) : 52
+    return Math.max(minExpandedW, Math.min(maxExpandedW, 112 + hintW))
+  }
 
   // Smooth Border & Corner Radius Matching DynamicIsland.qml
   readonly property real targetRadius: {
@@ -33,19 +45,19 @@ Item {
   readonly property real notchEarW: 5
   readonly property real notchEarH: Math.min(16, height * 0.45)
 
-  width: isExpanded ? expandedW : idleW
+  width: isExpanded ? dynamicExpandedW : idleW
   height: isExpanded ? expandedH : idleH
 
-  // Silky-Smooth Easing (No harsh spring slam or mechanical bounce)
+  // Silky-Smooth Easing (Responsive per-keystroke growth, calm open/close)
   Behavior on width {
     NumberAnimation {
-      duration: root.isExpanded ? 360 : 300
+      duration: root.isExpanded ? (passwordDotModel.count > 1 ? 210 : 320) : 280
       easing.type: Easing.OutQuart
     }
   }
   Behavior on height {
     NumberAnimation {
-      duration: root.isExpanded ? 360 : 300
+      duration: root.isExpanded ? 320 : 280
       easing.type: Easing.OutQuart
     }
   }
@@ -107,7 +119,22 @@ Item {
     focusRetryTimer.restart()
   }
 
+  ListModel {
+    id: passwordDotModel
+  }
+
+  function syncPasswordDots(targetLen) {
+    let n = Math.max(0, targetLen || 0)
+    while (passwordDotModel.count < n) {
+      passwordDotModel.append({})
+    }
+    while (passwordDotModel.count > n) {
+      passwordDotModel.remove(passwordDotModel.count - 1)
+    }
+  }
+
   Component.onCompleted: {
+    syncPasswordDots(LockScreenService.passwordText.length)
     grabPasswordFocus()
   }
 
@@ -127,6 +154,7 @@ Item {
         passwordInput.text = LockScreenService.passwordText
         passwordInput.cursorPosition = passwordInput.text.length
       }
+      root.syncPasswordDots(LockScreenService.passwordText.length)
       if (LockScreenService.passwordText.length > 0) {
         idleCollapseTimer.stop()
         errorResetTimer.stop()
@@ -138,6 +166,7 @@ Item {
     function onLockedChanged() {
       if (LockScreenService.locked) {
         passwordInput.text = ""
+        root.syncPasswordDots(0)
         grabPasswordFocus()
       }
     }
@@ -315,108 +344,197 @@ Item {
 
       RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 10
-        spacing: 10
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        anchors.topMargin: Config.isNotch ? 1 : 0
+        spacing: 8
 
-        // Minimal Status / Lock Icon (subtly turns red on error, spins on PAM verify)
-        Text {
+        // Symmetrical Left Slot (24x24, balances right submit button so dots sit dead-center)
+        Item {
+          Layout.preferredWidth: 24
+          Layout.preferredHeight: 24
           Layout.alignment: Qt.AlignVCenter
-          text: LockScreenService.authenticating ? "󰔟" : (root.hasError ? "󰌿" : "󰌾")
-          font.pixelSize: 15
-          color: {
-            if (root.hasError) return Style.accentRed
-            if (LockScreenService.authenticating) return Style.accent
-            return Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.72)
-          }
 
-          Behavior on color { ColorAnimation { duration: 180 } }
+          Text {
+            anchors.centerIn: parent
+            text: LockScreenService.authenticating ? "󰔟" : (root.hasError ? "󰌿" : "󰌾")
+            font.pixelSize: 13
+            color: {
+              if (root.hasError) return Style.accentRed
+              if (LockScreenService.authenticating) return Style.accent
+              return Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.56)
+            }
 
-          RotationAnimation on rotation {
-            running: LockScreenService.authenticating
-            from: 0
-            to: 360
-            duration: 950
-            loops: Animation.Infinite
+            Behavior on color { ColorAnimation { duration: 200 } }
+
+            RotationAnimation on rotation {
+              running: LockScreenService.authenticating
+              from: 0
+              to: 360
+              duration: 950
+              loops: Animation.Infinite
+            }
           }
         }
 
-        // Direct Borderless Password Input (** characters, single continuous canvas)
-        TextInput {
-          id: passwordInput
+        // Direct Borderless Password Input (Centered Soft Vector Dots + Hidden Native TextInput)
+        Item {
+          id: inputContainer
           Layout.fillWidth: true
           Layout.fillHeight: true
-          verticalAlignment: TextInput.AlignVCenter
-          horizontalAlignment: TextInput.AlignLeft
-          focus: true
-          enabled: !LockScreenService.authenticating
-          echoMode: TextInput.Password
-          passwordCharacter: "*"
-          color: root.hasError ? Style.accentRed : Style.textPrimary
-          selectionColor: Style.surfaceActive
-          selectedTextColor: Style.textPrimary
-          font.family: Style.fontDisplay
-          font.pixelSize: 18
-          font.weight: Font.DemiBold
-          font.letterSpacing: 3.5
-          cursorVisible: root.isExpanded && activeFocus && !LockScreenService.authenticating
           clip: true
 
-          onTextEdited: {
-            LockScreenService.setPasswordText(text)
-          }
+          // Native invisible TextInput preserving full keyboard/IME/Ctrl+A/Backspace support
+          TextInput {
+            id: passwordInput
+            anchors.fill: parent
+            verticalAlignment: TextInput.AlignVCenter
+            horizontalAlignment: TextInput.AlignHCenter
+            focus: true
+            enabled: !LockScreenService.authenticating
+            echoMode: TextInput.Password
+            passwordCharacter: "•"
+            color: "transparent"
+            selectionColor: "transparent"
+            selectedTextColor: "transparent"
+            cursorVisible: false
+            font.family: Style.fontText
+            font.pixelSize: 12
 
-          Keys.onReturnPressed: {
-            LockScreenService.submitPassword()
-          }
-          Keys.onEnterPressed: {
-            LockScreenService.submitPassword()
-          }
-          Keys.onEscapePressed: {
-            LockScreenService.resetInput()
-          }
-          Keys.onPressed: event => {
-            if (event.key === Qt.Key_CapsLock) {
-              LockScreenService.capsLockOn = !LockScreenService.capsLockOn
+            onTextEdited: {
+              LockScreenService.setPasswordText(text)
+            }
+
+            Keys.onReturnPressed: {
+              LockScreenService.submitPassword()
+            }
+            Keys.onEnterPressed: {
+              LockScreenService.submitPassword()
+            }
+            Keys.onEscapePressed: {
+              LockScreenService.resetInput()
+            }
+            Keys.onPressed: event => {
+              if (event.key === Qt.Key_CapsLock) {
+                LockScreenService.capsLockOn = !LockScreenService.capsLockOn
+              }
             }
           }
 
+          // Centered Placeholder / Error / Caps Lock Label
           Text {
+            id: placeholderLabel
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
             text: root.hasError ? "Hatalı parola" : (LockScreenService.capsLockOn ? "Caps Lock açık" : "Parola")
             font.family: Style.fontText
             font.pixelSize: 12
             font.letterSpacing: 0.3
             color: root.hasError
               ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.85)
-              : (LockScreenService.capsLockOn ? Style.accentYellow : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.34))
-            visible: passwordInput.text.length === 0 && !passwordInput.inputMethodComposing
+              : (LockScreenService.capsLockOn ? Style.accentYellow : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.32))
+            opacity: (passwordDotModel.count === 0 && !passwordInput.inputMethodComposing) ? 1.0 : 0.0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+              NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            }
+          }
+
+          // Centered, Soft, Delicate Vector Password Pearls
+          Row {
+            id: dotsRow
+            anchors.verticalCenter: parent.verticalCenter
+            x: width > inputContainer.width
+              ? (inputContainer.width - width)
+              : (inputContainer.width - width) * 0.5
+            spacing: 6
+
+            Repeater {
+              model: passwordDotModel
+
+              delegate: Item {
+                id: pwdDot
+                required property int index
+                property bool appeared: false
+                readonly property bool isSelected: passwordInput.selectionStart !== passwordInput.selectionEnd
+                  && index >= Math.min(passwordInput.selectionStart, passwordInput.selectionEnd)
+                  && index < Math.max(passwordInput.selectionStart, passwordInput.selectionEnd)
+                readonly property color dotColor: {
+                  if (root.hasError) return Style.accentRed
+                  if (isSelected) return Style.accent
+                  return Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.78)
+                }
+
+                width: 7
+                height: 7
+                scale: appeared ? 1.0 : 0.60
+                opacity: appeared ? (LockScreenService.authenticating ? 0.45 : 1.0) : 0.0
+
+                Component.onCompleted: appeared = true
+
+                Behavior on scale {
+                  NumberAnimation { duration: 210; easing.type: Easing.OutCubic }
+                }
+                Behavior on opacity {
+                  NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                }
+
+                // Subtle ambient soft halo to eliminate harsh OLED edge contrast
+                Rectangle {
+                  anchors.centerIn: parent
+                  width: 9
+                  height: 9
+                  radius: 4.5
+                  antialiasing: true
+                  color: Qt.rgba(pwdDot.dotColor.r, pwdDot.dotColor.g, pwdDot.dotColor.b, 0.11)
+
+                  Behavior on color {
+                    ColorAnimation { duration: 180 }
+                  }
+                }
+
+                // Fine 5x5 pearl core
+                Rectangle {
+                  anchors.centerIn: parent
+                  width: 5
+                  height: 5
+                  radius: 2.5
+                  antialiasing: true
+                  color: pwdDot.dotColor
+
+                  Behavior on color {
+                    ColorAnimation { duration: 180 }
+                  }
+                }
+              }
+            }
           }
         }
 
-        // Minimal Circular Submit Control (Softly appears once typing starts)
+        // Symmetrical Right Slot: Minimal Circular Submit Control (24x24)
         Rectangle {
-          Layout.preferredWidth: 26
-          Layout.preferredHeight: 26
+          Layout.preferredWidth: 24
+          Layout.preferredHeight: 24
           Layout.alignment: Qt.AlignVCenter
-          radius: 13
+          radius: 12
           opacity: (LockScreenService.passwordText.length > 0 && !LockScreenService.authenticating) ? 1.0 : 0.0
-          scale: submitMouse.pressed ? 0.90 : ((LockScreenService.passwordText.length > 0 && !LockScreenService.authenticating) ? 1.0 : 0.78)
+          scale: submitMouse.pressed ? 0.90 : ((LockScreenService.passwordText.length > 0 && !LockScreenService.authenticating) ? 1.0 : 0.80)
           color: submitMouse.containsMouse
-            ? Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.24)
-            : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.14)
+            ? Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.18)
+            : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.09)
 
-          Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
           Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-          Behavior on color { ColorAnimation { duration: 140 } }
+          Behavior on color { ColorAnimation { duration: 160 } }
 
           Text {
             anchors.centerIn: parent
             text: "󰁔"
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-            color: Style.textPrimary
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.84)
           }
 
           MouseArea {
