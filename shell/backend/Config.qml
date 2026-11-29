@@ -158,6 +158,20 @@ Item {
     "pam_config": "login"
   })
 
+  property var settingsApp: ({
+    "font_scale": 1.0,
+    "density": "comfortable",
+    "sidebar_width": 244,
+    "window_radius": 12,
+    "window_width": 980,
+    "window_height": 680,
+    "show_search": true,
+    "show_status_card": true,
+    "show_subtitles": true,
+    "remember_last_page": true,
+    "last_page": "appearance"
+  })
+
   // =========================================================================
   // First-Class Typed Reactive Geometry Accessors
   // =========================================================================
@@ -345,6 +359,42 @@ Item {
   readonly property bool lockscreenShowMedia: (lockscreen && lockscreen.show_media !== undefined) ? lockscreen.show_media : true
   readonly property bool lockscreenShowPower: (lockscreen && lockscreen.show_power !== undefined) ? lockscreen.show_power : true
   readonly property string lockscreenPamConfig: (lockscreen && lockscreen.pam_config) ? lockscreen.pam_config : "login"
+
+  // =========================================================================
+  // First-Class Typed Reactive Settings App Accessors
+  // =========================================================================
+  readonly property real settingsAppFontScale: {
+    let raw = (settingsApp && settingsApp.font_scale !== undefined) ? Number(settingsApp.font_scale) : 1.0
+    if (isNaN(raw)) return 1.0
+    return Math.max(0.85, Math.min(1.35, Math.round(raw * 100) / 100))
+  }
+  readonly property string settingsAppDensity: {
+    let d = (settingsApp && settingsApp.density) ? ("" + settingsApp.density).toLowerCase().trim() : "comfortable"
+    if (d === "compact" || d === "spacious") return d
+    return "comfortable"
+  }
+  readonly property real settingsAppDensityScale: settingsAppDensity === "compact" ? 0.86 : (settingsAppDensity === "spacious" ? 1.16 : 1.0)
+  readonly property int settingsAppSidebarWidth: Math.max(200, Math.min(320, (settingsApp && settingsApp.sidebar_width !== undefined) ? Math.round(Number(settingsApp.sidebar_width)) : 244))
+  readonly property int settingsAppWindowRadius: Math.max(0, Math.min(24, (settingsApp && settingsApp.window_radius !== undefined) ? Math.round(Number(settingsApp.window_radius)) : 12))
+  readonly property int settingsAppWindowWidth: Math.max(840, Math.min(1400, (settingsApp && settingsApp.window_width !== undefined) ? Math.round(Number(settingsApp.window_width)) : 980))
+  readonly property int settingsAppWindowHeight: Math.max(560, Math.min(960, (settingsApp && settingsApp.window_height !== undefined) ? Math.round(Number(settingsApp.window_height)) : 680))
+  readonly property bool settingsAppShowSearch: (settingsApp && settingsApp.show_search !== undefined) ? !!settingsApp.show_search : true
+  readonly property bool settingsAppShowStatusCard: (settingsApp && settingsApp.show_status_card !== undefined) ? !!settingsApp.show_status_card : true
+  readonly property bool settingsAppShowSubtitles: (settingsApp && settingsApp.show_subtitles !== undefined) ? !!settingsApp.show_subtitles : true
+  readonly property bool settingsAppRememberLastPage: (settingsApp && settingsApp.remember_last_page !== undefined) ? !!settingsApp.remember_last_page : true
+  readonly property string settingsAppLastPage: (settingsApp && settingsApp.last_page) ? ("" + settingsApp.last_page) : "appearance"
+
+  function appFontSize(basePx) {
+    return Math.max(8, Math.round(basePx * settingsAppFontScale))
+  }
+
+  function appRowHeight(basePx) {
+    return Math.max(28, Math.round(basePx * Math.max(1.0, settingsAppFontScale) * settingsAppDensityScale))
+  }
+
+  function appSpace(basePx) {
+    return Math.max(2, Math.round(basePx * settingsAppDensityScale))
+  }
 
   // Computed active geometry (reactive to formFactor and configRevision)
   readonly property var activeGeometry: {
@@ -538,6 +588,7 @@ Item {
     if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
     if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
     if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
+    if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
   }
 
   function _buildFullObject() {
@@ -558,7 +609,8 @@ Item {
       "corner_tray": root.cornerTray,
       "shadows": root.shadows,
       "currency": root.currency,
-      "lockscreen": root.lockscreen
+      "lockscreen": root.lockscreen,
+      "settings_app": root.settingsApp
     }
   }
 

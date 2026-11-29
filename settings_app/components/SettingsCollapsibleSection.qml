@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -27,7 +28,8 @@ Rectangle {
     Rectangle {
       id: headerItem
       Layout.fillWidth: true
-      implicitHeight: root.subtitle !== "" ? 54 : 46
+      readonly property bool hasSub: root.subtitle !== "" && Config.settingsAppShowSubtitles
+      implicitHeight: Config.appRowHeight(hasSub ? 54 : 46)
       color: headerMouse.containsMouse ? Style.surfaceHover : "transparent"
 
       Behavior on color { ColorAnimation { duration: 120 } }
@@ -40,9 +42,9 @@ Rectangle {
 
         Text {
           text: root.iconText
-          font.pixelSize: 15
+          font.pixelSize: Config.appFontSize(15)
           color: root.expanded ? Style.accent : Style.textSecondary
-          Layout.preferredWidth: 18
+          Layout.preferredWidth: Math.max(18, Config.appFontSize(18))
           horizontalAlignment: Text.AlignHCenter
         }
 
@@ -53,17 +55,17 @@ Rectangle {
           Text {
             text: root.title
             font.family: Style.fontText
-            font.pixelSize: 13
+            font.pixelSize: Config.appFontSize(13)
             font.weight: Font.DemiBold
             color: Style.textPrimary
             Layout.fillWidth: true
           }
 
           Text {
-            visible: root.subtitle !== ""
+            visible: headerItem.hasSub
             text: root.subtitle
             font.family: Style.fontText
-            font.pixelSize: 11
+            font.pixelSize: Config.appFontSize(11)
             color: Style.textMuted
             Layout.fillWidth: true
           }
@@ -71,7 +73,7 @@ Rectangle {
 
         Text {
           text: "󰅀"
-          font.pixelSize: 16
+          font.pixelSize: Config.appFontSize(16)
           color: Style.textMuted
           rotation: root.expanded ? 180 : 0
           Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }

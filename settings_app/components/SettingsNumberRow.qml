@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -18,8 +19,10 @@ Rectangle {
 
   signal valueModified(real val)
 
+  readonly property bool hasVisibleSubtitle: root.subtitle !== "" && Config.settingsAppShowSubtitles
+
   Layout.fillWidth: true
-  implicitHeight: subtitle !== "" ? 54 : 44
+  implicitHeight: Config.appRowHeight(hasVisibleSubtitle ? 54 : 44)
   color: "transparent"
 
   RowLayout {
@@ -31,9 +34,9 @@ Rectangle {
     Text {
       visible: root.iconText !== ""
       text: root.iconText
-      font.pixelSize: 15
+      font.pixelSize: Config.appFontSize(15)
       color: root.iconColor
-      Layout.preferredWidth: 18
+      Layout.preferredWidth: Math.max(18, Config.appFontSize(18))
       horizontalAlignment: Text.AlignHCenter
       Layout.alignment: Qt.AlignVCenter
     }
@@ -46,7 +49,7 @@ Rectangle {
       Text {
         text: root.title
         font.family: Style.fontText
-        font.pixelSize: 13
+        font.pixelSize: Config.appFontSize(13)
         font.weight: Font.Medium
         color: Style.textPrimary
         Layout.fillWidth: true
@@ -54,10 +57,10 @@ Rectangle {
       }
 
       Text {
-        visible: root.subtitle !== ""
+        visible: root.hasVisibleSubtitle
         text: root.subtitle
         font.family: Style.fontText
-        font.pixelSize: 11
+        font.pixelSize: Config.appFontSize(11)
         color: Style.textMuted
         Layout.fillWidth: true
         elide: Text.ElideRight

@@ -1,6 +1,6 @@
 {
   "form_factor": "notch",
-  "theme": "rosepine",
+  "theme": "nord",
   "show_pinned_system_metrics": true,
   "focus_mode": false,
   "typography": {
@@ -121,5 +121,18 @@
     "show_media": true,
     "show_power": true,
     "pam_config": "login"
+  },
+  "settings_app": {
+    "font_scale": 1.25,
+    "density": "comfortable",
+    "sidebar_width": 240,
+    "window_radius": 14,
+    "window_width": 980,
+    "window_height": 680,
+    "show_search": true,
+    "show_status_card": true,
+    "show_subtitles": true,
+    "remember_last_page": false,
+    "last_page": "app_settings"
   }
 }

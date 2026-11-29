@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -11,7 +12,7 @@ Rectangle {
   signal clicked()
 
   Layout.fillWidth: true
-  implicitHeight: 50
+  implicitHeight: Config.appRowHeight(50)
   radius: 10
 
   color: isSelected ? Qt.alpha(Style.accent, 0.10) : (mouseArea.containsMouse ? Style.surfaceHover : Style.appCard)
@@ -54,7 +55,7 @@ Rectangle {
       Text {
         text: root.title
         font.family: Style.fontText
-        font.pixelSize: 13
+        font.pixelSize: Config.appFontSize(13)
         font.weight: root.isSelected ? Font.DemiBold : Font.Medium
         color: root.isSelected ? Style.accent : Style.textPrimary
         Layout.fillWidth: true
@@ -65,7 +66,7 @@ Rectangle {
       Text {
         text: root.dnsIps
         font.family: Style.fontText
-        font.pixelSize: 11
+        font.pixelSize: Config.appFontSize(11)
         color: Style.textMuted
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignLeft

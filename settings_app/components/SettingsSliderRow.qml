@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -47,7 +48,7 @@ Rectangle {
   }
 
   Layout.fillWidth: true
-  implicitHeight: col.implicitHeight + 22
+  implicitHeight: col.implicitHeight + (Config.appSpace(11) * 2)
   color: "transparent"
 
   ColumnLayout {
@@ -55,9 +56,9 @@ Rectangle {
     anchors.fill: parent
     anchors.leftMargin: 14
     anchors.rightMargin: 14
-    anchors.topMargin: 11
-    anchors.bottomMargin: 11
-    spacing: 8
+    anchors.topMargin: Config.appSpace(11)
+    anchors.bottomMargin: Config.appSpace(11)
+    spacing: Config.appSpace(8)
 
     RowLayout {
       Layout.fillWidth: true
@@ -66,9 +67,9 @@ Rectangle {
       Text {
         visible: root.iconText !== ""
         text: root.iconText
-        font.pixelSize: 15
+        font.pixelSize: Config.appFontSize(15)
         color: root.iconColor
-        Layout.preferredWidth: 18
+        Layout.preferredWidth: Math.max(18, Config.appFontSize(18))
         horizontalAlignment: Text.AlignHCenter
       }
 
@@ -79,7 +80,7 @@ Rectangle {
         Text {
           text: root.title
           font.family: Style.fontText
-          font.pixelSize: 13
+          font.pixelSize: Config.appFontSize(13)
           font.weight: Font.Medium
           color: Style.textPrimary
           Layout.fillWidth: true
@@ -87,10 +88,10 @@ Rectangle {
         }
 
         Text {
-          visible: root.subtitle !== ""
+          visible: root.subtitle !== "" && Config.settingsAppShowSubtitles
           text: root.subtitle
           font.family: Style.fontText
-          font.pixelSize: 11
+          font.pixelSize: Config.appFontSize(11)
           color: Style.textMuted
           Layout.fillWidth: true
           elide: Text.ElideRight
@@ -99,7 +100,7 @@ Rectangle {
 
       Rectangle {
         implicitWidth: Math.max(54, valBadge.implicitWidth + 14)
-        implicitHeight: 24
+        implicitHeight: Math.max(24, Config.appFontSize(11) + 12)
         radius: 6
         color: Style.appBackground
         border.color: Style.appBorder
@@ -110,7 +111,7 @@ Rectangle {
           anchors.centerIn: parent
           text: root.formatValue(root.displayValue)
           font.family: Style.fontDisplay
-          font.pixelSize: 11
+          font.pixelSize: Config.appFontSize(11)
           font.weight: Font.DemiBold
           color: Style.textPrimary
         }

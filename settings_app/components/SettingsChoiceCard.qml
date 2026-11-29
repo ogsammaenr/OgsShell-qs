@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -13,7 +14,7 @@ Rectangle {
   signal clicked()
 
   Layout.fillWidth: true
-  implicitHeight: cardLayout.implicitHeight + 24
+  implicitHeight: cardLayout.implicitHeight + (Config.appSpace(12) * 2)
   radius: 10
 
   color: isSelected ? Qt.alpha(Style.accent, 0.10) : (mouseArea.containsMouse ? Style.surfaceHover : Style.appCard)
@@ -46,7 +47,7 @@ Rectangle {
       Text {
         anchors.centerIn: parent
         text: root.iconText
-        font.pixelSize: 16
+        font.pixelSize: Config.appFontSize(16)
         color: root.isSelected ? Style.accent : Style.textSecondary
       }
     }
@@ -62,7 +63,7 @@ Rectangle {
         Text {
           text: root.title
           font.family: Style.fontText
-          font.pixelSize: 13
+          font.pixelSize: Config.appFontSize(13)
           font.weight: Font.DemiBold
           color: root.isSelected ? Style.accent : Style.textPrimary
         }
@@ -70,7 +71,7 @@ Rectangle {
         Rectangle {
           visible: root.badgeText !== ""
           implicitWidth: badgeTextItem.implicitWidth + 10
-          implicitHeight: 17
+          implicitHeight: Math.max(17, Config.appFontSize(10) + 7)
           radius: 4
           color: root.isSelected ? Qt.alpha(Style.accent, 0.16) : Style.surfaceVariant
 
@@ -79,7 +80,7 @@ Rectangle {
             anchors.centerIn: parent
             text: root.badgeText
             font.family: Style.fontText
-            font.pixelSize: 10
+            font.pixelSize: Config.appFontSize(10)
             font.weight: Font.Medium
             color: root.isSelected ? Style.accent : Style.textMuted
           }
@@ -87,9 +88,10 @@ Rectangle {
       }
 
       Text {
+        visible: root.subtitle !== "" && Config.settingsAppShowSubtitles
         text: root.subtitle
         font.family: Style.fontText
-        font.pixelSize: 11
+        font.pixelSize: Config.appFontSize(11)
         color: Style.textMuted
         Layout.fillWidth: true
         wrapMode: Text.WordWrap

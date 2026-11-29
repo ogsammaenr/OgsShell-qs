@@ -1,5 +1,6 @@
 import QtQuick
 import "../theme"
+import "../backend"
 
 Text {
   id: root
@@ -9,7 +10,7 @@ Text {
   text: titleText.toUpperCase()
 
   font.family: Style.fontText
-  font.pixelSize: 11
+  font.pixelSize: Config.appFontSize(11)
   font.weight: Font.DemiBold
   font.letterSpacing: 0.7
   color: Style.textMuted

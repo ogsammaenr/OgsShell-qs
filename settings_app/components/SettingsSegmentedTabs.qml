@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -18,7 +19,7 @@ Rectangle {
   }
 
   Layout.fillWidth: true
-  implicitHeight: 38
+  implicitHeight: Math.max(36, Config.appRowHeight(38))
   radius: 9
   color: Style.surfaceVariant
   border.color: Style.appBorder
@@ -69,7 +70,7 @@ Rectangle {
           Text {
             visible: !!(modelData.icon && modelData.icon.length > 0)
             text: modelData.icon || ""
-            font.pixelSize: 13
+            font.pixelSize: Config.appFontSize(13)
             color: isActive ? Style.accent : Style.textMuted
             Behavior on color { ColorAnimation { duration: 140 } }
           }
@@ -77,7 +78,7 @@ Rectangle {
           Text {
             text: modelData.label || ""
             font.family: Style.fontText
-            font.pixelSize: 12
+            font.pixelSize: Config.appFontSize(12)
             font.weight: isActive ? Font.DemiBold : Font.Medium
             color: isActive ? Style.textPrimary : Style.textMuted
             Behavior on color { ColorAnimation { duration: 140 } }

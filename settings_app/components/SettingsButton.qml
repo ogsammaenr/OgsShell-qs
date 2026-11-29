@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../backend"
 
 Rectangle {
   id: root
@@ -14,7 +15,7 @@ Rectangle {
   signal clicked()
 
   implicitWidth: contentLayout.implicitWidth + 22
-  implicitHeight: 30
+  implicitHeight: Math.max(30, Config.appFontSize(12) + 18)
   radius: 7
 
   color: {
@@ -44,14 +45,14 @@ Rectangle {
     Text {
       visible: root.iconText !== ""
       text: root.iconText
-      font.pixelSize: 13
+      font.pixelSize: Config.appFontSize(13)
       color: root.isAccent ? Style.bgPrimary : (root.isDanger ? Style.accentRed : Style.textSecondary)
     }
 
     Text {
       text: root.text
       font.family: Style.fontText
-      font.pixelSize: 12
+      font.pixelSize: Config.appFontSize(12)
       font.weight: Font.Medium
       color: root.isAccent ? Style.bgPrimary : (root.isDanger ? Style.accentRed : Style.textPrimary)
     }

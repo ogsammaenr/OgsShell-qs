@@ -12,15 +12,21 @@ FloatingWindow {
   id: rootWindow
 
   title: "ogsShell Ayarlar"
-  implicitWidth: 980
-  implicitHeight: 680
+  implicitWidth: Config.settingsAppWindowWidth
+  implicitHeight: Config.settingsAppWindowHeight
   visible: true
   color: "transparent"
 
-  property string activeCategory: "appearance"
+  property string activeCategory: Config.settingsAppRememberLastPage ? Config.settingsAppLastPage : "appearance"
   property string searchQuery: ""
   property string toastMessage: ""
   property bool toastIsError: false
+
+  onActiveCategoryChanged: {
+    if (Config.initialLoadDone && Config.settingsAppRememberLastPage && Config.settingsAppLastPage !== activeCategory) {
+      Config.saveConfig({ "settings_app": { "last_page": activeCategory } })
+    }
+  }
 
   function showToast(msg, isErr) {
     toastMessage = msg || ""
@@ -117,6 +123,14 @@ FloatingWindow {
       "subtitle": "Klavye dili, döviz çevirici ayarları ve kabuk bilgileri",
       "icon": "󰌌",
       "keywords": "klavye dil layout tr us doviz kur currency hakkinda surum yeniden yukle reload"
+    },
+    {
+      "id": "app_settings",
+      "group": "Sistem",
+      "title": "Uygulama Ayarları",
+      "subtitle": "Yazı boyutu ölçeği, arayüz yoğunluğu, kenar çubuğu ve pencere tercihleri",
+      "icon": "󰒓",
+      "keywords": "uygulama ayarlari yazi boyutu font olcek buyukluk kucukluk yogunluk kenar cubugu sidebar pencere arama alt metin sifirla"
     }
   ]
 
@@ -145,7 +159,7 @@ FloatingWindow {
     color: Style.appBackground
     border.color: Style.appBorder
     border.width: 1
-    radius: 12
+    radius: Config.settingsAppWindowRadius
     clip: true
 
     RowLayout {
@@ -153,12 +167,16 @@ FloatingWindow {
       spacing: 0
 
       // =======================================================================
-      // LEFT SIDEBAR (Width: 244px — Grouped Navigation + Instant Search)
+      // LEFT SIDEBAR (Dynamic Width — Grouped Navigation + Instant Search)
       // =======================================================================
       Rectangle {
-        Layout.preferredWidth: 244
+        Layout.preferredWidth: Config.settingsAppSidebarWidth
         Layout.fillHeight: true
         color: Style.appSidebar
+
+        Behavior on Layout.preferredWidth {
+          NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+        }
 
         Rectangle {
           anchors.right: parent.right
@@ -201,7 +219,7 @@ FloatingWindow {
               Text {
                 text: "ogsShell"
                 font.family: Style.fontDisplay
-                font.pixelSize: 13
+                font.pixelSize: Config.appFontSize(13)
                 font.weight: Font.Bold
                 color: Style.textPrimary
                 Layout.fillWidth: true
@@ -211,7 +229,7 @@ FloatingWindow {
               Text {
                 text: "Sistem Ayarları"
                 font.family: Style.fontText
-                font.pixelSize: 10
+                font.pixelSize: Config.appFontSize(10)
                 color: Style.textMuted
                 Layout.fillWidth: true
                 elide: Text.ElideRight
@@ -246,8 +264,9 @@ FloatingWindow {
 
           // Instant Search Box
           Rectangle {
+            visible: Config.settingsAppShowSearch
             Layout.fillWidth: true
-            implicitHeight: 32
+            implicitHeight: Math.max(32, Config.appRowHeight(32))
             radius: 8
             color: Style.appBackground
             border.color: searchInput.activeFocus ? Style.accent : Style.appBorder
@@ -263,7 +282,7 @@ FloatingWindow {
 
               Text {
                 text: "󰍉"
-                font.pixelSize: 13
+                font.pixelSize: Config.appFontSize(13)
                 color: searchInput.activeFocus ? Style.accent : Style.textMuted
               }
 
@@ -274,7 +293,7 @@ FloatingWindow {
                 verticalAlignment: TextInput.AlignVCenter
                 color: Style.textPrimary
                 font.family: Style.fontText
-                font.pixelSize: 12
+                font.pixelSize: Config.appFontSize(12)
                 clip: true
                 selectByMouse: true
                 text: rootWindow.searchQuery
@@ -290,7 +309,7 @@ FloatingWindow {
                   verticalAlignment: Text.AlignVCenter
                   text: "Ayar ara..."
                   font.family: Style.fontText
-                  font.pixelSize: 12
+                  font.pixelSize: Config.appFontSize(12)
                   color: Style.textMuted
                   visible: searchInput.text.length === 0
                 }
@@ -299,7 +318,7 @@ FloatingWindow {
               Text {
                 visible: rootWindow.searchQuery.length > 0
                 text: "󰅖"
-                font.pixelSize: 11
+                font.pixelSize: Config.appFontSize(11)
                 color: Style.textMuted
 
                 MouseArea {
@@ -342,7 +361,7 @@ FloatingWindow {
                     visible: showGroupHeader
                     text: modelData.group.toUpperCase()
                     font.family: Style.fontText
-                    font.pixelSize: 10
+                    font.pixelSize: Config.appFontSize(10)
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.8
                     color: Style.textMuted
@@ -353,7 +372,7 @@ FloatingWindow {
 
                   Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 36
+                    implicitHeight: Config.appRowHeight(36)
                     radius: 8
                     color: isSelected
                       ? Qt.alpha(Style.accent, 0.14)
@@ -383,16 +402,16 @@ FloatingWindow {
 
                       Text {
                         text: modelData.icon
-                        font.pixelSize: 14
+                        font.pixelSize: Config.appFontSize(14)
                         color: isSelected ? Style.accent : Style.textSecondary
-                        Layout.preferredWidth: 16
+                        Layout.preferredWidth: Math.max(16, Config.appFontSize(16))
                         horizontalAlignment: Text.AlignHCenter
                       }
 
                       Text {
                         text: modelData.title
                         font.family: Style.fontText
-                        font.pixelSize: 12
+                        font.pixelSize: Config.appFontSize(12)
                         font.weight: isSelected ? Font.DemiBold : Font.Medium
                         color: isSelected ? Style.textPrimary : Style.textSecondary
                         Layout.fillWidth: true
@@ -416,7 +435,7 @@ FloatingWindow {
                 visible: rootWindow.filteredCategories.length === 0
                 text: "Eşleşen ayar bulunamadı"
                 font.family: Style.fontText
-                font.pixelSize: 12
+                font.pixelSize: Config.appFontSize(12)
                 color: Style.textMuted
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
@@ -427,8 +446,9 @@ FloatingWindow {
 
           // Sidebar Bottom Status Summary Card
           Rectangle {
+            visible: Config.settingsAppShowStatusCard
             Layout.fillWidth: true
-            implicitHeight: 42
+            implicitHeight: Config.appRowHeight(42)
             radius: 9
             color: Style.appCard
             border.color: Style.appBorder
@@ -454,7 +474,7 @@ FloatingWindow {
                 Text {
                   text: Style.activeThemeName || Config.theme
                   font.family: Style.fontText
-                  font.pixelSize: 11
+                  font.pixelSize: Config.appFontSize(11)
                   font.weight: Font.DemiBold
                   color: Style.textPrimary
                   elide: Text.ElideRight
@@ -464,7 +484,7 @@ FloatingWindow {
                 Text {
                   text: Config.isNotch ? "Dynamic Notch" : "Dynamic Island"
                   font.family: Style.fontText
-                  font.pixelSize: 10
+                  font.pixelSize: Config.appFontSize(10)
                   color: Style.textMuted
                 }
               }
@@ -487,7 +507,7 @@ FloatingWindow {
           // Page Title & Plain-Language Description Header
           Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 62
+            implicitHeight: Config.appRowHeight(Config.settingsAppShowSubtitles ? 62 : 52)
             color: "transparent"
 
             RowLayout {
@@ -497,8 +517,8 @@ FloatingWindow {
               spacing: 12
 
               Rectangle {
-                width: 34
-                height: 34
+                width: Math.max(34, Config.appFontSize(34))
+                height: Math.max(34, Config.appFontSize(34))
                 radius: 9
                 color: Qt.alpha(Style.accent, 0.12)
                 border.color: Qt.alpha(Style.accent, 0.24)
@@ -507,7 +527,7 @@ FloatingWindow {
                 Text {
                   anchors.centerIn: parent
                   text: rootWindow.activeCategoryObj.icon
-                  font.pixelSize: 16
+                  font.pixelSize: Config.appFontSize(16)
                   color: Style.accent
                 }
               }
@@ -519,15 +539,16 @@ FloatingWindow {
                 Text {
                   text: rootWindow.activeCategoryObj.title
                   font.family: Style.fontDisplay
-                  font.pixelSize: 16
+                  font.pixelSize: Config.appFontSize(16)
                   font.weight: Font.DemiBold
                   color: Style.textPrimary
                 }
 
                 Text {
+                  visible: Config.settingsAppShowSubtitles
                   text: rootWindow.activeCategoryObj.subtitle
                   font.family: Style.fontText
-                  font.pixelSize: 11
+                  font.pixelSize: Config.appFontSize(11)
                   color: Style.textMuted
                   elide: Text.ElideRight
                   Layout.fillWidth: true
@@ -563,6 +584,7 @@ FloatingWindow {
                 if (rootWindow.activeCategory === "sound") return "pages/SoundPage.qml"
                 if (rootWindow.activeCategory === "notifications") return "pages/NotificationsPage.qml"
                 if (rootWindow.activeCategory === "system") return "pages/SystemPage.qml"
+                if (rootWindow.activeCategory === "app_settings") return "pages/AppSettingsPage.qml"
                 return "pages/AppearancePage.qml"
               }
 
@@ -614,14 +636,14 @@ FloatingWindow {
 
             Text {
               text: rootWindow.toastIsError ? "󰀪" : "󰄬"
-              font.pixelSize: 13
+              font.pixelSize: Config.appFontSize(13)
               color: rootWindow.toastIsError ? Style.accentRed : Style.accentGreen
             }
 
             Text {
               text: rootWindow.toastMessage
               font.family: Style.fontText
-              font.pixelSize: 12
+              font.pixelSize: Config.appFontSize(12)
               font.weight: Font.Medium
               color: Style.textPrimary
             }
