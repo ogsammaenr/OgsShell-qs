@@ -56,6 +56,8 @@ _ogsshell() {
     'notif:Bildirim merkezini açar/kapatır'
     'toggle_power_menu:Güç ve Oturum menüsünü açar/kapatır'
     'power:Güç ve Oturum menüsünü açar/kapatır'
+    'lock:ogsShell yerel kilit ekranı ile oturumu kilitler'
+    'lockscreen:ogsShell yerel kilit ekranı ile oturumu kilitler'
     'toggle_themes:Tema seçici panelini açar/kapatır'
     'themes:Tema seçici panelini açar/kapatır'
     'theme:Tema seçici panelini açar/kapatır'

@@ -307,6 +307,17 @@ cmd_settings() {
   nohup quickshell -p "${SETTINGS_APP_DIR}" </dev/null >/dev/null 2>&1 & disown
 }
 
+cmd_lock() {
+  if [ -S "${SOCK_PATH}" ] && pgrep -f "quickshell -p .*/shell($| )" >/dev/null 2>&1; then
+    send_ipc_action "open_app" '{"app":"lock"}'
+  elif command -v hyprlock >/dev/null 2>&1; then
+    echo -e "${C_YELLOW}[ogsShell Lock]${C_RESET} ogsShell aktif değil; güvenlik yedeği olarak hyprlock başlatılıyor..." >&2
+    exec hyprlock
+  else
+    send_ipc_action "open_app" '{"app":"lock"}'
+  fi
+}
+
 cmd_stop() {
   echo -e "${C_YELLOW}[ogsShell]${C_RESET} Tüm ogsShell servisleri sonlandırılıyor..."
   killall -9 quickshell 2>/dev/null || true
@@ -844,7 +855,7 @@ case "${ACTION}" in
     send_ipc_action "toggle_power_menu" "{}"
     ;;
   lock|lockscreen)
-    send_ipc_action "open_app" '{"app":"lock"}'
+    cmd_lock
     ;;
   toggle_themes|themes|theme)
     send_ipc_action "toggle_themes" "{}"
