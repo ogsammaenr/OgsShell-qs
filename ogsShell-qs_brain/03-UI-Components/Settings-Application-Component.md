@@ -23,8 +23,8 @@ status: active
 * **Gruplu Sol Kenar Çubuğu (`244px`):**
   * Üstte anlık anahtar kelime araması (`"Ayar ara..."` — başlık, alt başlık ve Türkçe etiketlerde canlı filtreleme).
   * Alt kısımda aktif tema rengi ve sunum formatı (`Dynamic Notch` / `Dynamic Island`) özet kartı.
-  * **3 Net Kategori Grubu (10 Tam Çalışan Sayfa):**
-    * **Kabuk ve Görünüm:** `Görünüm ve Tema` (`AppearancePage`), `Ada ve Çentik` (`IslandPage`), `Kilit Ekranı` (`LockScreenPage`), `Hyprland` (`HyprlandPage`)
+  * **3 Net Kategori Grubu (11 Tam Çalışan Sayfa):**
+    * **Kabuk ve Görünüm:** `Görünüm ve Tema` (`AppearancePage`), `Ada ve Çentik` (`IslandPage`), `Kontrol Merkezi` (`ControlCenterPage`), `Kilit Ekranı` (`LockScreenPage`), `Hyprland` (`HyprlandPage`)
     * **Bağlantı ve Donanım:** `Ağ ve DNS` (`NetworkPage`), `Bluetooth` (`BluetoothPage`), `Ses` (`SoundPage`)
     * **Sistem:** `Bildirimler` (`NotificationsPage`), `Klavye ve Sistem` (`SystemPage`), `Uygulama Ayarları` (`AppSettingsPage`)
 * **Sağ İçerik Alanı:** Sayfa ikonu, başlık ve 1 satırlık sade Türkçe açıklama başlığı + `Loader.setSource(url, { "ipc": ipcService })` ile `Component.onCompleted` öncesinde IPC bağlantısının sağlanması (sayfa geçişlerinde ayarların varsayılana dönmesini engeller; `HyprlandPage` ayrıca kapanışta bekleyen debounce kayıtlarını anında diske yazar) + sağ altta düzeni bozmayan yüzer geri bildirim kapsülü (`showToast`).
@@ -44,7 +44,8 @@ status: active
 
 1. **`AppearancePage.qml`:** 7 sistem teması için renk örnekli galeri (`DaemonIPC.setActiveTheme` + `Config.updateTheme`), duvar kağıdı hızlı geçişi, kabuk yazı tipi/kalınlığı, ekran köşe yuvarlatma ve gölge ayarları.
 2. **`IslandPage.qml`:** Canlı üst çentik/ada önizlemesi, `Dynamic Notch` / `Dynamic Island` seçimi, temel davranışlar (`focus_mode`, sabit metrikler, Köşe HUD, Sistem Tepsisi) ve yalnızca **aktif moda ait** açılır-kapanır ince boyut/animasyon kaydırıcıları.
-3. **`LockScreenPage.qml`:** `[[Lock-Screen-Component]]` için canlı mini kilit ekranı önizlemesi, **"Şimdi Test Et (Kilitle)"** butonu, saat fontu (`SF Pro Rounded`, `SF Pro Display`, `Outfit`, `Inter`...), kalınlık, saat/tarih boyutu, bulanıklık (`blur_radius`), karartma (`dim_opacity`) ve alt medya/güç bileşeni anahtarları.
+3. **`ControlCenterPage.qml` & `ControlCenterStudioTile.qml`:** `[[Control-Center-Widget]]` için etkileşimli **Grid Stüdyosu** — 5 hazır şablon (`Bento Cockpit`, `Compact Pro`, `Spatial Horizon`, `Swiss Grid`, `Liquid Pill`), 3 yüzey stili (`Glass`, `Liquid Pill`, `Swiss Hairline`), Dynamic Notch önizlemesi içinde sürükle-bırak taşıma, akıllı yer değiştirme (smart swap), sağ-alt köşeden canlı boyutlandırma, seçili bileşen hassas genişlik/yükseklik denetçisi, 18 bileşenli kütüphane ve açılır-kapanır ızgara geometrisi (`columns`, `cell_width`, `cell_height`, `gap`, `radius`).
+4. **`LockScreenPage.qml`:** `[[Lock-Screen-Component]]` için canlı mini kilit ekranı önizlemesi, **"Şimdi Test Et (Kilitle)"** butonu, saat fontu (`SF Pro Rounded`, `SF Pro Display`, `Outfit`, `Inter`...), kalınlık, saat/tarih boyutu, bulanıklık (`blur_radius`), karartma (`dim_opacity`) ve alt medya/güç bileşeni anahtarları.
 4. **`HyprlandPage.qml`:** Oyun/Performans Modu, Monitör Profili seçici, Pencere Görünümü preset kartları + kapalı kenarlık/boşluk/gölge ince ayar çekmecesi, **Hyprland 0.57.2 Blur Stüdyosu** (11 varyant + seçili varyanta özel dinamik kontroller), **7'li Modüler Animasyon** presetleri + kapalı tekil animasyon özelleştirme çekmecesi ve kapalı `CubicBezierEditor` çekmecesi (`[[Hyprland-Profile-Service]]`).
 5. **`NetworkPage.qml`:** `Wi-Fi` / `Ethernet` sekmeli geçiş, kompakt **2×3 Güvenli DNS ızgarası** (Cloudflare, Quad9, AdGuard, Google, Otomatik DHCP, Özel DNS), IPv6 koruması, çevredeki Wi-Fi ağları ve kopya profil temizleme.
 6. **`BluetoothPage.qml`:** `[[Bluetooth-Service]]` adaptör gücü, tarama başlat/durdur ve tek tıkla cihaz bağlan/kes yönetimi.

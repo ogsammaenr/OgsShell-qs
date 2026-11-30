@@ -72,21 +72,20 @@ graph TD
    * **`CCViewHeader.qml`:** Tüm alt görünümlerde ortak kullanılan dairesel geri butonu (`󰅁`), `Style.fontDisplay` / `Style.fontText` başlık-alt başlık hiyerarşisi ve sağ aksiyon slotu.
    * **`CCSegmentedControl.qml`:** `[[Apple-HIG-Minimal-Design-System]]` standardına uygun, tek parçalı yarı saydam ray üzerinde `SpringAnimation` (`spring: 28.0`, `damping: 0.78`, `epsilon: 0.01`) ile kayan seçim kapsülü (`WifiView` ve `AudioMixerView`).
 
-2. **`ControlCenterMain.qml`:**
-   * **Row 1 - Split Connectivity & Toggles:**
-     * Left Column: Grouped Apple-style frosted card (`Style.borderSubtle` hairline keylines) for **Wi-Fi / Kablolu Ağ** and **Bluetooth** with circular status badges, active device subtitle, and vector chevrons (`󰅂`).
-     * Right Column: 2x2 squircle quick action grid (**Odak Modu**, **Bildirim** — okunmamış nokta göstergesi & sessizde vurgusu, **Tema** — aktif tema vurgu noktası + kısa adı, sağ tıkla sıradaki duvar kağıdı geçişi, **Pano**). Tüm aktif durumlar 7 temada (Monochrome dahil) yüksek kontrastlı yumuşak cam vurguları kullanır.
-   * **Row 2 & 3 - Apple Capsule Sliders:**
-     * **Ekran Parlaklığı (Brightness):** Thick, interactive rounded frosted capsule slider with embedded glyph (`󰃟`) and smooth width transitions.
-     * **Ses Seviyesi (Volume) & Canlı Reaktif PipeWire Entegrasyonu:**
-       - `Quickshell.Services.Pipewire` (`PwObjectTracker`) ile varsayılan ses çıkış cihazını (`Pipewire.defaultAudioSink`) anlık izler.
-       - Harici klavye kısayollarından, ses düğmelerinden veya başka uygulamalardan (`pactl`, `wpctl`, `pavucontrol`) ses değiştirildiğinde veya sessize alındığında (`muted`), kontrol merkezi açıkken ses kapsülü ve yüzde göstergesi **0 milisaniye gecikme ile anlık ve reaktif** olarak güncellenir.
-       - Sürükleme veya tıklamada doğrudan PipeWire nesnesi güncellenir, PipeWire bulunmayan ortamlarda (veya `%100` üzeri yükseltmede) otomatik `wpctl` (`-l 1.0`/`1.5`) yürütülür.
-       - `Config.audioOverAmplification` aktifken kaydırıcı `%0–%150` ölçeğine genişler, `%100` noktasında dikey eşik çizgisi gösterir ve `%100` üzerini turuncu/kırmızı boost tonuyla vurgular. (`[[Configuration-System-Spec]]`, `[[Settings-Application-Component]]`)
-   * **Row 4 - Status Footer:**
-     * **Klavye Düzeni:** Clickable `[ 󰌌 TR ]` pill. Hem Go backend `switch_keyboard_layout` hem de `hyprctl switchxkblayout` fallback'i ile anında TR/US/DE/FR düzenleri arasında geçiş yapar.
-     * **Minimalist Telemetri:** `CPU 12% · RAM 34% · GPU 0% · 1.2 MB/s` (Go `sys_metrics` stream'inden reaktif okur; sabitlendiğinde sade `󰐃` rozeti ile `[[Pinned-Metrics-Widget]]` ile senkronize çalışır).
-     * **Ayarlar (`󰒓`) & Güç Butonu (`󰐥`):** Ayarlar uygulamasını veya tam ekran koyu cam blurlu `[[Power-Overlay-Component]]` menüsünü açar.
+2. **Modular User-Configurable Grid Engine (`ControlCenterMain.qml`, `ControlCenterTile.qml`, `ControlCenterCatalog.js`):**
+   * **Config-Driven Grid Layout (`config.json` -> `control_center`):** Kontrol Merkezi artık sabit bir yerleşim yerine kullanıcının `[[Settings-Application-Component]]` içindeki **Kontrol Merkezi Grid Stüdyosu** (`ControlCenterPage.qml`) üzerinden sürükle-bırak ve köşeden boyutlandırma ile özelleştirebildiği dinamik bir ızgara motorudur (`4–8 sütun × 2–6 satır`).
+   * **Dinamik Ada Boyutlandırması:** `ControlCenterView.qml`, `ControlCenterCatalog.computeGridPixelSize()` ile aktif yerleşimin gerçek genişlik ve yüksekliğini hesaplar; `DynamicIsland.qml` `SpringAnimation` (`spring: 28.0`, `damping: 0.78`, `epsilon: 0.01`) ile çentiği 0ms hot-reload eşliğinde yeniden boyutlandırır.
+   * **3 Görsel Stil (`style`):**
+     * `glass`: Buzlu cam bento kartları.
+     * `pill`: visionOS tarzı yumuşak kapsüller ve radial telemetri halkaları.
+     * `swiss`: İç içe kart olmadan tek parça OLED tuval, `1px` hairline çizgiler ve hassas kaydırıcı izi.
+   * **5 Hazır Şablon (`PRESETS`):** `Bento Cockpit`, `Compact Pro`, `Spatial Horizon`, `Swiss Grid`, `Liquid Pill`.
+   * **18 Boyuta Duyarlı (Responsive) Bileşen (`ControlCenterTile.qml`):**
+     * `connectivity_duo`, `wifi`, `bluetooth`: Ayrık anlık donanım aç/kapat düğmesi + alt görünüm açma.
+     * `brightness` & `volume`: `h > w` olduğunda otomatik **iOS dikey sütun sürgü**, `w >= h` olduğunda **yatay kapsül / Swiss hassas sürgü**. `volume` canlı `Quickshell.Services.Pipewire` (`PwObjectTracker`) ile 0ms senkronize çalışır, `Config.audioOverAmplification` aktifken `%150` ölçeği ve `%100` eşik çizgisi sunar, sağ tıkta `AudioMixerView` açar.
+     * `telemetry`: Yatay şerit, dikey çubuk kulesi (`h >= 2 && w <= 2`) veya dairesel Canvas radial halkaları (`pill` / geniş kart); tıklandığında `[[Pinned-Metrics-Widget]]` ile senkronize sabitlenir.
+     * `media` (canlı MPRIS oynatıcı), `focus`, `notifications` (okunmamış rozeti & sağ tık DND), `theme` (4 noktalı canlı palet & sağ tık sıradaki duvar kağıdı), `clipboard`, `mixer`, `gamemode` (`setHyprGameMode`), `capture` (`freezeScreen`), `keyboard`, `settings`, `power`, `edit_layout`.
+   * **Hızlı Stüdyo Kısayolu (`show_edit_button`):** Kontrol Merkezi üzerine gelindiğinde sağ üstte beliren `󰏫` butonu doğrudan `Settings App -> Kontrol Merkezi` sayfasını açar.
 
 3. **Sub-Application Views (`views/`):**
    - **`ThemesView.qml` (Split Studio Görünüm & Adaptör Yöneticisi):**

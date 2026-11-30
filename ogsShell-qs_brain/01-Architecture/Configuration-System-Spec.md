@@ -227,6 +227,21 @@ The configuration system continuously watches both locations using a real-time e
         "remember_last_page": { "type": "bool", "default": true, "description": "Restores the last visited settings category upon relaunching the app" },
         "last_page": { "type": "string", "default": "appearance", "description": "Category ID of the last opened settings page" }
       }
+    },
+    "control_center": {
+      "type": "object",
+      "properties": {
+        "preset": { "type": "string", "enum": ["bento_cockpit", "compact_pro", "spatial_horizon", "swiss_grid", "liquid_pill", "custom"], "default": "bento_cockpit", "description": "Active built-in Control Center grid preset or custom user layout" },
+        "style": { "type": "string", "enum": ["glass", "pill", "swiss"], "default": "glass", "description": "Surface rendering language: frosted bento glass, visionOS liquid pills, or Swiss hairline OLED grid" },
+        "columns": { "type": "integer", "default": 6, "description": "Grid column count (4 - 8)" },
+        "rows": { "type": "integer", "default": 4, "description": "Grid row count (2 - 6)" },
+        "cell_width": { "type": "integer", "default": 78, "description": "Base pixel width of a single grid cell (52 - 100)" },
+        "cell_height": { "type": "integer", "default": 64, "description": "Base pixel height of a single grid cell (42 - 86)" },
+        "gap": { "type": "integer", "default": 8, "description": "Spacing in pixels between grid tiles (0 - 16)" },
+        "radius": { "type": "integer", "default": 16, "description": "Tile corner radius in pixels (0 - 32; ignored in swiss mode)" },
+        "show_edit_button": { "type": "bool", "default": true, "description": "Displays hover-revealed quick edit studio button on Control Center top-right" },
+        "widgets": { "type": "array", "description": "Array of placed widget descriptors { id, x, y, w, h } validated by ControlCenterCatalog.js" }
+      }
     }
   }
 }
