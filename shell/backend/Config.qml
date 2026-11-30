@@ -828,12 +828,12 @@ Item {
     }
   }
 
-  // Fallback Polling Timer: Polls canonical XDG userConfigPath (never overwrites user config from stale workspace)
+  // Fallback Polling Timer: Active ONLY if inotifywait is not running (0 forks/sec during normal operation)
   Timer {
     id: fallbackPollTimer
-    interval: 1500
+    interval: 2000
     repeat: true
-    running: true
+    running: !inotifyProc.running
     onTriggered: {
       if (!writeDebounceTimer.running && !syncProc.running && !readUserConfigProc.running && root.userConfigPath.length > 0) {
         readUserConfigProc.buffer = ""

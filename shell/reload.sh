@@ -22,7 +22,7 @@ if ! pgrep -x "ogsshell-core" > /dev/null; then
     export CGO_CFLAGS="${CGO_CFLAGS:-} -Wno-deprecated-declarations"
     (cd "${REPO_ROOT}/core" && go build -o "${CORE_BIN}" .)
   fi
-  "${CORE_BIN}" > /tmp/ogsshell-core.log 2>&1 &
+  GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > /tmp/ogsshell-core.log 2>&1 &
   
   # Wait for socket
   for i in {1..20}; do
@@ -39,6 +39,8 @@ killall -9 quickshell 2>/dev/null || true
 echo "[ogsShell] Reloading Quickshell Dynamic Island from: ${SCRIPT_DIR}"
 QS_ENV_ARGS=(
   "QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-basic}"
+  "QSG_ATLAS_WIDTH=${QSG_ATLAS_WIDTH:-1024}"
+  "QSG_ATLAS_HEIGHT=${QSG_ATLAS_HEIGHT:-1024}"
   "MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX:-2}"
   "MALLOC_TRIM_THRESHOLD_=${MALLOC_TRIM_THRESHOLD_:-65536}"
   "QT_IMAGEIO_MAXALLOC=64"

@@ -162,6 +162,8 @@ build_quickshell_env() {
 
   QS_ENV_ARGS=(
     "QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-basic}"
+    "QSG_ATLAS_WIDTH=${QSG_ATLAS_WIDTH:-1024}"
+    "QSG_ATLAS_HEIGHT=${QSG_ATLAS_HEIGHT:-1024}"
     "MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX:-2}"
     "MALLOC_TRIM_THRESHOLD_=${MALLOC_TRIM_THRESHOLD_:-65536}"
     "QT_IMAGEIO_MAXALLOC=64"
@@ -205,7 +207,7 @@ cmd_run() {
   fi
 
   echo -e "${C_BLUE}[ogsShell]${C_RESET} Go backend başlatılıyor (PID kaydedildi)..."
-  "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
+  GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
   CORE_PID=$!
 
   echo -e "${C_GREEN}[ogsShell]${C_RESET} Backend arka planda çalışıyor (PID: ${CORE_PID})."
@@ -267,7 +269,7 @@ cmd_run_backend() {
   echo -e "${C_MUTED}Durdurmak için Ctrl+C tuşlarına basabilirsiniz.${C_RESET}"
   echo "--------------------------------------------------------------------------------"
 
-  exec "${CORE_BIN}"
+  exec env GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}"
 }
 
 cmd_run_frontend() {
@@ -301,7 +303,7 @@ cmd_reload() {
     if [ ! -f "${CORE_BIN}" ]; then
       build_backend
     fi
-    "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
+    GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
 
     for i in {1..20}; do
       if [ -S "${SOCK_PATH}" ]; then
