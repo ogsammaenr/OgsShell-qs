@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <!-- Minimal Architectural Monochrome-Nord Backdrop -->
+    <linearGradient id="bg03" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0d0f13"/>
+      <stop offset="55%" stop-color="#151820"/>
+      <stop offset="100%" stop-color="#090a0d"/>
+    </linearGradient>
+
+    <radialGradient id="glow03" cx="50%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#090a0d" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="notchShadow03" x="-12%" y="-8%" width="124%" height="135%">
+      <feDropShadow dx="0" dy="20" stdDeviation="28" flood-color="#000000" flood-opacity="0.76"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Minimalist Backdrop -->
+  <rect width="1200" height="760" fill="url(#bg03)"/>
+  <rect width="1200" height="760" fill="url(#glow03)"/>
+  <path d="M 0 600 C 380 530, 820 600, 1200 520 L 1200 760 L 0 760 Z" fill="#0c0e13" fill-opacity="0.7"/>
+
+  <!-- Screen Corners -->
+  <path d="M 0 0 L 24 0 C 10 0, 0 10, 0 24 Z" fill="#000000"/>
+  <path d="M 1200 0 L 1176 0 C 1190 0, 1200 10, 1200 24 Z" fill="#000000"/>
+
+  <!-- 2. Pure OLED Black Single-Canvas Notch (740 x 492, centered at x=600) -->
+  <g filter="url(#notchShadow03)">
+    <path d="M 210 0
+             C 224 0, 230 8, 230 24
+             L 230 460
+             A 32 32 0 0 0 262 492
+             L 938 492
+             A 32 32 0 0 0 970 460
+             L 970 24
+             C 970 8, 976 0, 990 0
+             Z"
+          fill="#000000"/>
+    <path d="M 230.5 24 L 230.5 460 A 31.5 31.5 0 0 0 262 491.5 L 938 491.5 A 31.5 31.5 0 0 0 969.5 460 L 969.5 24"
+          fill="none" stroke="#eceff4" stroke-opacity="0.11" stroke-width="1"/>
+  </g>
+
+  <!-- 3. Swiss Architectural Hairline Grid (Zero Nested Boxes!) -->
+  <g transform="translate(230, 0)">
+
+    <!-- ROW 1: Connectivity Split (y=12..126, h=114) -->
+    <!-- Vertical Divider -->
+    <line x1="370" y1="12" x2="370" y2="126" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- Left Cell: Wi-Fi -->
+    <g transform="translate(28, 28)">
+      <text x="0" y="10" font-family="'Inter', sans-serif" font-size="10.5" font-weight="700" fill="#88c0d0" letter-spacing="1.6">WI-FI · 5 GHZ</text>
+      <text x="0" y="42" font-family="'Noto Sans Display', sans-serif" font-size="21" font-weight="700" fill="#eceff4">Fiber_5G</text>
+      <text x="0" y="68" font-family="'Inter', sans-serif" font-size="12" font-weight="500" fill="#eceff4" fill-opacity="0.48">866 Mbps · Sinyal %88  →</text>
+
+      <!-- Precision Hardware Toggle Switch (ON) -->
+      <g transform="translate(262, 16)">
+        <rect width="52" height="28" rx="14" fill="#88c0d0"/>
+        <circle cx="38" cy="14" r="10.5" fill="#000000"/>
+      </g>
+    </g>
+
+    <!-- Right Cell: Bluetooth -->
+    <g transform="translate(398, 28)">
+      <text x="0" y="10" font-family="'Inter', sans-serif" font-size="10.5" font-weight="700" fill="#8fbcbb" letter-spacing="1.6">BLUETOOTH · BAĞLI</text>
+      <text x="0" y="42" font-family="'Noto Sans Display', sans-serif" font-size="21" font-weight="700" fill="#eceff4">Sony XM4</text>
+      <text x="0" y="68" font-family="'Inter', sans-serif" font-size="12" font-weight="500" fill="#eceff4" fill-opacity="0.48">Pil %85 · 2 eşli cihaz  →</text>
+
+      <!-- Precision Hardware Toggle Switch (ON) -->
+      <g transform="translate(262, 16)">
+        <rect width="52" height="28" rx="14" fill="#8fbcbb"/>
+        <circle cx="38" cy="14" r="10.5" fill="#000000"/>
+      </g>
+    </g>
+
+    <!-- Horizontal Hairline 1 -->
+    <line x1="0" y1="126" x2="740" y2="126" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- ROW 2: 4-Column Quick Matrix (y=126..234, h=108) -->
+    <g transform="translate(0, 126)">
+      <!-- Vertical Cell Hairlines -->
+      <line x1="185" y1="0" x2="185" y2="108" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+      <line x1="370" y1="0" x2="370" y2="108" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+      <line x1="555" y1="0" x2="555" y2="108" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+      <!-- Cell 1: Focus (Active highlight top rule) -->
+      <rect x="0" y="0" width="185" height="108" fill="#88c0d0" fill-opacity="0.06"/>
+      <rect x="24" y="0" width="137" height="2.5" fill="#88c0d0"/>
+      <g transform="translate(26, 28)">
+        <g stroke="#88c0d0" stroke-width="1.8" fill="none">
+          <circle cx="10" cy="10" r="8.5"/>
+          <circle cx="10" cy="10" r="3" fill="#88c0d0"/>
+        </g>
+        <text x="132" y="14" text-anchor="end" font-family="'Inter', sans-serif" font-size="10.5" font-weight="700" fill="#88c0d0" letter-spacing="1">AÇIK</text>
+        <text x="0" y="54" font-family="'Noto Sans Display', sans-serif" font-size="15" font-weight="600" fill="#eceff4">Odak Modu</text>
+      </g>
+
+      <!-- Cell 2: Notifications -->
+      <g transform="translate(211, 28)">
+        <g stroke="#eceff4" stroke-opacity="0.88" stroke-width="1.7" fill="none" stroke-linecap="round">
+          <path d="M 3 15 C 3 15, 5 13, 5 8 A 5.5 5.5 0 0 1 16 8 C 16 13, 18 15, 18 15 Z"/>
+          <path d="M 8.5 18 A 2.2 2.2 0 0 0 12.5 18"/>
+        </g>
+        <rect x="96" y="1" width="38" height="20" rx="10" fill="#eceff4" fill-opacity="0.12"/>
+        <text x="115" y="14.5" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="11" font-weight="700" fill="#eceff4">3</text>
+        <text x="0" y="54" font-family="'Noto Sans Display', sans-serif" font-size="15" font-weight="600" fill="#eceff4">Bildirim</text>
+      </g>
+
+      <!-- Cell 3: Theme -->
+      <g transform="translate(396, 28)">
+        <!-- Minimal Swiss Square Palette Chips -->
+        <g transform="translate(0, 4)">
+          <rect x="0" y="0" width="9" height="9" rx="2" fill="#88c0d0"/>
+          <rect x="13" y="0" width="9" height="9" rx="2" fill="#a3be8c"/>
+          <rect x="26" y="0" width="9" height="9" rx="2" fill="#ebcb8b"/>
+          <rect x="39" y="0" width="9" height="9" rx="2" fill="#b48ead"/>
+        </g>
+        <text x="133" y="14" text-anchor="end" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#eceff4" fill-opacity="0.46" letter-spacing="1">NORD</text>
+        <text x="0" y="54" font-family="'Noto Sans Display', sans-serif" font-size="15" font-weight="600" fill="#eceff4">Tema &amp; WP</text>
+      </g>
+
+      <!-- Cell 4: Clipboard -->
+      <g transform="translate(581, 28)">
+        <g stroke="#eceff4" stroke-opacity="0.88" stroke-width="1.65" fill="none" stroke-linecap="round">
+          <rect x="2" y="2" width="14" height="17" rx="2.5"/>
+          <line x1="6" y1="0" x2="12" y2="0"/>
+          <line x1="6" y1="9" x2="12" y2="9"/>
+          <line x1="6" y1="13" x2="10" y2="13"/>
+        </g>
+        <text x="133" y="14" text-anchor="end" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#eceff4" fill-opacity="0.46">24</text>
+        <text x="0" y="54" font-family="'Noto Sans Display', sans-serif" font-size="15" font-weight="600" fill="#eceff4">Pano</text>
+      </g>
+    </g>
+
+    <!-- Horizontal Hairline 2 -->
+    <line x1="0" y1="234" x2="740" y2="234" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- ROW 3: Precision Hardware Brightness Fader (y=234..326, h=92) -->
+    <g transform="translate(28, 250)">
+      <g stroke="#eceff4" stroke-opacity="0.85" stroke-width="1.6" fill="none" stroke-linecap="round">
+        <circle cx="8" cy="8" r="3.5" fill="#eceff4"/>
+        <path d="M 8 1 V 2.5 M 8 13.5 V 15 M 1 8 H 2.5 M 13.5 8 H 15"/>
+      </g>
+      <text x="26" y="12.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" fill="#eceff4" fill-opacity="0.62" letter-spacing="1.4">EKRAN PARLAKLIĞI</text>
+      <text x="684" y="13" text-anchor="end" font-family="'Noto Sans Display', sans-serif" font-size="17" font-weight="700" fill="#eceff4">74%</text>
+
+      <!-- Precision Ruler Track (y=36, w=684) -->
+      <g transform="translate(0, 36)">
+        <!-- Background Rail -->
+        <rect x="0" y="6" width="684" height="6" rx="3" fill="#eceff4" fill-opacity="0.10"/>
+        <!-- Fine Tick Marks -->
+        <g stroke="#eceff4" stroke-opacity="0.18" stroke-width="1">
+          <line x1="0" y1="18" x2="0" y2="24"/><line x1="68.4" y1="18" x2="68.4" y2="23"/>
+          <line x1="136.8" y1="18" x2="136.8" y2="23"/><line x1="205.2" y1="18" x2="205.2" y2="23"/>
+          <line x1="273.6" y1="18" x2="273.6" y2="23"/><line x1="342" y1="18" x2="342" y2="25"/>
+          <line x1="410.4" y1="18" x2="410.4" y2="23"/><line x1="478.8" y1="18" x2="478.8" y2="23"/>
+          <line x1="547.2" y1="18" x2="547.2" y2="23"/><line x1="615.6" y1="18" x2="615.6" y2="23"/>
+          <line x1="684" y1="18" x2="684" y2="24"/>
+        </g>
+        <!-- Active Luminous Fill (74% = 506px) -->
+        <rect x="0" y="6" width="506" height="6" rx="3" fill="#eceff4"/>
+        <!-- Precision Vertical Fader Cap -->
+        <rect x="502" y="-2" width="8" height="22" rx="4" fill="#ffffff"/>
+      </g>
+    </g>
+
+    <!-- Horizontal Hairline 3 -->
+    <line x1="0" y1="326" x2="740" y2="326" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- ROW 4: Precision Hardware Volume Fader with 100% Scale Break (y=326..424, h=98) -->
+    <g transform="translate(28, 342)">
+      <!-- Speaker Icon -->
+      <g stroke="#ebcb8b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 1 6 H 4.5 L 8.5 2.5 V 13.5 L 4.5 10 H 1 Z" fill="#ebcb8b"/>
+        <path d="M 11.5 5.5 A 3.5 3.5 0 0 1 11.5 10.5"/>
+        <path d="M 14 3.5 A 6.5 6.5 0 0 1 14 12.5"/>
+      </g>
+      <text x="28" y="12.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" fill="#eceff4" fill-opacity="0.62" letter-spacing="1.4">SES DÜZEYİ</text>
+      <!-- Boost Tag -->
+      <rect x="122" y="-1" width="52" height="19" rx="4" fill="#ebcb8b" fill-opacity="0.18"/>
+      <text x="148" y="12" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9.5" font-weight="700" fill="#ebcb8b" letter-spacing="0.8">BOOST</text>
+
+      <!-- Inline Mixer Link -->
+      <text x="614" y="12.5" text-anchor="end" font-family="'Inter', sans-serif" font-size="11" font-weight="600" fill="#88c0d0" letter-spacing="0.8">MİKSER ↗</text>
+      <text x="684" y="13" text-anchor="end" font-family="'Noto Sans Display', sans-serif" font-size="17" font-weight="700" fill="#ebcb8b">115%</text>
+
+      <!-- Precision Track (0..150 scale -> 100% is at x=456, 115% is at x=524) -->
+      <g transform="translate(0, 36)">
+        <rect x="0" y="6" width="684" height="6" rx="3" fill="#eceff4" fill-opacity="0.10"/>
+        <!-- Normal Segment 0..100% -->
+        <rect x="0" y="6" width="456" height="6" rx="3" fill="#88c0d0"/>
+        <!-- Boost Segment 100..115% -->
+        <rect x="456" y="6" width="68" height="6" fill="#ebcb8b"/>
+        <!-- 100% Threshold Marker -->
+        <line x1="456" y1="0" x2="456" y2="25" stroke="#eceff4" stroke-opacity="0.55" stroke-width="1.5"/>
+        <text x="456" y="36" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#eceff4" fill-opacity="0.45">100%</text>
+        <text x="684" y="36" text-anchor="end" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#eceff4" fill-opacity="0.32">150%</text>
+        <!-- Precision Fader Thumb -->
+        <rect x="520" y="-2" width="8" height="22" rx="4" fill="#ebcb8b"/>
+      </g>
+    </g>
+
+    <!-- Horizontal Hairline 4 -->
+    <line x1="0" y1="426" x2="740" y2="426" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- ROW 5: Architectural Instrument Footer (y=426..492, h=66) -->
+    <g transform="translate(0, 426)">
+      <!-- Keyboard Cell (w=88) -->
+      <text x="44" y="38" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="14" font-weight="700" fill="#eceff4" letter-spacing="1">TR</text>
+      <line x1="88" y1="0" x2="88" y2="66" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+      <!-- Telemetry Monospace Readout (x=88..594) -->
+      <g transform="translate(114, 37)" font-family="'Noto Sans Display', 'Inter', sans-serif" font-size="12.5">
+        <circle cx="0" cy="-4" r="3.2" fill="#88c0d0"/>
+        <text x="14" y="0" fill="#eceff4" fill-opacity="0.48" font-weight="600">CPU</text>
+        <text x="46" y="0" fill="#eceff4" font-weight="700">14%</text>
+        <text x="80" y="0" fill="#eceff4" fill-opacity="0.42">48°</text>
+
+        <text x="120" y="0" fill="#eceff4" fill-opacity="0.48" font-weight="600">RAM</text>
+        <text x="155" y="0" fill="#eceff4" font-weight="700">38%</text>
+
+        <text x="198" y="0" fill="#eceff4" fill-opacity="0.48" font-weight="600">GPU</text>
+        <text x="232" y="0" fill="#eceff4" font-weight="700">9%</text>
+
+        <text x="272" y="0" fill="#88c0d0" font-weight="700">↓ 1.8 MB/s</text>
+
+        <text x="456" y="0" text-anchor="end" font-family="'Inter', sans-serif" font-size="10" font-weight="700" fill="#88c0d0" letter-spacing="1">SABİT</text>
+      </g>
+
+      <!-- Settings Cell (x=594..667) -->
+      <line x1="594" y1="0" x2="594" y2="66" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+      <g transform="translate(630.5, 33)" stroke="#eceff4" stroke-opacity="0.84" fill="none">
+        <circle cx="0" cy="0" r="3" stroke-width="1.6"/>
+        <circle cx="0" cy="0" r="6.8" stroke-width="2.4" stroke-dasharray="2.7 2.6"/>
+      </g>
+
+      <!-- Power Cell (x=667..740) -->
+      <line x1="667" y1="0" x2="667" y2="66" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+      <g transform="translate(703.5, 33)" stroke="#bf616a" stroke-width="1.85" fill="none" stroke-linecap="round">
+        <path d="M 0 -7.5 V -1"/>
+        <path d="M -5 -4.8 A 7 7 0 1 0 5 -4.8"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 4. Concept Presentation Metadata Footer -->
+  <g transform="translate(600, 566)" text-anchor="middle">
+    <text x="0" y="0" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" fill="#88c0d0" letter-spacing="2.4">KONSEPT 03 / 06</text>
+    <text x="0" y="34" font-family="'Noto Sans Display', 'Inter', sans-serif" font-size="28" font-weight="700" fill="#eceff4">Monolith Swiss Grid</text>
+    <text x="0" y="60" font-family="'Inter', sans-serif" font-size="14" fill="#eceff4" fill-opacity="0.58">İç içe kart yok · Tek parça OLED tuval · İsviçre tipografi, ince hairline ızgara &amp; cetvelli hassas sürgüler</text>
+
+    <g transform="translate(-262, 84)" text-anchor="middle">
+      <rect x="0" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="80" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Boyut: 510 × 340 px</text>
+
+      <rect x="174" y="0" width="176" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="262" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Sıfır Kart Kalabalığı</text>
+
+      <rect x="364" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="444" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Braun / Nothing Estetiği</text>
+    </g>
+  </g>
+</svg>

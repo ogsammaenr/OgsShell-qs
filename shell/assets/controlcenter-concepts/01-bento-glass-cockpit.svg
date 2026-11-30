@@ -1,0 +1,393 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <!-- Atmospheric Dark Nord Desktop Backdrop -->
+    <linearGradient id="bg01" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#0b0f15"/>
+      <stop offset="50%" stop-color="#131a24"/>
+      <stop offset="100%" stop-color="#0a0d12"/>
+    </linearGradient>
+
+    <radialGradient id="aurora1" cx="28%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#5e81ac" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0a0d12" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="aurora2" cx="76%" cy="55%" r="45%">
+      <stop offset="0%" stop-color="#a3be8c" stop-opacity="0.10"/>
+      <stop offset="60%" stop-color="#4c566a" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0a0d12" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Glass Surface & Active Fills -->
+    <linearGradient id="glassCard01" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0.075"/>
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0.04"/>
+    </linearGradient>
+
+    <linearGradient id="activeTile01" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#81a1c1" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <linearGradient id="brightFill01" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <linearGradient id="volFillNormal01" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#88c0d0" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <linearGradient id="volFillBoost01" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebcb8b" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#d08770" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- Notch Drop Shadow matching config.json expanded shadow -->
+    <filter id="notchShadow01" x="-12%" y="-8%" width="124%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#000000" flood-opacity="0.72"/>
+    </filter>
+
+    <clipPath id="clipBrightPillar">
+      <rect x="0" y="0" width="85" height="320" rx="22"/>
+    </clipPath>
+
+    <clipPath id="clipVolPillar">
+      <rect x="0" y="0" width="85" height="320" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. Desktop Wallpaper Backdrop -->
+  <rect width="1200" height="760" fill="url(#bg01)"/>
+  <rect width="1200" height="760" fill="url(#aurora1)"/>
+  <rect width="1200" height="760" fill="url(#aurora2)"/>
+
+  <!-- Subtle Distant Wallpaper Horizon Curves -->
+  <path d="M 0 560 C 260 470, 580 540, 880 460 C 1040 420, 1140 445, 1200 430 L 1200 760 L 0 760 Z" fill="#111720" fill-opacity="0.55"/>
+  <path d="M 0 645 C 320 580, 680 650, 1200 565 L 1200 760 L 0 760 Z" fill="#0b0e14" fill-opacity="0.72"/>
+
+  <!-- Subtle OgsShell Top Screen Corners (r=18) -->
+  <path d="M 0 0 L 24 0 C 10 0, 0 10, 0 24 Z" fill="#000000"/>
+  <path d="M 1200 0 L 1176 0 C 1190 0, 1200 10, 1200 24 Z" fill="#000000"/>
+
+  <!-- 2. Pure OLED Black Dynamic Notch Container (784 x 488, centered at x=600) -->
+  <g filter="url(#notchShadow01)">
+    <path d="M 188 0
+             C 202 0, 208 8, 208 24
+             L 208 454
+             A 34 34 0 0 0 242 488
+             L 958 488
+             A 34 34 0 0 0 992 454
+             L 992 24
+             C 992 8, 998 0, 1012 0
+             Z"
+          fill="#000000"/>
+    <!-- Subtle Inner Rim Keyline -->
+    <path d="M 208.5 24 L 208.5 454 A 33.5 33.5 0 0 0 242 487.5 L 958 487.5 A 33.5 33.5 0 0 0 991.5 454 L 991.5 24"
+          fill="none" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+  </g>
+
+  <!-- 3. Control Center Content (Inner Box: x=232..968, w=736, y=20..464) -->
+  <g transform="translate(232, 20)">
+
+    <!-- ROW 0: Compact Top Identity & Utility Header (h=40) -->
+    <g>
+      <!-- Left: Status Eyebrow -->
+      <circle cx="8" cy="20" r="3.5" fill="#a3be8c"/>
+      <text x="20" y="24" font-family="'Noto Sans Display', 'Inter', sans-serif" font-size="13" font-weight="600" fill="#eceff4" fill-opacity="0.90">Kontrol Merkezi</text>
+      <text x="128" y="24" font-family="'Inter', sans-serif" font-size="12" font-weight="500" fill="#eceff4" fill-opacity="0.42">·  excalibur@hyprland</text>
+
+      <!-- Right: Quick Settings & Power Circular Controls -->
+      <g transform="translate(656, 3)">
+        <!-- Settings Button -->
+        <rect x="0" y="0" width="34" height="34" rx="17" fill="#eceff4" fill-opacity="0.07" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+        <g transform="translate(17, 17)" stroke="#eceff4" stroke-opacity="0.84" fill="none">
+          <circle cx="0" cy="0" r="2.7" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="6.1" stroke-width="2.2" stroke-dasharray="2.4 2.4"/>
+        </g>
+
+        <!-- Power Button -->
+        <rect x="44" y="0" width="34" height="34" rx="17" fill="#bf616a" fill-opacity="0.16" stroke="#bf616a" stroke-opacity="0.34" stroke-width="1"/>
+        <g transform="translate(61, 17)" stroke="#bf616a" stroke-width="1.65" fill="none" stroke-linecap="round">
+          <path d="M 0 -6.5 V -1"/>
+          <path d="M -4.2 -4.2 A 6 6 0 1 0 4.2 -4.2"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- ROW 1: 3-Column Bento Grid (y=54..374, h=320, w=736) -->
+    <g transform="translate(0, 54)">
+
+      <!-- COL 1: Connectivity Duo Card (w=276, h=320) -->
+      <g>
+        <rect width="276" height="320" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+
+        <!-- Wi-Fi Split Block (y=0..158) -->
+        <g transform="translate(16, 16)">
+          <!-- Clickable Left Toggle Circle -->
+          <circle cx="28" cy="34" r="26" fill="#88c0d0"/>
+          <g transform="translate(28, 36)" stroke="#000000" stroke-width="2.1" fill="none" stroke-linecap="round">
+            <path d="M -10 -4 A 14 14 0 0 1 10 -4"/>
+            <path d="M -6.5 0.5 A 9 9 0 0 1 6.5 0.5"/>
+            <circle cx="0" cy="5.5" r="1.6" fill="#000000" stroke="none"/>
+          </g>
+
+          <!-- Wi-Fi Title & Subtitle -->
+          <text x="68" y="28" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="600" fill="#eceff4">Wi-Fi</text>
+          <text x="68" y="47" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" fill="#eceff4" fill-opacity="0.65">Fiber_5G</text>
+
+          <!-- Chevron -->
+          <path d="M 232 28 L 238 34 L 232 40" fill="none" stroke="#eceff4" stroke-opacity="0.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Micro Connection Telemetry Pill -->
+          <g transform="translate(0, 82)">
+            <rect width="244" height="40" rx="12" fill="#eceff4" fill-opacity="0.05"/>
+            <!-- Signal Bars -->
+            <g transform="translate(14, 13)" fill="#88c0d0">
+              <rect x="0" y="9" width="2.8" height="5" rx="1"/>
+              <rect x="4.5" y="6" width="2.8" height="8" rx="1"/>
+              <rect x="9" y="3" width="2.8" height="11" rx="1"/>
+              <rect x="13.5" y="0" width="2.8" height="14" rx="1"/>
+            </g>
+            <text x="40" y="24.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.72">5 GHz · 866 Mbps</text>
+            <text x="230" y="24.5" text-anchor="end" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.42">192.168.1.42</text>
+          </g>
+        </g>
+
+        <!-- Inset Hairline Divider -->
+        <line x1="20" y1="160" x2="256" y2="160" stroke="#eceff4" stroke-opacity="0.08" stroke-width="1"/>
+
+        <!-- Bluetooth Split Block (y=160..320) -->
+        <g transform="translate(16, 178)">
+          <!-- Clickable Left Toggle Circle -->
+          <circle cx="28" cy="34" r="26" fill="#8fbcbb"/>
+          <g transform="translate(28, 34)" stroke="#000000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M -1 -10 L -1 10 L 6 5 L -6 -4 M -6 4 L 6 -5 L -1 -10"/>
+          </g>
+
+          <!-- Bluetooth Title & Device -->
+          <text x="68" y="28" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="600" fill="#eceff4">Bluetooth</text>
+          <text x="68" y="47" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" fill="#eceff4" fill-opacity="0.65">Sony WH-1000XM4</text>
+
+          <!-- Chevron -->
+          <path d="M 232 28 L 238 34 L 232 40" fill="none" stroke="#eceff4" stroke-opacity="0.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Micro Device Status Pill -->
+          <g transform="translate(0, 82)">
+            <rect width="244" height="40" rx="12" fill="#eceff4" fill-opacity="0.05"/>
+            <!-- Headphones Icon -->
+            <g transform="translate(14, 12)" stroke="#8fbcbb" stroke-width="1.5" fill="none" stroke-linecap="round">
+              <path d="M 1 10 V 7 A 6 6 0 0 1 13 7 V 10"/>
+              <rect x="0.5" y="9" width="3" height="5" rx="1.2" fill="#8fbcbb"/>
+              <rect x="10.5" y="9" width="3" height="5" rx="1.2" fill="#8fbcbb"/>
+            </g>
+            <text x="38" y="24.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.72">Bağlı · LDAC</text>
+            <!-- Battery Pill -->
+            <rect x="190" y="10" width="44" height="20" rx="10" fill="#a3be8c" fill-opacity="0.16"/>
+            <text x="212" y="23.5" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="11" font-weight="600" fill="#a3be8c">85%</text>
+          </g>
+        </g>
+      </g>
+
+      <!-- COL 2: Dual Vertical Pillar Sliders (x=290, w=184, h=320) -->
+      <g transform="translate(290, 0)">
+
+        <!-- Pillar 1: Brightness Vertical Capsule (85 x 320) -->
+        <g>
+          <rect width="85" height="320" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <g clip-path="url(#clipBrightPillar)">
+            <!-- 74% fill from bottom: height=237, y=83 -->
+            <rect x="0" y="83" width="85" height="237" fill="url(#brightFill01)"/>
+            <!-- Crisp top liquid meniscus edge -->
+            <line x1="0" y1="83.5" x2="85" y2="83.5" stroke="#eceff4" stroke-opacity="0.35" stroke-width="1"/>
+          </g>
+          <!-- Top Percentage -->
+          <text x="42.5" y="34" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="14" font-weight="700" fill="#eceff4" fill-opacity="0.92">74%</text>
+          <text x="42.5" y="51" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#eceff4" fill-opacity="0.46">EKRAN</text>
+
+          <!-- Bottom Sun Icon -->
+          <g transform="translate(42.5, 272)" stroke="#eceff4" stroke-width="1.8" fill="none" stroke-linecap="round">
+            <circle cx="0" cy="0" r="5.5" fill="#eceff4" fill-opacity="0.92"/>
+            <path d="M 0 -11 V -9 M 0 9 V 11 M -11 0 H -9 M 9 0 H 11 M -7.8 -7.8 L -6.4 -6.4 M 6.4 6.4 L 7.8 7.8 M 7.8 -7.8 L 6.4 -6.4 M -6.4 6.4 L -7.8 7.8"/>
+          </g>
+          <text x="42.5" y="302" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#eceff4" fill-opacity="0.82">Parlaklık</text>
+        </g>
+
+        <!-- Pillar 2: Volume Vertical Capsule with 150% Boost Threshold (x=99, 85 x 320) -->
+        <g transform="translate(99, 0)">
+          <rect width="85" height="320" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <g clip-path="url(#clipVolPillar)">
+            <!-- 0..100% Normal Zone: 66.7% of 320 = 213px, y=107..320 -->
+            <rect x="0" y="107" width="85" height="213" fill="url(#volFillNormal01)"/>
+            <!-- 100..115% Boost Zone: 10% of 320 = 32px, y=75..107 -->
+            <rect x="0" y="75" width="85" height="32" fill="url(#volFillBoost01)"/>
+            <!-- Top meniscus -->
+            <line x1="0" y1="75.5" x2="85" y2="75.5" stroke="#ebcb8b" stroke-opacity="0.7" stroke-width="1.2"/>
+            <!-- 100% Threshold Dashed Line -->
+            <line x1="12" y1="107" x2="73" y2="107" stroke="#eceff4" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
+          </g>
+
+          <!-- Top Percentage + Boost Tag -->
+          <text x="42.5" y="34" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="14" font-weight="700" fill="#ebcb8b">115%</text>
+          <text x="42.5" y="51" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9.5" font-weight="700" fill="#ebcb8b" fill-opacity="0.78" letter-spacing="0.6">BOOST</text>
+
+          <!-- 100% micro tag -->
+          <text x="72" y="103" text-anchor="end" font-family="'Inter', sans-serif" font-size="8.5" font-weight="600" fill="#eceff4" fill-opacity="0.5">100</text>
+
+          <!-- Bottom Speaker Icon (Click to Mute) -->
+          <g transform="translate(42.5, 272)" stroke="#eceff4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M -9 -3.5 H -5 L 0 -8 V 8 L -5 3.5 H -9 Z" fill="#eceff4" fill-opacity="0.9"/>
+            <path d="M 4 -3.5 A 5.2 5.2 0 0 1 4 3.5"/>
+            <path d="M 7.5 -6.5 A 9.2 9.2 0 0 1 7.5 6.5"/>
+          </g>
+          <text x="42.5" y="302" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#eceff4" fill-opacity="0.82">Ses</text>
+        </g>
+      </g>
+
+      <!-- COL 3: 2x2 Quick Action Squircles (x=488, w=248, h=320) -->
+      <g transform="translate(488, 0)">
+        <!-- Tile 1: Focus Mode (Active) -->
+        <g>
+          <rect width="118" height="154" rx="22" fill="url(#activeTile01)" stroke="#88c0d0" stroke-opacity="0.42" stroke-width="1"/>
+          <circle cx="96" cy="22" r="4" fill="#88c0d0"/>
+          <!-- Focus Eye / Target Icon -->
+          <g transform="translate(59, 64)" stroke="#88c0d0" stroke-width="2" fill="none" stroke-linecap="round">
+            <circle cx="0" cy="0" r="13"/>
+            <circle cx="0" cy="0" r="5" fill="#88c0d0"/>
+          </g>
+          <text x="59" y="112" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13.5" font-weight="600" fill="#eceff4">Odak</text>
+          <text x="59" y="130" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#88c0d0">Açık</text>
+        </g>
+
+        <!-- Tile 2: Notifications -->
+        <g transform="translate(130, 0)">
+          <rect width="118" height="154" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <!-- Unread Badge -->
+          <rect x="82" y="14" width="22" height="18" rx="9" fill="#88c0d0" fill-opacity="0.22"/>
+          <text x="93" y="26.5" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="10.5" font-weight="700" fill="#88c0d0">3</text>
+          <!-- Bell Icon -->
+          <g transform="translate(59, 64)" stroke="#eceff4" stroke-opacity="0.9" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M -9 6 C -9 6, -7 4, -7 -2 A 7 7 0 0 1 7 -2 C 7 4, 9 6, 9 6 Z"/>
+            <path d="M -2.5 9.5 A 2.6 2.6 0 0 0 2.5 9.5"/>
+          </g>
+          <text x="59" y="112" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13.5" font-weight="600" fill="#eceff4">Bildirim</text>
+          <text x="59" y="130" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.48">3 okunmamış</text>
+        </g>
+
+        <!-- Tile 3: Theme & Wallpaper -->
+        <g transform="translate(0, 166)">
+          <rect width="118" height="154" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <!-- Live Theme Swatch Dots -->
+          <g transform="translate(33, 24)">
+            <circle cx="0" cy="0" r="4" fill="#88c0d0"/>
+            <circle cx="13" cy="0" r="4" fill="#a3be8c"/>
+            <circle cx="26" cy="0" r="4" fill="#ebcb8b"/>
+            <circle cx="39" cy="0" r="4" fill="#b48ead"/>
+            <circle cx="52" cy="0" r="4" fill="#bf616a"/>
+          </g>
+          <!-- Palette Icon -->
+          <g transform="translate(59, 68)" stroke="#eceff4" stroke-opacity="0.9" stroke-width="1.8" fill="none">
+            <path d="M 0 -12 A 12 12 0 1 0 11.5 3.5 C 11.5 1.5, 9.5 0.5, 7.5 0.5 H 5.5 A 2.5 2.5 0 0 1 3 -2 C 3 -3.5, 4 -4.5, 5 -5.5 A 12 12 0 0 0 0 -12 Z"/>
+            <circle cx="-4.5" cy="-4" r="1.4" fill="#88c0d0" stroke="none"/>
+            <circle cx="-6" cy="2" r="1.4" fill="#a3be8c" stroke="none"/>
+            <circle cx="-1" cy="6" r="1.4" fill="#ebcb8b" stroke="none"/>
+          </g>
+          <text x="59" y="112" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13.5" font-weight="600" fill="#eceff4">Nord</text>
+          <text x="59" y="130" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10.5" font-weight="500" fill="#eceff4" fill-opacity="0.45">Sağ tık: WP</text>
+        </g>
+
+        <!-- Tile 4: Clipboard -->
+        <g transform="translate(130, 166)">
+          <rect width="118" height="154" rx="22" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <!-- Clipboard Icon -->
+          <g transform="translate(59, 66)" stroke="#eceff4" stroke-opacity="0.9" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="-9" y="-9" width="18" height="22" rx="3.5"/>
+            <rect x="-4.5" y="-12" width="9" height="5" rx="1.8" fill="#000000"/>
+            <line x1="-4.5" y1="0" x2="4.5" y2="0"/>
+            <line x1="-4.5" y1="5" x2="2.5" y2="5"/>
+          </g>
+          <text x="59" y="112" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13.5" font-weight="600" fill="#eceff4">Pano</text>
+          <text x="59" y="130" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.48">24 öğe</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- ROW 2: Unified Telemetry & Quick Footer Dock (y=390..442, h=52, w=736) -->
+    <g transform="translate(0, 390)">
+      <!-- Keyboard Layout Pill (w=94) -->
+      <rect x="0" y="0" width="94" height="52" rx="16" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+      <g transform="translate(22, 18)" stroke="#eceff4" stroke-opacity="0.72" stroke-width="1.5" fill="none">
+        <rect x="0" y="0" width="22" height="15" rx="3"/>
+        <line x1="4" y1="5" x2="6" y2="5"/><line x1="9" y1="5" x2="11" y2="5"/><line x1="14" y1="5" x2="18" y2="5"/>
+        <line x1="5" y1="10" x2="17" y2="10"/>
+      </g>
+      <text x="64" y="31" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13.5" font-weight="700" fill="#eceff4">TR</text>
+
+      <!-- Telemetry Pinned Strip (x=106, w=512) -->
+      <g transform="translate(106, 0)">
+        <rect width="512" height="52" rx="16" fill="#88c0d0" fill-opacity="0.11" stroke="#88c0d0" stroke-opacity="0.28" stroke-width="1"/>
+
+        <!-- Pin Icon -->
+        <g transform="translate(22, 26)" stroke="#88c0d0" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -3.5 -6.5 H 3.5 L 2.2 -1 L 5 2 H -5 L -2.2 -1 Z" fill="#88c0d0" fill-opacity="0.28"/>
+          <line x1="0" y1="2" x2="0" y2="7.5"/>
+        </g>
+
+        <!-- CPU -->
+        <text x="46" y="24" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#eceff4" fill-opacity="0.5">CPU</text>
+        <text x="46" y="39" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">14% <tspan fill="#eceff4" fill-opacity="0.52" font-weight="500">48°</tspan></text>
+
+        <line x1="142" y1="14" x2="142" y2="38" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+        <!-- RAM -->
+        <text x="160" y="24" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#eceff4" fill-opacity="0.5">RAM</text>
+        <text x="160" y="39" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">38% <tspan fill="#eceff4" fill-opacity="0.52" font-weight="500">6.1G</tspan></text>
+
+        <line x1="258" y1="14" x2="258" y2="38" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+        <!-- GPU -->
+        <text x="276" y="24" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#eceff4" fill-opacity="0.5">GPU</text>
+        <text x="276" y="39" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">9% <tspan fill="#eceff4" fill-opacity="0.52" font-weight="500">44°</tspan></text>
+
+        <line x1="364" y1="14" x2="364" y2="38" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+
+        <!-- Network -->
+        <text x="382" y="24" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#88c0d0" fill-opacity="0.85">AĞ HIZI</text>
+        <text x="382" y="39" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#88c0d0">↓ 1.8 MB/s</text>
+      </g>
+
+      <!-- Audio Mixer Quick Pill (x=630, w=106) -->
+      <g transform="translate(630, 0)">
+        <rect width="106" height="52" rx="16" fill="url(#glassCard01)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+        <!-- Sliders Vector Icon -->
+        <g transform="translate(22, 18)" stroke="#eceff4" stroke-opacity="0.82" stroke-width="1.6" stroke-linecap="round">
+          <line x1="0" y1="3" x2="14" y2="3"/><circle cx="4" cy="3" r="2" fill="#000000"/>
+          <line x1="0" y1="8.5" x2="14" y2="8.5"/><circle cx="10" cy="8.5" r="2" fill="#000000"/>
+          <line x1="0" y1="14" x2="14" y2="14"/><circle cx="5.5" cy="14" r="2" fill="#000000"/>
+        </g>
+        <text x="48" y="31" font-family="'Noto Sans Display', sans-serif" font-size="12.5" font-weight="600" fill="#eceff4" fill-opacity="0.9">Mikser</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- 4. Concept Presentation Metadata Footer -->
+  <g transform="translate(600, 566)" text-anchor="middle">
+    <text x="0" y="0" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" fill="#88c0d0" letter-spacing="2.4">KONSEPT 01 / 06</text>
+    <text x="0" y="34" font-family="'Noto Sans Display', 'Inter', sans-serif" font-size="28" font-weight="700" fill="#eceff4">Bento Glass Cockpit</text>
+    <text x="0" y="60" font-family="'Inter', sans-serif" font-size="14" fill="#eceff4" fill-opacity="0.58">3 sütunlu modüler bento mimarisi · iOS/visionOS dikey kapsül sürgüler · Doğrudan Mikser &amp; ayrık toggle hedefleri</text>
+
+    <!-- Feature Chips -->
+    <g transform="translate(-260, 84)" text-anchor="middle">
+      <rect x="0" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="80" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Boyut: 540 × 336 px</text>
+
+      <rect x="174" y="0" width="172" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="260" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Dikey Sürgü Ergonomisi</text>
+
+      <rect x="360" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="440" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Yüksek Bilgi Yoğunluğu</text>
+    </g>
+  </g>
+</svg>

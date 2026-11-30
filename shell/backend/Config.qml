@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import ".."
 import "../theme"
+import "ControlCenterCatalog.js" as CCCatalog
 
 Item {
   id: root
@@ -171,6 +172,8 @@ Item {
     "remember_last_page": true,
     "last_page": "appearance"
   })
+
+  property var controlCenter: CCCatalog.getDefaultConfig()
 
   // =========================================================================
   // First-Class Typed Reactive Geometry Accessors
@@ -396,6 +399,24 @@ Item {
     return Math.max(2, Math.round(basePx * settingsAppDensityScale))
   }
 
+  // =========================================================================
+  // First-Class Typed Reactive Control Center Grid Accessors
+  // =========================================================================
+  readonly property var controlCenterNormalized: {
+    let _rev = configRevision
+    return CCCatalog.sanitizeConfig(controlCenter)
+  }
+  readonly property string ccPreset: controlCenterNormalized.preset
+  readonly property string ccStyle: controlCenterNormalized.style
+  readonly property int ccColumns: controlCenterNormalized.columns
+  readonly property int ccRows: controlCenterNormalized.rows
+  readonly property int ccCellWidth: controlCenterNormalized.cell_width
+  readonly property int ccCellHeight: controlCenterNormalized.cell_height
+  readonly property int ccGap: controlCenterNormalized.gap
+  readonly property int ccRadius: controlCenterNormalized.radius
+  readonly property bool ccShowEditButton: controlCenterNormalized.show_edit_button
+  readonly property var ccWidgets: controlCenterNormalized.widgets
+
   // Computed active geometry (reactive to formFactor and configRevision)
   readonly property var activeGeometry: {
     let _rev = configRevision
@@ -589,6 +610,7 @@ Item {
     if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
     if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
     if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
+    if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
   }
 
   function _buildFullObject() {
@@ -610,7 +632,8 @@ Item {
       "shadows": root.shadows,
       "currency": root.currency,
       "lockscreen": root.lockscreen,
-      "settings_app": root.settingsApp
+      "settings_app": root.settingsApp,
+      "control_center": root.controlCenter
     }
   }
 
@@ -843,6 +866,8 @@ Item {
       if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
       if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
       if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
+      if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
+      if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
 
       root.configRevision++
       root.configUpdated(cfg)

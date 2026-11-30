@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "./views"
 import "../../.."
+import "../../../backend/ControlCenterCatalog.js" as CCCatalog
 
 Item {
   id: root
@@ -23,14 +24,21 @@ Item {
     }
   }
 
+  // Dynamic Grid Geometry Computation for MAIN Dashboard
+  readonly property var mainGridDims: {
+    let _rev = Config.configRevision
+    return CCCatalog.computeGridPixelSize(Config.controlCenterNormalized)
+  }
+
   // Geometry hints for DynamicIsland container
   readonly property int preferredIslandWidth: {
+    if (currentView === "MAIN") return mainGridDims.islandWidth
     if (currentView === "THEMES") return 540
-    if (currentView === "MAIN" || currentView === "AUDIO_MIXER") return 490
+    if (currentView === "AUDIO_MIXER") return 490
     return 480
   }
   readonly property int preferredIslandHeight: {
-    if (currentView === "MAIN") return 316
+    if (currentView === "MAIN") return mainGridDims.islandHeight
     if (currentView === "THEMES") return 356
     if (currentView === "AUDIO_MIXER") return 350
     return 330
@@ -42,7 +50,7 @@ Item {
   Item {
     anchors.fill: parent
 
-    // 1. Main Dashboard (Immediate)
+    // 1. Main Dashboard (Immediate — User-Configurable Grid Engine)
     ControlCenterMain {
       anchors.fill: parent
       ipc: root.ipc
