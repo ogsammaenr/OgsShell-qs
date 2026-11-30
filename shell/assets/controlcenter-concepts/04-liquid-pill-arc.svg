@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <!-- Soft Atmospheric Nord-Frost Backdrop -->
+    <linearGradient id="bg04" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#0b0f16"/>
+      <stop offset="50%" stop-color="#151d2a"/>
+      <stop offset="100%" stop-color="#0a0d13"/>
+    </linearGradient>
+
+    <radialGradient id="bloom04a" cx="35%" cy="25%" r="48%">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#5e81ac" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0a0d13" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="bloom04b" cx="70%" cy="62%" r="46%">
+      <stop offset="0%" stop-color="#b48ead" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0a0d13" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="pillGlass04" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0.04"/>
+    </linearGradient>
+
+    <linearGradient id="wifiPillBg04" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#88c0d0" stop-opacity="0.07"/>
+    </linearGradient>
+
+    <linearGradient id="btPillBg04" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8fbcbb" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#8fbcbb" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <linearGradient id="liquidBright04" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eceff4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#eceff4" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <linearGradient id="liquidVol04" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#88c0d0" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#81a1c1" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <filter id="notchShadow04" x="-12%" y="-8%" width="124%" height="135%">
+      <feDropShadow dx="0" dy="20" stdDeviation="28" flood-color="#000000" flood-opacity="0.74"/>
+    </filter>
+
+    <clipPath id="clipLiquidBright04"><rect width="376" height="114" rx="32"/></clipPath>
+    <clipPath id="clipLiquidVol04"><rect width="376" height="114" rx="32"/></clipPath>
+  </defs>
+
+  <!-- 1. Atmospheric Backdrop -->
+  <rect width="1200" height="760" fill="url(#bg04)"/>
+  <rect width="1200" height="760" fill="url(#bloom04a)"/>
+  <rect width="1200" height="760" fill="url(#bloom04b)"/>
+  <path d="M 0 580 C 320 490, 740 560, 1200 475 L 1200 760 L 0 760 Z" fill="#0d111a" fill-opacity="0.62"/>
+
+  <!-- Screen Corners -->
+  <path d="M 0 0 L 24 0 C 10 0, 0 10, 0 24 Z" fill="#000000"/>
+  <path d="M 1200 0 L 1176 0 C 1190 0, 1200 10, 1200 24 Z" fill="#000000"/>
+
+  <!-- 2. Pure OLED Black Dynamic Notch (754 x 504, rx=40 bottom) -->
+  <g filter="url(#notchShadow04)">
+    <path d="M 203 0
+             C 217 0, 223 8, 223 24
+             L 223 464
+             A 40 40 0 0 0 263 504
+             L 937 504
+             A 40 40 0 0 0 977 464
+             L 977 24
+             C 977 8, 983 0, 997 0
+             Z"
+          fill="#000000"/>
+    <path d="M 223.5 24 L 223.5 464 A 39.5 39.5 0 0 0 263 503.5 L 937 503.5 A 39.5 39.5 0 0 0 976.5 464 L 976.5 24"
+          fill="none" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+  </g>
+
+  <!-- 3. Liquid Pill & Arc Content (x=247..953, w=706, y=22..480) -->
+  <g transform="translate(247, 22)">
+
+    <!-- ROW 1: Dual Hero Connectivity Capsules (h=82, gap=14) -->
+    <g>
+      <!-- Wi-Fi Hero Pill (346 x 82, rx=41) -->
+      <g>
+        <rect width="346" height="82" rx="41" fill="url(#wifiPillBg04)" stroke="#88c0d0" stroke-opacity="0.30" stroke-width="1"/>
+        <circle cx="41" cy="41" r="29" fill="#88c0d0"/>
+        <g transform="translate(41, 43)" stroke="#000000" stroke-width="2.1" fill="none" stroke-linecap="round">
+          <path d="M -10 -4 A 14 14 0 0 1 10 -4"/>
+          <path d="M -6.5 0.5 A 9 9 0 0 1 6.5 0.5"/>
+          <circle cx="0" cy="5.5" r="1.6" fill="#000000" stroke="none"/>
+        </g>
+        <text x="84" y="36" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="700" fill="#eceff4">Wi-Fi</text>
+        <text x="84" y="56" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" fill="#eceff4" fill-opacity="0.70">Fiber_5G · 866 Mbps</text>
+        <circle cx="308" cy="41" r="18" fill="#eceff4" fill-opacity="0.08"/>
+        <path d="M 306 36 L 311 41 L 306 46" fill="none" stroke="#eceff4" stroke-opacity="0.72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Bluetooth Hero Pill (x=360, 346 x 82, rx=41) -->
+      <g transform="translate(360, 0)">
+        <rect width="346" height="82" rx="41" fill="url(#btPillBg04)" stroke="#8fbcbb" stroke-opacity="0.28" stroke-width="1"/>
+        <circle cx="41" cy="41" r="29" fill="#8fbcbb"/>
+        <g transform="translate(41, 41)" stroke="#000000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -1 -10 L -1 10 L 6 5 L -6 -4 M -6 4 L 6 -5 L -1 -10"/>
+        </g>
+        <text x="84" y="36" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="700" fill="#eceff4">Bluetooth</text>
+        <text x="84" y="56" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" fill="#eceff4" fill-opacity="0.70">Sony WH-1000XM4 · 85%</text>
+        <circle cx="308" cy="41" r="18" fill="#eceff4" fill-opacity="0.08"/>
+        <path d="M 306 36 L 311 41 L 306 46" fill="none" stroke="#eceff4" stroke-opacity="0.72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- ROW 2: Circular Action Orb Cluster + Lush Liquid Pill Sliders (y=98..342, h=244) -->
+    <g transform="translate(0, 98)">
+
+      <!-- LEFT: 3x2 Ergonomic Circular Orbs (w=314, h=244, rx=32) -->
+      <g>
+        <rect width="314" height="244" rx="32" fill="url(#pillGlass04)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+
+        <!-- Row A Orbs (cy=66) -->
+        <!-- 1. Odak (Active) -->
+        <g transform="translate(61, 62)">
+          <circle cx="0" cy="0" r="32" fill="#88c0d0" fill-opacity="0.24" stroke="#88c0d0" stroke-opacity="0.55" stroke-width="1.2"/>
+          <circle cx="0" cy="0" r="11" fill="none" stroke="#88c0d0" stroke-width="2"/>
+          <circle cx="0" cy="0" r="4" fill="#88c0d0"/>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="600" fill="#88c0d0">Odak</text>
+        </g>
+
+        <!-- 2. Bildirim -->
+        <g transform="translate(157, 62)">
+          <circle cx="0" cy="0" r="32" fill="#eceff4" fill-opacity="0.08" stroke="#eceff4" stroke-opacity="0.10"/>
+          <!-- Badge -->
+          <circle cx="21" cy="-21" r="10" fill="#88c0d0"/>
+          <text x="21" y="-17.5" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="10.5" font-weight="700" fill="#000000">3</text>
+          <g stroke="#eceff4" stroke-width="1.8" fill="none" stroke-linecap="round">
+            <path d="M -8 5 C -8 5, -6 3, -6 -2 A 6 6 0 0 1 6 -2 C 6 3, 8 5, 8 5 Z"/>
+            <path d="M -2.5 8.5 A 2.5 2.5 0 0 0 2.5 8.5"/>
+          </g>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.76">Bildirim</text>
+        </g>
+
+        <!-- 3. Tema -->
+        <g transform="translate(253, 62)">
+          <circle cx="0" cy="0" r="32" fill="#eceff4" fill-opacity="0.08" stroke="#eceff4" stroke-opacity="0.10"/>
+          <circle cx="-5.5" cy="-5" r="4.5" fill="#88c0d0"/>
+          <circle cx="5.5" cy="-5" r="4.5" fill="#a3be8c"/>
+          <circle cx="-5.5" cy="5.5" r="4.5" fill="#ebcb8b"/>
+          <circle cx="5.5" cy="5.5" r="4.5" fill="#b48ead"/>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.76">Nord</text>
+        </g>
+
+        <!-- Row B Orbs (cy=176) -->
+        <!-- 4. Pano -->
+        <g transform="translate(61, 174)">
+          <circle cx="0" cy="0" r="32" fill="#eceff4" fill-opacity="0.08" stroke="#eceff4" stroke-opacity="0.10"/>
+          <g stroke="#eceff4" stroke-width="1.7" fill="none" stroke-linecap="round">
+            <rect x="-8" y="-8" width="16" height="18" rx="3"/>
+            <line x1="-4" y1="-10.5" x2="4" y2="-10.5"/>
+            <line x1="-4" y1="0" x2="4" y2="0"/>
+            <line x1="-4" y1="4.5" x2="2" y2="4.5"/>
+          </g>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.76">Pano</text>
+        </g>
+
+        <!-- 5. Oyun Modu -->
+        <g transform="translate(157, 174)">
+          <circle cx="0" cy="0" r="32" fill="#eceff4" fill-opacity="0.08" stroke="#eceff4" stroke-opacity="0.10"/>
+          <g stroke="#eceff4" stroke-width="1.7" fill="none" stroke-linecap="round">
+            <rect x="-11" y="-6.5" width="22" height="13" rx="6.5"/>
+            <line x1="-6.5" y1="0" x2="-2.5" y2="0"/><line x1="-4.5" y1="-2" x2="-4.5" y2="2"/>
+            <circle cx="5" cy="-1.5" r="1.1" fill="#eceff4"/><circle cx="7.5" cy="1.8" r="1.1" fill="#eceff4"/>
+          </g>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.76">Oyun</text>
+        </g>
+
+        <!-- 6. Ekran Yakala -->
+        <g transform="translate(253, 174)">
+          <circle cx="0" cy="0" r="32" fill="#eceff4" fill-opacity="0.08" stroke="#eceff4" stroke-opacity="0.10"/>
+          <g stroke="#eceff4" stroke-width="1.7" fill="none" stroke-linecap="round">
+            <path d="M -9 -3.5 V -8 H -4.5 M 4.5 -8 H 9 V -3.5 M 9 3.5 V 8 H 4.5 M -4.5 8 H -9 V 3.5"/>
+            <circle cx="0" cy="0" r="3.2"/>
+          </g>
+          <text x="0" y="48" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#eceff4" fill-opacity="0.76">Yakala</text>
+        </g>
+      </g>
+
+      <!-- RIGHT: Dual Lush Liquid Pill Sliders (x=330, w=376, h=244) -->
+      <g transform="translate(330, 0)">
+
+        <!-- Slider 1: Brightness Liquid Pill (376 x 114, rx=32) -->
+        <g>
+          <rect width="376" height="114" rx="32" fill="url(#pillGlass04)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <g clip-path="url(#clipLiquidBright04)">
+            <rect width="278" height="114" rx="32" fill="url(#liquidBright04)"/>
+          </g>
+          <!-- Floating Sun Orb -->
+          <circle cx="48" cy="57" r="26" fill="#eceff4" fill-opacity="0.16"/>
+          <g transform="translate(48, 57)" stroke="#eceff4" stroke-width="1.9" fill="none" stroke-linecap="round">
+            <circle cx="0" cy="0" r="5" fill="#eceff4"/>
+            <path d="M 0 -10.5 V -8.5 M 0 8.5 V 10.5 M -10.5 0 H -8.5 M 8.5 0 H 10.5 M -7.4 -7.4 L -6 -6 M 6 6 L 7.4 7.4 M 7.4 -7.4 L 6 -6 M -6 6 L -7.4 7.4"/>
+          </g>
+          <text x="90" y="51" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="600" fill="#eceff4">Ekran Parlaklığı</text>
+          <text x="90" y="72" font-family="'Inter', sans-serif" font-size="12" fill="#eceff4" fill-opacity="0.54">Kaydır veya tekerlek ile ayarla</text>
+          <text x="348" y="64" text-anchor="end" font-family="'Noto Sans Display', sans-serif" font-size="22" font-weight="700" fill="#eceff4">74%</text>
+        </g>
+
+        <!-- Slider 2: Volume Liquid Pill + Embedded Mixer Orb (y=130, 376 x 114, rx=32) -->
+        <g transform="translate(0, 130)">
+          <rect width="376" height="114" rx="32" fill="url(#pillGlass04)" stroke="#eceff4" stroke-opacity="0.09" stroke-width="1"/>
+          <g clip-path="url(#clipLiquidVol04)">
+            <rect width="236" height="114" rx="32" fill="url(#liquidVol04)"/>
+          </g>
+          <!-- 100% Boost Threshold Indicator -->
+          <line x1="250" y1="22" x2="250" y2="92" stroke="#eceff4" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- Floating Mute Orb -->
+          <circle cx="48" cy="57" r="26" fill="#88c0d0" fill-opacity="0.24"/>
+          <g transform="translate(48, 57)" stroke="#eceff4" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M -9 -3.5 H -5 L 0 -8 V 8 L -5 3.5 H -9 Z" fill="#eceff4"/>
+            <path d="M 4 -3.5 A 5 5 0 0 1 4 3.5"/>
+            <path d="M 7.5 -6.5 A 9 9 0 0 1 7.5 6.5"/>
+          </g>
+          <text x="90" y="51" font-family="'Noto Sans Display', sans-serif" font-size="15.5" font-weight="600" fill="#eceff4">Ses Düzeyi</text>
+          <text x="90" y="72" font-family="'Inter', sans-serif" font-size="12" fill="#88c0d0" fill-opacity="0.90">92% · Sony XM4</text>
+
+          <!-- Floating Mixer Circle Orb -->
+          <circle cx="328" cy="57" r="26" fill="#000000" fill-opacity="0.45" stroke="#eceff4" stroke-opacity="0.14"/>
+          <g transform="translate(320, 49)" stroke="#eceff4" stroke-width="1.6" stroke-linecap="round">
+            <line x1="0" y1="2.5" x2="16" y2="2.5"/><circle cx="5" cy="2.5" r="2" fill="#000000"/>
+            <line x1="0" y1="8" x2="16" y2="8"/><circle cx="11.5" cy="8" r="2" fill="#000000"/>
+            <line x1="0" y1="13.5" x2="16" y2="13.5"/><circle cx="6.5" cy="13.5" r="2" fill="#000000"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- ROW 3: Radial Arc Telemetry Capsule + 3 Circular System Orbs (y=358..458, h=100) -->
+    <g transform="translate(0, 358)">
+
+      <!-- Radial Telemetry Pill (w=468, h=100, rx=34) -->
+      <g>
+        <rect width="468" height="100" rx="34" fill="#88c0d0" fill-opacity="0.09" stroke="#88c0d0" stroke-opacity="0.24" stroke-width="1"/>
+
+        <!-- Radial Gauge 1: CPU (14%, r=26, C=163.36 -> 14% = 23) -->
+        <g transform="translate(56, 50)">
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#eceff4" stroke-opacity="0.10" stroke-width="5"/>
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#88c0d0" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="34 164" transform="rotate(-90)"/>
+          <text x="0" y="-1" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">14%</text>
+          <text x="0" y="13" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#eceff4" fill-opacity="0.52">CPU</text>
+        </g>
+
+        <!-- Radial Gauge 2: RAM (38%, 38% of 163.36 = 62) -->
+        <g transform="translate(142, 50)">
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#eceff4" stroke-opacity="0.10" stroke-width="5"/>
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#a3be8c" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="62 164" transform="rotate(-90)"/>
+          <text x="0" y="-1" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">38%</text>
+          <text x="0" y="13" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#eceff4" fill-opacity="0.52">RAM</text>
+        </g>
+
+        <!-- Radial Gauge 3: GPU (9% -> 18) -->
+        <g transform="translate(228, 50)">
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#eceff4" stroke-opacity="0.10" stroke-width="5"/>
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#b48ead" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="22 164" transform="rotate(-90)"/>
+          <text x="0" y="-1" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="13" font-weight="700" fill="#eceff4">9%</text>
+          <text x="0" y="13" text-anchor="middle" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#eceff4" fill-opacity="0.52">GPU</text>
+        </g>
+
+        <!-- Divider -->
+        <line x1="278" y1="24" x2="278" y2="76" stroke="#eceff4" stroke-opacity="0.10"/>
+
+        <!-- Live Speed & Pin Indicator -->
+        <g transform="translate(298, 36)">
+          <text x="0" y="6" font-family="'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#eceff4" fill-opacity="0.5">AĞ · 48°C</text>
+          <text x="0" y="30" font-family="'Noto Sans Display', sans-serif" font-size="16" font-weight="700" fill="#88c0d0">↓ 1.8 MB/s</text>
+        </g>
+
+        <!-- Active Pin Dot -->
+        <circle cx="436" cy="50" r="14" fill="#88c0d0" fill-opacity="0.20"/>
+        <circle cx="436" cy="50" r="4.5" fill="#88c0d0"/>
+      </g>
+
+      <!-- 3 Large Circular Ergonomic System Orbs (x=484..706) -->
+      <g transform="translate(486, 16)">
+        <!-- Keyboard TR Orb -->
+        <circle cx="34" cy="34" r="34" fill="url(#pillGlass04)" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+        <text x="34" y="39" text-anchor="middle" font-family="'Noto Sans Display', sans-serif" font-size="16" font-weight="700" fill="#eceff4">TR</text>
+
+        <!-- Settings Orb -->
+        <circle cx="110" cy="34" r="34" fill="url(#pillGlass04)" stroke="#eceff4" stroke-opacity="0.10" stroke-width="1"/>
+        <g transform="translate(110, 34)" stroke="#eceff4" stroke-opacity="0.88" fill="none">
+          <circle cx="0" cy="0" r="3.6" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="8.2" stroke-width="2.8" stroke-dasharray="3.2 3.2"/>
+        </g>
+
+        <!-- Power Orb -->
+        <circle cx="186" cy="34" r="34" fill="#bf616a" fill-opacity="0.18" stroke="#bf616a" stroke-opacity="0.38" stroke-width="1"/>
+        <g transform="translate(186, 34)" stroke="#bf616a" stroke-width="2.1" fill="none" stroke-linecap="round">
+          <path d="M 0 -9.5 V -1"/>
+          <path d="M -6.5 -6 A 9 9 0 1 0 6.5 -6"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- 4. Concept Presentation Metadata Footer -->
+  <g transform="translate(600, 578)" text-anchor="middle">
+    <text x="0" y="0" font-family="'Inter', sans-serif" font-size="11.5" font-weight="700" fill="#88c0d0" letter-spacing="2.4">KONSEPT 04 / 06</text>
+    <text x="0" y="34" font-family="'Noto Sans Display', 'Inter', sans-serif" font-size="28" font-weight="700" fill="#eceff4">Liquid Pill &amp; Arc</text>
+    <text x="0" y="60" font-family="'Inter', sans-serif" font-size="14" fill="#eceff4" fill-opacity="0.58">visionOS / iOS 19 organik yuvarlak kontroller · Dairesel radial telemetri halkaları · Yumuşak akışkan kapsüller</text>
+
+    <g transform="translate(-262, 84)" text-anchor="middle">
+      <rect x="0" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="80" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Boyut: 520 × 348 px</text>
+
+      <rect x="174" y="0" width="176" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="262" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">Radial Telemetri Halkası</text>
+
+      <rect x="364" y="0" width="160" height="30" rx="15" fill="#eceff4" fill-opacity="0.06" stroke="#eceff4" stroke-opacity="0.10"/>
+      <text x="444" y="19.5" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#eceff4" fill-opacity="0.78">visionOS Dairesel Dil</text>
+    </g>
+  </g>
+</svg>

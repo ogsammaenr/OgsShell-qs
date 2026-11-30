@@ -371,6 +371,21 @@ Item {
       }
     } else {
       expandedUnhoverTimer.stop()
+      if (stateMode === "IDLE") {
+        // Reclaim V4 JS heap promptly after lazy overlays (Control Center, Launcher, etc.) unload
+        idleGcTimer.restart()
+      }
+    }
+  }
+
+  Timer {
+    id: idleGcTimer
+    interval: 450
+    repeat: false
+    onTriggered: {
+      if (root.stateMode === "IDLE") {
+        gc()
+      }
     }
   }
 
@@ -861,53 +876,61 @@ Item {
   }
 
   // =========================================================================
-  // 3D Notification Deck: Tier 3 & Tier 2 Background Cards
-  // Stacked depth visualization when multiple notifications are pending
+  // 3D Notification Deck: Tier 3 & Tier 2 Background Cards (Lazy Loaded)
+  // Zero CurveRenderer GPU overhead while idle; instantiated only with stacked notifications
   // =========================================================================
-  NotificationDeckBackground {
-    id: deckTier3
-    tierLevel: 3
-    isNotch: Config.isNotch
-    baseWidth: root.width
-    baseHeight: root.height
-    activeRadius: root.activeRadius
-    surfaceColor: root.surfaceColor
-    visibleTier: root.stateMode === "TRANSIENT" && root.notificationCount >= 3
-    urgency: root.thirdNotification ? (root.thirdNotification.urgency || "normal") : "normal"
-    shiftProgress: root.deckShiftProgress
-    hasCardBehind: root.notificationCount >= 4
+  Loader {
+    id: deckTier3Loader
+    anchors.fill: parent
+    active: root.stateMode === "TRANSIENT" && root.notificationCount >= 3
     z: -3
+    sourceComponent: NotificationDeckBackground {
+      tierLevel: 3
+      isNotch: Config.isNotch
+      baseWidth: root.width
+      baseHeight: root.height
+      activeRadius: root.activeRadius
+      surfaceColor: root.surfaceColor
+      visibleTier: true
+      urgency: root.thirdNotification ? (root.thirdNotification.urgency || "normal") : "normal"
+      shiftProgress: root.deckShiftProgress
+      hasCardBehind: root.notificationCount >= 4
+    }
   }
 
-  NotificationDeckBackground {
-    id: deckTier2
-    tierLevel: 2
-    isNotch: Config.isNotch
-    baseWidth: root.width
-    baseHeight: root.height
-    activeRadius: root.activeRadius
-    surfaceColor: root.surfaceColor
-    visibleTier: root.stateMode === "TRANSIENT" && root.notificationCount >= 2
-    urgency: root.secondNotification ? (root.secondNotification.urgency || "normal") : "normal"
-    shiftProgress: root.deckShiftProgress
-    hasCardBehind: root.notificationCount >= 3
+  Loader {
+    id: deckTier2Loader
+    anchors.fill: parent
+    active: root.stateMode === "TRANSIENT" && root.notificationCount >= 2
     z: -2
+    sourceComponent: NotificationDeckBackground {
+      tierLevel: 2
+      isNotch: Config.isNotch
+      baseWidth: root.width
+      baseHeight: root.height
+      activeRadius: root.activeRadius
+      surfaceColor: root.surfaceColor
+      visibleTier: true
+      urgency: root.secondNotification ? (root.secondNotification.urgency || "normal") : "normal"
+      shiftProgress: root.deckShiftProgress
+      hasCardBehind: root.notificationCount >= 3
+    }
   }
 
   // =========================================================================
-  // SURFACE 1: Unified Vector Shape (Used for "notch" mode)
-  // Borderless, pure black OLED silhouette with 8x MSAA anti-aliasing
+  // UNIFIED ELEVATION SHADOW (Single RectangularGlow for both Notch & Island modes)
   // =========================================================================
   RectangularGlow {
-    id: notchShadowGlow
+    id: activeShadowGlow
+    readonly property bool shadowActive: Config.shadowsEnabled && (Config.isNotch ? Config.shadowNotch : Config.shadowIsland)
     anchors.fill: parent
-    anchors.topMargin: (Config.shadowsEnabled && Config.shadowNotch) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
-    anchors.bottomMargin: (Config.shadowsEnabled && Config.shadowNotch) ? -(root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
-    glowRadius: (Config.shadowsEnabled && Config.shadowNotch) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedBlurRadius : Config.shadowBlurRadius) : 0
+    anchors.topMargin: shadowActive ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
+    anchors.bottomMargin: shadowActive ? -(root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
+    glowRadius: shadowActive ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedBlurRadius : Config.shadowBlurRadius) : 0
     spread: Config.shadowSpread
-    color: Qt.rgba(0, 0, 0, (Config.shadowsEnabled && Config.shadowNotch) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedOpacity : Config.shadowOpacity) : 0)
+    color: Qt.rgba(0, 0, 0, shadowActive ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedOpacity : Config.shadowOpacity) : 0)
     cornerRadius: root.activeRadius + glowRadius
-    visible: (Config.shadowsEnabled && Config.shadowNotch) && Config.isNotch
+    visible: shadowActive
     z: -1
 
     Behavior on glowRadius {
@@ -922,6 +945,9 @@ Item {
     }
   }
 
+  // =========================================================================
+  // SURFACE 1: Unified Vector Shape (Used for "notch" mode)
+  // =========================================================================
   Shape {
     id: notchVectorShape
     anchors.fill: parent
@@ -1006,32 +1032,7 @@ Item {
 
   // =========================================================================
   // SURFACE 2: Floating Pill Squircle (Used for "island" mode)
-  // Borderless, pure black OLED squircle with Dual Elevation Shadow
   // =========================================================================
-  RectangularGlow {
-    id: islandShadowGlow
-    anchors.fill: islandSquircleShape
-    anchors.topMargin: (Config.shadowsEnabled && Config.shadowIsland) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
-    anchors.bottomMargin: (Config.shadowsEnabled && Config.shadowIsland) ? -(root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
-    glowRadius: (Config.shadowsEnabled && Config.shadowIsland) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedBlurRadius : Config.shadowBlurRadius) : 0
-    spread: Config.shadowSpread
-    color: Qt.rgba(0, 0, 0, (Config.shadowsEnabled && Config.shadowIsland) ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedOpacity : Config.shadowOpacity) : 0)
-    cornerRadius: root.activeRadius + glowRadius
-    visible: (Config.shadowsEnabled && Config.shadowIsland) && !Config.isNotch
-    z: -1
-
-    Behavior on glowRadius {
-      NumberAnimation {
-        duration: root.stateMode === "EXPANDED" ? Config.animation.duration_expanded : (root.stateMode === "TRANSIENT" ? Config.animation.duration_transient : Config.animation.duration_compact)
-        easing.type: Easing.OutCubic
-      }
-    }
-
-    Behavior on color {
-      ColorAnimation { duration: 220 }
-    }
-  }
-
   Rectangle {
     id: islandSquircleShape
     anchors.fill: parent

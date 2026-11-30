@@ -3,7 +3,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Services.Mpris
 import "../../.."
+import "../../../backend/ControlCenterCatalog.js" as CCCatalog
 
 Item {
   id: root
@@ -13,12 +15,61 @@ Item {
 
   property int volumeLevel: 50
   property bool isMuted: false
+  property int micLevel: 80
+  property bool isMicMuted: false
   property int brightnessLevel: 70
-  property bool gameModeActive: false
   property bool isDraggingBrightness: false
   property bool isDraggingVolume: false
+  property bool isDraggingMic: false
+  property bool isDraggingNightLight: false
+  property bool currencySyncing: false
 
-  // Telemetry properties
+  // Night Light (hyprsunset) Reactive State
+  readonly property bool nightLightEnabled: NightLightService.enabled
+  readonly property int nightLightTemp: NightLightService.temperature
+
+  // =========================================================================
+  // Reactive Grid Configuration from Config.controlCenterNormalized
+  // =========================================================================
+  readonly property var gridConfig: Config.controlCenterNormalized
+  readonly property string gridStyle: Config.ccStyle
+  readonly property int gridColumns: Config.ccColumns
+  readonly property int gridCellW: Config.ccCellWidth
+  readonly property int gridCellH: Config.ccCellHeight
+  readonly property int gridGap: Config.ccGap
+  readonly property int gridRadius: Config.ccRadius
+  readonly property var gridWidgets: Config.ccWidgets
+  readonly property int gridUsedRows: CCCatalog.computeUsedRows(gridWidgets, 2)
+
+  // Stable target dimensions derived from Config (never from animating parent width/height!)
+  // Eliminates top-left tile clumping/scattering while DynamicIsland expands from IDLE -> EXPANDED.
+  readonly property var gridTargetDims: CCCatalog.computeGridPixelSize(gridConfig)
+  readonly property real targetGridW: Math.max(200, gridTargetDims.islandWidth - 28)
+  readonly property real targetGridH: Math.max(120, gridTargetDims.islandHeight - 28)
+  readonly property real stableCellW: gridColumns > 0 ? (targetGridW - Math.max(0, gridColumns - 1) * gridGap) / gridColumns : gridCellW
+  readonly property real stableCellH: gridUsedRows > 0 ? (targetGridH - Math.max(0, gridUsedRows - 1) * gridGap) / gridUsedRows : gridCellH
+
+  // Enable tile spring animations only after initial open settles (for live Settings hot-reload morphing)
+  property bool allowTileSpring: false
+  property bool revealReady: false
+
+  Timer {
+    id: settleSpringTimer
+    interval: 80
+    repeat: false
+    onTriggered: root.allowTileSpring = true
+  }
+
+  readonly property bool hasExplicitEditWidget: {
+    for (let i = 0; i < gridWidgets.length; i++) {
+      if (gridWidgets[i].id === "edit_layout") return true
+    }
+    return false
+  }
+
+  // =========================================================================
+  // Live Telemetry & Hardware State Properties
+  // =========================================================================
   readonly property bool isWifiInterface: !!(ipc && ipc.net && ipc.net.interface && (ipc.net.interface.startsWith("wl") || ipc.net.interface.startsWith("wifi")))
   readonly property bool isEthInterface: !!(ipc && ipc.net && ipc.net.interface && (ipc.net.interface.startsWith("en") || ipc.net.interface.startsWith("eth")))
   readonly property bool isWifiConnected: !!(ipc && ipc.wifi && (ipc.wifi.connected || isWifiInterface || (ipc.net && ipc.net.is_connected && !isEthInterface)))
@@ -37,6 +88,7 @@ Item {
     if (isWifiConnected) return "󰤨"
     return "󰤮"
   }
+
   readonly property bool isBtPowered: !!(ipc && ipc.bluetooth && ipc.bluetooth.adapter_powered)
   readonly property string btSubtitleText: {
     if (!isBtPowered) return "Kapalı"
@@ -49,8 +101,13 @@ Item {
     }
     return "Açık"
   }
+
+  readonly property bool isDnd: !!(ipc && ipc.dndEnabled)
   readonly property int notifCount: (ipc && ipc.notifications) ? ipc.notifications.length : 0
   readonly property int unreadNotifCount: (ipc && ipc.unreadNotificationCount !== undefined) ? ipc.unreadNotificationCount : 0
+  readonly property int clipboardCount: (ipc && ipc.clipboardHistory) ? ipc.clipboardHistory.length : 0
+  readonly property bool gameModeActive: !!(ipc && ipc.hyprState && ipc.hyprState.config && ipc.hyprState.config.game_mode)
+
   readonly property string activeThemeShortName: {
     let raw = (ipc && ipc.currentTheme && ipc.currentTheme.name) ? ipc.currentTheme.name : (Style.activeThemeName || "Tema")
     if (raw.indexOf("Catppuccin") !== -1) return "Catppuccin"
@@ -60,16 +117,73 @@ Item {
     return raw
   }
 
-  // Native PipeWire Volume & Mute Tracking
+  readonly property string keyboardShortCode: (ipc && ipc.keyboardLayout && ipc.keyboardLayout.current_short_code) ? ipc.keyboardLayout.current_short_code : "TR"
+  readonly property int cpuPercent: (ipc && ipc.cpu && ipc.cpu.cpu_percent !== undefined) ? Math.round(ipc.cpu.cpu_percent) : 0
+  readonly property int cpuTemp: (ipc && ipc.cpu && ipc.cpu.cpu_temp !== undefined && ipc.cpu.cpu_temp > 0) ? Math.round(ipc.cpu.cpu_temp) : 0
+  readonly property int ramPercent: (ipc && ipc.ram && ipc.ram.ram_percent !== undefined) ? Math.round(ipc.ram.ram_percent) : 0
+  readonly property int gpuPercent: (ipc && ipc.gpu && ipc.gpu.gpu_percent !== undefined && ipc.gpu.gpu_percent >= 0) ? Math.round(ipc.gpu.gpu_percent) : 0
+  readonly property string netSpeedText: {
+    let rx = (ipc && ipc.net && ipc.net.rx_bytes_sec !== undefined) ? ipc.net.rx_bytes_sec : 0
+    let tx = (ipc && ipc.net && ipc.net.tx_bytes_sec !== undefined) ? ipc.net.tx_bytes_sec : 0
+    return root.formatSpeed(rx + tx)
+  }
+
+  // Recording State
+  readonly property bool isRecording: !!(ipc && ipc.isRecording)
+  readonly property int recordingDuration: (ipc && ipc.recordingDuration !== undefined) ? ipc.recordingDuration : 0
+  readonly property string recordingTimeText: {
+    let s = Math.max(0, recordingDuration)
+    let m = Math.floor(s / 60)
+    let rem = s % 60
+    return (m < 10 ? "0" : "") + m + ":" + (rem < 10 ? "0" : "") + rem
+  }
+
+  // Live Currency Rates (from Go daemon ipc.currencyRates)
+  readonly property var activeRatesMap: (ipc && ipc.currencyRates && ipc.currencyRates.rates) ? ipc.currencyRates.rates : null
+  readonly property string currencyUsdTry: {
+    if (!activeRatesMap || !activeRatesMap["TRY"]) return "—"
+    return "₺" + Number(activeRatesMap["TRY"]).toFixed(2)
+  }
+  readonly property string currencyEurTry: {
+    if (!activeRatesMap || !activeRatesMap["TRY"] || !activeRatesMap["EUR"] || activeRatesMap["EUR"] <= 0) return "—"
+    return "₺" + (Number(activeRatesMap["TRY"]) / Number(activeRatesMap["EUR"])).toFixed(2)
+  }
+  readonly property string currencyBtcUsd: {
+    if (!activeRatesMap || !activeRatesMap["BTC"]) return "—"
+    let btc = Number(activeRatesMap["BTC"])
+    if (btc >= 1000) return "$" + (btc / 1000.0).toFixed(1) + "K"
+    return "$" + Math.round(btc)
+  }
+  readonly property string currencyLastUpdated: (ipc && ipc.currencyRates && ipc.currencyRates.last_updated) ? ipc.currencyRates.last_updated : ""
+
+  // MPRIS Media State
+  readonly property var activeMediaPlayer: {
+    if (!Mpris || !Mpris.players || !Mpris.players.values || Mpris.players.values.length === 0) return null
+    for (let i = 0; i < Mpris.players.values.length; i++) {
+      let p = Mpris.players.values[i]
+      if (p && (p.playbackState === MprisPlaybackState.Playing || p.isPlaying)) return p
+    }
+    return Mpris.players.values[0]
+  }
+  readonly property bool hasMedia: activeMediaPlayer !== null && ((activeMediaPlayer.trackTitle && activeMediaPlayer.trackTitle.length > 0) || activeMediaPlayer.isPlaying)
+  readonly property bool mediaPlaying: activeMediaPlayer ? (activeMediaPlayer.playbackState === MprisPlaybackState.Playing || activeMediaPlayer.isPlaying) : false
+  readonly property string mediaTitle: activeMediaPlayer && activeMediaPlayer.trackTitle && activeMediaPlayer.trackTitle.length > 0 ? activeMediaPlayer.trackTitle : (hasMedia ? "Bilinmeyen Parça" : "Medya Yok")
+  readonly property string mediaArtist: activeMediaPlayer && activeMediaPlayer.trackArtist && activeMediaPlayer.trackArtist.length > 0 ? activeMediaPlayer.trackArtist : (activeMediaPlayer && activeMediaPlayer.identity ? activeMediaPlayer.identity : "Çalınmıyor")
+  readonly property string mediaArtUrl: activeMediaPlayer ? (activeMediaPlayer.trackArtUrl || activeMediaPlayer.artUrl || "") : ""
+  readonly property real mediaPosition: (activeMediaPlayer && activeMediaPlayer.position !== undefined) ? activeMediaPlayer.position : 0
+  readonly property real mediaLength: (activeMediaPlayer && (activeMediaPlayer.trackLength || activeMediaPlayer.length)) ? (activeMediaPlayer.trackLength || activeMediaPlayer.length) : 0
+  readonly property real mediaProgress: (mediaLength > 0) ? Math.min(1.0, Math.max(0.0, mediaPosition / mediaLength)) : 0
+
+  // =========================================================================
+  // Native PipeWire Volume, Microphone & Mute Tracking
+  // =========================================================================
   PwObjectTracker {
-    objects: [Pipewire.defaultAudioSink]
+    objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
   }
 
   Connections {
     target: Config
-    function onAudioMaxVolumeChanged() {
-      root.syncTelemetry()
-    }
+    function onAudioMaxVolumeChanged() { root.syncTelemetry() }
   }
 
   Connections {
@@ -87,6 +201,20 @@ Item {
   }
 
   Connections {
+    target: Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.audio : null
+    function onVolumeChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+      }
+    }
+    function onMutedChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+      }
+    }
+  }
+
+  Connections {
     target: Pipewire
     function onDefaultAudioSinkChanged() {
       if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
@@ -94,9 +222,21 @@ Item {
         root.isMuted = Pipewire.defaultAudioSink.audio.muted
       }
     }
+    function onDefaultAudioSourceChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+        root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+      }
+    }
   }
 
-  // System processes for Volume (Fallback) & Brightness
+  Connections {
+    target: root.ipc ? root.ipc : null
+    function onCurrencyRatesUpdated() {
+      root.currencySyncing = false
+    }
+  }
+
   Process {
     id: volGetProc
     command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
@@ -108,6 +248,21 @@ Item {
           if (!isNaN(v)) root.volumeLevel = Math.max(0, Math.min(Config.audioMaxVolume, v))
         }
         root.isMuted = data.indexOf("[MUTED]") !== -1
+      }
+    }
+  }
+
+  Process {
+    id: micGetProc
+    command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]
+    stdout: SplitParser {
+      onRead: data => {
+        let m = data.match(/Volume:\s*([0-9.]+)/)
+        if (m && m[1]) {
+          let v = Math.round(parseFloat(m[1]) * 100)
+          if (!isNaN(v)) root.micLevel = Math.max(0, Math.min(100, v))
+        }
+        root.isMicMuted = data.indexOf("[MUTED]") !== -1
       }
     }
   }
@@ -128,13 +283,20 @@ Item {
 
   Process { id: setVolProc }
   Process { id: toggleMuteProc }
+  Process { id: setMicProc }
+  Process { id: toggleMicMuteProc }
   Process { id: setBrightProc }
-  Process { id: gameModeProc }
 
-  function openSettingsApp() {
-    SettingsService.open()
+  Timer {
+    id: currencySyncFallbackTimer
+    interval: 4000
+    repeat: false
+    onTriggered: root.currencySyncing = false
   }
 
+  // =========================================================================
+  // Action Methods Exposed to ControlCenterTile
+  // =========================================================================
   function syncTelemetry() {
     if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
       root.volumeLevel = Math.max(0, Math.min(Config.audioMaxVolume, Math.round(Pipewire.defaultAudioSink.audio.volume * 100)))
@@ -142,7 +304,40 @@ Item {
     } else {
       volGetProc.running = true
     }
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+      root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+    } else {
+      micGetProc.running = true
+    }
     brightGetProc.running = true
+    if (ipc && !ipc.hyprState) ipc.getHyprState()
+    if (ipc && !ipc.currencyRates) ipc.requestCurrencyRates()
+  }
+
+  function setMicVolume(val) {
+    let target = Math.max(0, Math.min(100, Math.round(val)))
+    root.micLevel = target
+    root.isMicMuted = false
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      Pipewire.defaultAudioSource.audio.volume = target / 100.0
+      Pipewire.defaultAudioSource.audio.muted = false
+    } else {
+      setMicProc.running = false
+      setMicProc.command = ["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SOURCE@", target + "%"]
+      setMicProc.running = true
+    }
+  }
+
+  function toggleMicMute() {
+    root.isMicMuted = !root.isMicMuted
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      Pipewire.defaultAudioSource.audio.muted = root.isMicMuted
+    } else {
+      toggleMicMuteProc.running = false
+      toggleMicMuteProc.command = ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]
+      toggleMicMuteProc.running = true
+    }
   }
 
   function setVolume(val) {
@@ -180,6 +375,90 @@ Item {
     setBrightProc.running = true
   }
 
+  function toggleWifi() {
+    if (ipc) ipc.sendAction("set_wifi_enabled", { "enabled": !root.isWifiConnected })
+  }
+
+  function toggleBluetooth() {
+    if (ipc) ipc.sendAction("toggle_bluetooth", { "enabled": !root.isBtPowered })
+  }
+
+  function toggleFocus() {
+    Config.focusMode = !Config.focusMode
+    Config.saveConfig({ "focus_mode": Config.focusMode })
+  }
+
+  function toggleNightLight() {
+    NightLightService.toggle()
+  }
+
+  function setNightLightTemp(kelvin) {
+    NightLightService.setTemperature(kelvin, true)
+  }
+
+  function toggleDnd() {
+    if (ipc) ipc.toggleDND(!root.isDnd)
+  }
+
+  function nextWallpaper() {
+    if (ipc) ipc.nextWallpaper("")
+  }
+
+  function toggleGameMode() {
+    if (ipc) ipc.setHyprGameMode(!root.gameModeActive)
+  }
+
+  function openCapture(mode) {
+    let m = mode || "SS"
+    if (ipc) ipc.freezeScreen(m)
+    else SnippingService.open(m)
+  }
+
+  function toggleRecording() {
+    if (root.isRecording) {
+      if (ipc) ipc.stopRecording()
+    } else {
+      openCapture("RECORD")
+    }
+  }
+
+  function syncCurrency() {
+    if (!ipc) return
+    root.currencySyncing = true
+    currencySyncFallbackTimer.restart()
+    ipc.syncCurrencyRates()
+  }
+
+  function togglePinnedMetrics() {
+    Config.showPinnedSystemMetrics = !Config.showPinnedSystemMetrics
+    Config.saveConfig({ "show_pinned_system_metrics": Config.showPinnedSystemMetrics })
+  }
+
+  function toggleMediaPlay() {
+    if (root.activeMediaPlayer) root.activeMediaPlayer.togglePlaying()
+  }
+
+  function prevMediaTrack() {
+    if (root.activeMediaPlayer && root.activeMediaPlayer.canGoPrevious) root.activeMediaPlayer.previous()
+  }
+
+  function nextMediaTrack() {
+    if (root.activeMediaPlayer && root.activeMediaPlayer.canGoNext) root.activeMediaPlayer.next()
+  }
+
+  function openSettings() {
+    SettingsService.open()
+  }
+
+  function openGridStudio() {
+    Config.saveConfig({ "settings_app": { "last_page": "control_center" } })
+    SettingsService.open("control_center")
+  }
+
+  function openPower() {
+    PowerService.open()
+  }
+
   function formatSpeed(bytes) {
     if (!bytes || bytes <= 0) return "0 B/s"
     if (bytes < 1024) return `${Math.round(bytes)} B/s`
@@ -188,14 +467,23 @@ Item {
     return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB/s`
   }
 
-  Component.onCompleted: syncTelemetry()
-
+  Component.onCompleted: {
+    syncTelemetry()
+    revealReady = true
+    settleSpringTimer.restart()
+  }
   onVisibleChanged: {
-    if (visible) syncTelemetry()
+    if (visible) {
+      syncTelemetry()
+      revealReady = true
+      settleSpringTimer.restart()
+    } else {
+      allowTileSpring = false
+      revealReady = false
+    }
   }
 
   Timer {
-    id: liveSyncTimer
     interval: 2000
     repeat: true
     running: root.visible
@@ -207,850 +495,93 @@ Item {
     }
   }
 
-  // ==========================================
-  // Layout Root
-  // ==========================================
-  Column {
-    anchors.fill: parent
-    spacing: 10
+  // =========================================================================
+  // Dynamic Reactive Bento Grid Surface (Zero-Clump Stable Geometry)
+  // =========================================================================
+  clip: true
 
-    // ==========================================
-    // ROW 1: Grouped Connectivity Card + 2x2 Quick Action Tiles
-    // ==========================================
-    Row {
-      width: parent.width
-      height: 124
-      spacing: 10
+  Item {
+    id: gridHost
+    width: root.targetGridW
+    height: root.targetGridH
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    opacity: root.revealReady ? 1.0 : 0.0
+    scale: root.revealReady ? 1.0 : 0.96
+    transformOrigin: Item.Top
 
-      // 1.1 Left Card: Connectivity Group (Network & Bluetooth)
-      Rectangle {
-        width: parent.width - 190
-        height: 124
-        radius: 16
-        color: Style.surface
-        border.color: Style.borderSubtle
-        border.width: 1
+    Behavior on opacity { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-        Column {
-          anchors.fill: parent
-          anchors.margins: 6
-          spacing: 2
-
-          // Network (Wi-Fi / Ethernet) Row
-          Rectangle {
-            width: parent.width
-            height: 54
-            radius: 11
-            color: wifiMouse.containsMouse ? Style.surfaceHover : "transparent"
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-
-            Row {
-              anchors.fill: parent
-              anchors.leftMargin: 10
-              anchors.rightMargin: 10
-              spacing: 10
-
-              Rectangle {
-                width: 34
-                height: 34
-                radius: 17
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.isNetworkConnected
-                  ? (root.isEthernetConnected ? Style.accentGreen : Style.accent)
-                  : Style.surfaceVariant
-
-                Behavior on color { ColorAnimation { duration: 160 } }
-
-                Text {
-                  anchors.centerIn: parent
-                  text: root.networkIconGlyph
-                  font.pixelSize: 15
-                  color: root.isNetworkConnected ? "#000000" : Style.textMuted
-                }
-              }
-
-              Column {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 68
-                spacing: 1
-
-                Text {
-                  text: root.networkTitleText
-                  font.family: Style.fontDisplay
-                  font.pixelSize: 12
-                  font.weight: Font.DemiBold
-                  color: Style.textPrimary
-                }
-                Text {
-                  text: root.networkSubtitleText
-                  font.family: Style.fontText
-                  font.pixelSize: 10
-                  color: root.isNetworkConnected ? Style.textSecondary : Style.textMuted
-                  elide: Text.ElideRight
-                  width: parent.width
-                }
-              }
-
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "󰅂"
-                font.pixelSize: 14
-                color: wifiMouse.containsMouse ? Style.textSecondary : Style.textMuted
-              }
-            }
-
-            MouseArea {
-              id: wifiMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.openView("WIFI")
-            }
-          }
-
-          // Subtle Inset Hairline Divider
-          Rectangle {
-            width: parent.width - 54
-            x: 46
-            height: 1
-            color: Style.borderSubtle
-          }
-
-          // Bluetooth Row
-          Rectangle {
-            width: parent.width
-            height: 54
-            radius: 11
-            color: btMouse.containsMouse ? Style.surfaceHover : "transparent"
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-
-            Row {
-              anchors.fill: parent
-              anchors.leftMargin: 10
-              anchors.rightMargin: 10
-              spacing: 10
-
-              Rectangle {
-                width: 34
-                height: 34
-                radius: 17
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.isBtPowered ? Style.accentCyan : Style.surfaceVariant
-
-                Behavior on color { ColorAnimation { duration: 160 } }
-
-                Text {
-                  anchors.centerIn: parent
-                  text: root.isBtPowered ? "󰂯" : "󰂲"
-                  font.pixelSize: 16
-                  color: root.isBtPowered ? "#000000" : Style.textMuted
-                }
-              }
-
-              Column {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 68
-                spacing: 1
-
-                Text {
-                  text: "Bluetooth"
-                  font.family: Style.fontDisplay
-                  font.pixelSize: 12
-                  font.weight: Font.DemiBold
-                  color: Style.textPrimary
-                }
-                Text {
-                  text: root.btSubtitleText
-                  font.family: Style.fontText
-                  font.pixelSize: 10
-                  color: root.isBtPowered ? Style.textSecondary : Style.textMuted
-                  elide: Text.ElideRight
-                  width: parent.width
-                }
-              }
-
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "󰅂"
-                font.pixelSize: 14
-                color: btMouse.containsMouse ? Style.textSecondary : Style.textMuted
-              }
-            }
-
-            MouseArea {
-              id: btMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.openView("BLUETOOTH")
-            }
-          }
-        }
-      }
-
-      // 1.2 Right 2x2 Action Tiles
-      Column {
-        width: 180
-        height: 124
-        spacing: 8
-
-        // Row 1: Focus Mode & Notifications
-        Row {
-          width: parent.width
-          height: 58
-          spacing: 8
-
-          // Tile 1: Focus Mode (Odak Modu)
-          Rectangle {
-            width: (parent.width - 8) / 2
-            height: parent.height
-            radius: 14
-            color: Config.focusMode
-              ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.22)
-              : (focusMouse.containsMouse ? Style.surfaceHover : Style.surface)
-            border.color: Config.focusMode
-              ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.35)
-              : Style.borderSubtle
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-            Column {
-              anchors.centerIn: parent
-              spacing: 3
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Config.focusMode ? "󰈈" : "󰈉"
-                font.pixelSize: 18
-                color: Config.focusMode ? Style.accent : Style.textPrimary
-              }
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "Odak"
-                font.family: Style.fontDisplay
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                color: Config.focusMode ? Style.textPrimary : Style.textSecondary
-              }
-            }
-
-            MouseArea {
-              id: focusMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: Config.focusMode = !Config.focusMode
-            }
-          }
-
-          // Tile 2: Notifications
-          Rectangle {
-            id: notifTile
-            width: (parent.width - 8) / 2
-            height: parent.height
-            radius: 14
-            readonly property bool isDnd: !!(ipc && ipc.dndEnabled)
-            color: isDnd
-              ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.18)
-              : (notifMouse.containsMouse ? Style.surfaceHover : Style.surface)
-            border.color: isDnd
-              ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.32)
-              : Style.borderSubtle
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 150 } }
-
-            // Subtle Unread Dot
-            Rectangle {
-              visible: !notifTile.isDnd && root.unreadNotifCount > 0
-              anchors.top: parent.top
-              anchors.topMargin: 8
-              anchors.right: parent.right
-              anchors.rightMargin: 8
-              width: 6
-              height: 6
-              radius: 3
-              color: Style.accent
-            }
-
-            Column {
-              anchors.centerIn: parent
-              spacing: 3
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: notifTile.isDnd ? "󰂛" : "󰂚"
-                font.pixelSize: 18
-                color: notifTile.isDnd ? Style.accentRed : Style.textPrimary
-              }
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: notifTile.isDnd ? "Sessizde" : "Bildirim"
-                font.family: Style.fontDisplay
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                color: notifTile.isDnd ? Style.accentRed : Style.textSecondary
-              }
-            }
-
-            MouseArea {
-              id: notifMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.openView("NOTIFICATIONS")
-            }
-          }
-        }
-
-        // Row 2: Themes & Clipboard
-        Row {
-          width: parent.width
-          height: 58
-          spacing: 8
-
-          // Tile 3: Appearance / Theme (Left: Open Gallery, Right: Next Wallpaper)
-          Rectangle {
-            width: (parent.width - 8) / 2
-            height: parent.height
-            radius: 14
-            color: themeMouse.containsMouse ? Style.surfaceHover : Style.surface
-            border.color: Style.borderSubtle
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 150 } }
-
-            // Live Active Theme Accent Dot
-            Rectangle {
-              anchors.top: parent.top
-              anchors.topMargin: 8
-              anchors.right: parent.right
-              anchors.rightMargin: 8
-              width: 6
-              height: 6
-              radius: 3
-              color: Style.accent
-            }
-
-            Column {
-              anchors.centerIn: parent
-              width: parent.width - 12
-              spacing: 2
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "󰔎"
-                font.pixelSize: 17
-                color: Style.textPrimary
-              }
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: root.activeThemeShortName
-                font.family: Style.fontDisplay
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                color: Style.textSecondary
-                elide: Text.ElideRight
-              }
-            }
-
-            MouseArea {
-              id: themeMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              acceptedButtons: Qt.LeftButton | Qt.RightButton
-              cursorShape: Qt.PointingHandCursor
-              onClicked: mouse => {
-                if (mouse.button === Qt.RightButton) {
-                  if (ipc) ipc.nextWallpaper("")
-                } else {
-                  root.openView("THEMES")
-                }
-              }
-            }
-          }
-
-          // Tile 4: Clipboard
-          Rectangle {
-            width: (parent.width - 8) / 2
-            height: parent.height
-            radius: 14
-            color: clipMouse.containsMouse ? Style.surfaceHover : Style.surface
-            border.color: Style.borderSubtle
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 150 } }
-
-            Column {
-              anchors.centerIn: parent
-              spacing: 2
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "󰅍"
-                font.pixelSize: 17
-                color: Style.textPrimary
-              }
-
-              Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "Pano"
-                font.family: Style.fontDisplay
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                color: Style.textSecondary
-              }
-            }
-
-            MouseArea {
-              id: clipMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.openView("CLIPBOARD")
-            }
-          }
-        }
-      }
-    }
-
-    // ==========================================
-    // ROW 2: Apple Capsule Display Brightness Slider
-    // ==========================================
+    // Swiss outer hairline frame when style === "swiss"
     Rectangle {
-      id: brightCapsule
-      width: parent.width
-      height: 38
-      radius: 14
-      color: Style.surface
+      visible: root.gridStyle === "swiss"
+      anchors.fill: parent
+      radius: 12
+      color: "transparent"
       border.color: Style.borderSubtle
       border.width: 1
       clip: true
+    }
 
-      // Frosted Active Level Fill
-      Rectangle {
-        id: brightFill
-        height: parent.height
-        width: Math.max(0, Math.min(parent.width, parent.width * (root.brightnessLevel / 100.0)))
-        radius: 14
-        color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.14)
+    Repeater {
+      model: root.gridWidgets
 
-        Behavior on width {
-          enabled: !root.isDraggingBrightness
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-        }
-      }
+      delegate: ControlCenterTile {
+        required property var modelData
+        tileSpec: modelData
+        ctrl: root
+        styleMode: root.gridStyle
+        cornerRadius: root.gridRadius
 
-      // Left Content: Icon + Label
-      Row {
-        anchors.left: parent.left
-        anchors.leftMargin: 13
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        x: Math.round(modelData.x * (root.stableCellW + root.gridGap))
+        y: Math.round(modelData.y * (root.stableCellH + root.gridGap))
+        width: Math.round(modelData.w * root.stableCellW + Math.max(0, modelData.w - 1) * root.gridGap)
+        height: Math.round(modelData.h * root.stableCellH + Math.max(0, modelData.h - 1) * root.gridGap)
 
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: "󰃟"
-          font.pixelSize: 16
-          color: Style.textPrimary
-        }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: "Ekran Parlaklığı"
-          font.family: Style.fontDisplay
-          font.pixelSize: 12
-          font.weight: Font.Medium
-          color: Style.textPrimary
-        }
-      }
-
-      // Right Content: Percentage Readout
-      Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        text: `%${root.brightnessLevel}`
-        font.family: Style.fontDisplay
-        font.pixelSize: 11
-        font.weight: Font.DemiBold
-        color: Style.textSecondary
-      }
-
-      MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-
-        function updateLevel(mouse) {
-          let pct = (mouse.x / width) * 100.0
-          root.setBrightness(pct)
-        }
-
-        onPressed: mouse => {
-          root.isDraggingBrightness = true
-          updateLevel(mouse)
-        }
-        onPositionChanged: mouse => {
-          if (pressed) updateLevel(mouse)
-        }
-        onReleased: root.isDraggingBrightness = false
-        onCanceled: root.isDraggingBrightness = false
-        onWheel: wheel => {
-          let delta = wheel.angleDelta.y > 0 ? 5 : -5
-          root.setBrightness(root.brightnessLevel + delta)
-        }
+        Behavior on x { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on y { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on width { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on height { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
       }
     }
 
-    // ==========================================
-    // ROW 3: Apple Capsule Sound Volume Slider
-    // ==========================================
+    // Hover-revealed subtle floating "Düzeni Özelleştir" button (top-right corner)
+    HoverHandler {
+      id: rootHover
+    }
+
     Rectangle {
-      id: soundCapsule
-      width: parent.width
-      height: 38
-      radius: 14
-      color: Style.surface
-      border.color: Style.borderSubtle
+      visible: Config.ccShowEditButton && !root.hasExplicitEditWidget
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.topMargin: -4
+      anchors.rightMargin: -4
+      width: 24
+      height: 24
+      radius: 12
+      z: 30
+      opacity: (rootHover.hovered || editBtnMouse.containsMouse) ? 0.92 : 0.0
+      color: editBtnMouse.containsMouse ? Style.accent : Style.bgPrimary
+      border.color: editBtnMouse.containsMouse ? Style.accent : Style.border
       border.width: 1
-      clip: true
 
-      // Frosted Active Level Fill
-      Rectangle {
-        id: soundFill
-        height: parent.height
-        width: root.isMuted ? 0 : Math.max(0, Math.min(parent.width, parent.width * (root.volumeLevel / Config.audioMaxVolume)))
-        radius: 14
-        color: (!root.isMuted && root.volumeLevel >= 135)
-          ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.28)
-          : ((!root.isMuted && root.volumeLevel > 100)
-            ? Qt.rgba(Style.accentOrange.r, Style.accentOrange.g, Style.accentOrange.b, 0.26)
-            : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.14))
+      Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+      Behavior on color { ColorAnimation { duration: 120 } }
 
-        Behavior on width {
-          enabled: !root.isDraggingVolume
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-        }
-      }
-
-      // 100% Threshold Marker (visible when Over-Amplification is enabled)
-      Rectangle {
-        visible: Config.audioOverAmplification
-        x: Math.round(parent.width * (100.0 / Config.audioMaxVolume))
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.topMargin: 8
-        anchors.bottomMargin: 8
-        width: 1.5
-        radius: 1
-        color: Style.textMuted
-        opacity: 0.45
-      }
-
-      // Left Content: Speaker Icon + Label
-      Row {
-        anchors.left: parent.left
-        anchors.leftMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
-
-        // Speaker Icon (Clickable for Mute Toggle)
-        Rectangle {
-          width: 24
-          height: 24
-          radius: 12
-          anchors.verticalCenter: parent.verticalCenter
-          color: muteMouse.containsMouse ? Style.surfaceHover : "transparent"
-          z: 10
-
-          Text {
-            anchors.centerIn: parent
-            text: root.isMuted ? "󰖁" : (root.volumeLevel > 50 ? "󰕾" : (root.volumeLevel > 0 ? "󰖀" : "󰕿"))
-            font.pixelSize: 16
-            color: root.isMuted ? Style.accentRed : (root.volumeLevel >= 135 ? Style.accentRed : (root.volumeLevel > 100 ? Style.accentOrange : Style.textPrimary))
-          }
-
-          MouseArea {
-            id: muteMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggleMute()
-          }
-        }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: root.isMuted ? "Sessiz" : (root.volumeLevel > 100 ? "Ses Düzeyi · Boost" : "Ses Düzeyi")
-          font.family: Style.fontDisplay
-          font.pixelSize: 12
-          font.weight: Font.Medium
-          color: root.isMuted ? Style.accentRed : (root.volumeLevel > 100 ? Style.accentOrange : Style.textPrimary)
-        }
-      }
-
-      // Right Content: Percentage Readout
       Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.isMuted ? "0%" : `%${root.volumeLevel}`
-        font.family: Style.fontDisplay
+        anchors.centerIn: parent
+        text: "󰏫"
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        color: root.isMuted ? Style.accentRed : (root.volumeLevel >= 135 ? Style.accentRed : (root.volumeLevel > 100 ? Style.accentOrange : Style.textSecondary))
+        color: editBtnMouse.containsMouse ? "#000000" : Style.textSecondary
       }
 
-      // Slider MouseArea (Left: Adjust, Right: Open Audio Mixer)
       MouseArea {
-        id: soundSliderMouse
+        id: editBtnMouse
         anchors.fill: parent
-        anchors.leftMargin: 38
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        preventStealing: true
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-
-        function updateLevel(mouse) {
-          let pct = (mouse.x / width) * Config.audioMaxVolume
-          root.setVolume(pct)
-        }
-
-        onPressed: mouse => {
-          if (mouse.button === Qt.LeftButton) {
-            root.isDraggingVolume = true
-            updateLevel(mouse)
-          }
-        }
-        onPositionChanged: mouse => {
-          if (pressed && (mouse.buttons & Qt.LeftButton)) updateLevel(mouse)
-        }
-        onReleased: root.isDraggingVolume = false
-        onCanceled: root.isDraggingVolume = false
-        onClicked: mouse => {
-          if (mouse.button === Qt.RightButton) {
-            root.openView("AUDIO_MIXER")
-          }
-        }
-        onWheel: wheel => {
-          let delta = wheel.angleDelta.y > 0 ? 5 : -5
-          root.setVolume(root.volumeLevel + delta)
-        }
-      }
-    }
-
-    // ==========================================
-    // ROW 4: Minimal Status Footer
-    // ==========================================
-    Row {
-      width: parent.width
-      height: 34
-      spacing: 8
-
-      // Keyboard Layout Pill
-      Rectangle {
-        height: 34
-        width: 72
-        radius: 11
-        color: kbMouse.containsMouse ? Style.surfaceHover : Style.surface
-        border.color: Style.borderSubtle
-        border.width: 1
-
-        Behavior on color { ColorAnimation { duration: 140 } }
-
-        Row {
-          anchors.centerIn: parent
-          spacing: 5
-          Text { text: "󰌌"; font.pixelSize: 13; color: Style.textSecondary; anchors.verticalCenter: parent.verticalCenter }
-          Text {
-            text: (ipc && ipc.keyboardLayout && ipc.keyboardLayout.current_short_code) ? ipc.keyboardLayout.current_short_code : "TR"
-            font.family: Style.fontDisplay
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
-            color: Style.textPrimary
-            anchors.verticalCenter: parent.verticalCenter
-          }
-        }
-
-        MouseArea {
-          id: kbMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.openView("KEYBOARD")
-        }
-      }
-
-      // Minimalist Telemetry Pill (Click to pin beside Dynamic Island)
-      Rectangle {
-        width: parent.width - 72 - 36 - 36 - 24
-        height: 34
-        radius: 11
-        color: Config.showPinnedSystemMetrics
-          ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16)
-          : (telemetryMouse.containsMouse ? Style.surfaceHover : Style.surface)
-        border.color: Config.showPinnedSystemMetrics
-          ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.30)
-          : Style.borderSubtle
-        border.width: 1
-
-        Behavior on color { ColorAnimation { duration: 150 } }
-        Behavior on border.color { ColorAnimation { duration: 150 } }
-
-        Row {
-          anchors.centerIn: parent
-          spacing: 6
-
-          Text {
-            visible: Config.showPinnedSystemMetrics
-            text: "󰐃"
-            font.pixelSize: 10
-            color: Style.accent
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: {
-              let pct = (ipc && ipc.cpu && ipc.cpu.cpu_percent !== undefined) ? Math.round(ipc.cpu.cpu_percent) : 0
-              let temp = (ipc && ipc.cpu && ipc.cpu.cpu_temp !== undefined && ipc.cpu.cpu_temp > 0) ? ` ${Math.round(ipc.cpu.cpu_temp)}°` : ""
-              return `CPU ${pct}%${temp}`
-            }
-            font.family: Style.fontDisplay
-            font.pixelSize: 10
-            color: Config.showPinnedSystemMetrics ? Style.textPrimary : Style.textSecondary
-            font.weight: Font.Medium
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: "·"
-            font.pixelSize: 10
-            color: Style.textMuted
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: `RAM ${(ipc && ipc.ram && ipc.ram.ram_percent !== undefined) ? Math.round(ipc.ram.ram_percent) : 0}%`
-            font.family: Style.fontDisplay
-            font.pixelSize: 10
-            color: Config.showPinnedSystemMetrics ? Style.textPrimary : Style.textSecondary
-            font.weight: Font.Medium
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: "·"
-            font.pixelSize: 10
-            color: Style.textMuted
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: {
-              let pct = (ipc && ipc.gpu && ipc.gpu.gpu_percent !== undefined && ipc.gpu.gpu_percent >= 0) ? Math.round(ipc.gpu.gpu_percent) : 0
-              return `GPU ${pct}%`
-            }
-            font.family: Style.fontDisplay
-            font.pixelSize: 10
-            color: Config.showPinnedSystemMetrics ? Style.textPrimary : Style.textSecondary
-            font.weight: Font.Medium
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: "·"
-            font.pixelSize: 10
-            color: Style.textMuted
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            text: {
-              let rx = (ipc && ipc.net && ipc.net.rx_bytes_sec !== undefined) ? ipc.net.rx_bytes_sec : 0
-              let tx = (ipc && ipc.net && ipc.net.tx_bytes_sec !== undefined) ? ipc.net.tx_bytes_sec : 0
-              return root.formatSpeed(rx + tx)
-            }
-            font.family: Style.fontDisplay
-            font.pixelSize: 10
-            color: Config.showPinnedSystemMetrics ? Style.accent : Style.textMuted
-            font.weight: Font.Medium
-            anchors.verticalCenter: parent.verticalCenter
-          }
-        }
-
-        MouseArea {
-          id: telemetryMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: Config.showPinnedSystemMetrics = !Config.showPinnedSystemMetrics
-        }
-      }
-
-      // Settings Button
-      Rectangle {
-        height: 34
-        width: 36
-        radius: 11
-        color: setMouse.containsMouse ? Style.surfaceHover : Style.surface
-        border.color: Style.borderSubtle
-        border.width: 1
-
-        Behavior on color { ColorAnimation { duration: 140 } }
-
-        Text {
-          anchors.centerIn: parent
-          text: "󰒓"
-          font.pixelSize: 14
-          color: setMouse.containsMouse ? Style.textPrimary : Style.textSecondary
-        }
-
-        MouseArea {
-          id: setMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.openSettingsApp()
-        }
-      }
-
-      // Power Button
-      Rectangle {
-        height: 34
-        width: 36
-        radius: 11
-        color: pwrMouse.containsMouse
-          ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.20)
-          : Style.surface
-        border.color: Style.borderSubtle
-        border.width: 1
-
-        Behavior on color { ColorAnimation { duration: 140 } }
-
-        Text {
-          anchors.centerIn: parent
-          text: "󰐥"
-          font.pixelSize: 14
-          color: Style.accentRed
-        }
-
-        MouseArea {
-          id: pwrMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: PowerService.open()
-        }
+        onClicked: root.openGridStudio()
       }
     }
   }

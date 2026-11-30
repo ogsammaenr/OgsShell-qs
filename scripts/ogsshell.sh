@@ -144,6 +144,39 @@ get_settings_pid() {
 }
 
 # ------------------------------------------------------------------------------
+# Low-Memory Quickshell Launcher (Zero UX Impact)
+# ------------------------------------------------------------------------------
+build_quickshell_env() {
+  local has_igpu=0
+  local vendor_file
+  for vendor_file in /sys/class/drm/renderD*/device/vendor; do
+    if [ -r "${vendor_file}" ]; then
+      local v
+      v="$(cat "${vendor_file}" 2>/dev/null || true)"
+      if [ "${v}" = "0x8086" ] || [ "${v}" = "0x1002" ]; then
+        has_igpu=1
+        break
+      fi
+    fi
+  done
+
+  QS_ENV_ARGS=(
+    "QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-basic}"
+    "QSG_ATLAS_WIDTH=${QSG_ATLAS_WIDTH:-1024}"
+    "QSG_ATLAS_HEIGHT=${QSG_ATLAS_HEIGHT:-1024}"
+    "MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX:-2}"
+    "MALLOC_TRIM_THRESHOLD_=${MALLOC_TRIM_THRESHOLD_:-65536}"
+    "QT_IMAGEIO_MAXALLOC=64"
+  )
+  if [ ${has_igpu} -eq 1 ] && [ "${OGSSHELL_FORCE_DGPU:-0}" != "1" ]; then
+    if [ -r "/usr/share/glvnd/egl_vendor.d/50_mesa.json" ]; then
+      QS_ENV_ARGS=("__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json" "${QS_ENV_ARGS[@]}")
+    fi
+    QS_ENV_ARGS=("-u" "GBM_BACKEND" "-u" "__GLX_VENDOR_LIBRARY_NAME" "-u" "LIBVA_DRIVER_NAME" "${QS_ENV_ARGS[@]}")
+  fi
+}
+
+# ------------------------------------------------------------------------------
 # Core Commands
 # ------------------------------------------------------------------------------
 
@@ -174,7 +207,7 @@ cmd_run() {
   fi
 
   echo -e "${C_BLUE}[ogsShell]${C_RESET} Go backend başlatılıyor (PID kaydedildi)..."
-  "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
+  GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
   CORE_PID=$!
 
   echo -e "${C_GREEN}[ogsShell]${C_RESET} Backend arka planda çalışıyor (PID: ${CORE_PID})."
@@ -209,7 +242,8 @@ cmd_run() {
   fi
 
   echo -e "${C_BLUE}[ogsShell]${C_RESET} Quickshell Dynamic Island başlatılıyor..."
-  quickshell -p "${SHELL_DIR}"
+  build_quickshell_env
+  env "${QS_ENV_ARGS[@]}" quickshell -p "${SHELL_DIR}"
 }
 
 cmd_run_backend() {
@@ -235,7 +269,7 @@ cmd_run_backend() {
   echo -e "${C_MUTED}Durdurmak için Ctrl+C tuşlarına basabilirsiniz.${C_RESET}"
   echo "--------------------------------------------------------------------------------"
 
-  exec "${CORE_BIN}"
+  exec env GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}"
 }
 
 cmd_run_frontend() {
@@ -255,7 +289,8 @@ cmd_run_frontend() {
   echo -e "${C_MUTED}Durdurmak için Ctrl+C tuşlarına basabilirsiniz.${C_RESET}"
   echo "--------------------------------------------------------------------------------"
 
-  exec quickshell -p "${SHELL_DIR}"
+  build_quickshell_env
+  exec env "${QS_ENV_ARGS[@]}" quickshell -p "${SHELL_DIR}"
 }
 
 cmd_reload() {
@@ -268,7 +303,7 @@ cmd_reload() {
     if [ ! -f "${CORE_BIN}" ]; then
       build_backend
     fi
-    "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
+    GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
 
     for i in {1..20}; do
       if [ -S "${SOCK_PATH}" ]; then
@@ -280,7 +315,8 @@ cmd_reload() {
 
   killall -9 quickshell 2>/dev/null || true
   echo -e "${C_GREEN}[ogsShell]${C_RESET} Quickshell Dynamic Island yeniden yükleniyor..."
-  exec quickshell -p "${SHELL_DIR}"
+  build_quickshell_env
+  exec env "${QS_ENV_ARGS[@]}" quickshell -p "${SHELL_DIR}"
 }
 
 cmd_settings() {
@@ -304,7 +340,8 @@ cmd_settings() {
   fi
 
   echo -e "${C_GREEN}[ogsShell Settings]${C_RESET} Ayarlar uygulaması başlatılıyor..."
-  nohup quickshell -p "${SETTINGS_APP_DIR}" </dev/null >/dev/null 2>&1 & disown
+  build_quickshell_env
+  nohup env "${QS_ENV_ARGS[@]}" quickshell -p "${SETTINGS_APP_DIR}" </dev/null >/dev/null 2>&1 & disown
 }
 
 cmd_lock() {

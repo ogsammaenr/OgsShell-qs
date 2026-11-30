@@ -15,7 +15,7 @@ import "components/lockscreen"
 Scope {
   id: rootScope
   // ogsammaenr
-  // Global Typography Fonts
+  // Global Typography Fonts (Load secondary display fonts only when actively selected in Config)
   FontLoader {
     id: fontNotoSansDisplay
     source: Qt.resolvedUrl("assets/fonts/NotoSansDisplay.ttf")
@@ -24,14 +24,25 @@ Scope {
       else if (status === FontLoader.Error) console.warn("[Typography] Failed to load assets/fonts/NotoSansDisplay.ttf")
     }
   }
-  FontLoader { id: fontOutfit; source: Qt.resolvedUrl("assets/fonts/Outfit.ttf") }
   FontLoader { id: fontInter; source: Qt.resolvedUrl("assets/fonts/Inter.ttf") }
-  FontLoader { id: fontPlusJakarta; source: Qt.resolvedUrl("assets/fonts/PlusJakartaSans.ttf") }
+  FontLoader {
+    id: fontOutfit
+    readonly property bool needed: Config.fontDisplay === "Outfit" || Config.fontText === "Outfit" || Config.lockscreenClockFont === "Outfit" || Config.lockscreenDateFont === "Outfit"
+    source: needed ? Qt.resolvedUrl("assets/fonts/Outfit.ttf") : ""
+  }
+  FontLoader {
+    id: fontPlusJakarta
+    readonly property bool needed: Config.fontDisplay === "Plus Jakarta Sans" || Config.fontText === "Plus Jakarta Sans" || Config.lockscreenClockFont === "Plus Jakarta Sans" || Config.lockscreenDateFont === "Plus Jakarta Sans"
+    source: needed ? Qt.resolvedUrl("assets/fonts/PlusJakartaSans.ttf") : ""
+  }
 
   // IPC Service instance
   DaemonIPC {
     id: ipcService
   }
+
+  // Ensure NightLightService singleton initializes on cold boot to restore saved hyprsunset state
+  readonly property bool _nightLightHydrated: NightLightService.enabled
 
   // Bottom Notch, Snipping, Window Inspector & App IPC Signals Listener
   Connections {
@@ -276,31 +287,6 @@ Scope {
 
 
       // =========================================================================
-      // Reserved Spacer Window: Invisible layer reserving top exclusive zone
-      // In Focus Mode, exclusionMode is set to Ignore so tiling windows expand to y=0!
-      // =========================================================================
-      PanelWindow {
-        id: reservedSpacerWindow
-        screen: screenScope.modelData
-        visible: !Config.focusMode
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Bottom
-
-        anchors {
-          top: true
-          left: true
-          right: true
-        }
-
-        exclusionMode: Config.focusMode ? ExclusionMode.Ignore : ExclusionMode.Auto
-
-        implicitHeight: Config.isNotch ? (Config.notchIdleHeight + 5) : (Config.islandTopMargin + Config.islandIdleHeight + 5)
-
-        // Zero click-blocking: completely empty input mask so all clicks pass through to windows below
-        mask: Region {}
-      }
-
-      // =========================================================================
       // Backdrop Window (Lazy Loaded): Covers screen only when EXPANDED to catch outside clicks
       // =========================================================================
       LazyLoader {
@@ -369,7 +355,9 @@ Scope {
           right: true
         }
 
-        exclusionMode: ExclusionMode.Ignore
+        // Explicit top exclusive zone merged directly into islandWindow (eliminates separate reservedSpacerWindow EGL surface)
+        exclusionMode: Config.focusMode ? ExclusionMode.Ignore : ExclusionMode.Normal
+        exclusiveZone: Config.focusMode ? 0 : (Config.isNotch ? (Config.notchIdleHeight + 5) : (Config.islandTopMargin + Config.islandIdleHeight + 5))
 
         // Fixed GPU canvas covering max expanded island (440px) + top corners/tray
         implicitHeight: 470

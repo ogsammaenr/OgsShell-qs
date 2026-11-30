@@ -6,10 +6,14 @@ import (
 	"fmt"
 	"log/slog"
 	"ogsShell/core/logger"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/fsnotify/fsnotify"
 )
 
 const (
@@ -395,16 +399,104 @@ func (m *DefaultClipboardManager) GetPinned() []PinnedItem {
 	return result
 }
 
-// Start begins periodic and event-driven clipboard monitoring.
+func resolveCliphistDir() string {
+	cacheDir := os.Getenv("XDG_CACHE_HOME")
+	if cacheDir == "" {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			cacheDir = filepath.Join(home, ".cache")
+		}
+	}
+	if cacheDir == "" {
+		return ""
+	}
+	return filepath.Join(cacheDir, "cliphist")
+}
+
+func (m *DefaultClipboardManager) checkLatestItem() {
+	items, err := m.GetHistory(1, "")
+	if err != nil || len(items) == 0 {
+		return
+	}
+
+	topItem := items[0]
+	m.mu.Lock()
+	isNew := m.lastTopID != "" && m.lastTopID != topItem.ID
+	m.lastTopID = topItem.ID
+	m.mu.Unlock()
+
+	if isNew {
+		m.log.Info("Yeni pano öğesi yakalandı", "id", topItem.ID, "preview", topItem.Preview)
+		if m.copiedCb != nil {
+			go m.copiedCb(topItem)
+		}
+		if m.updateCb != nil {
+			fullList, _ := m.GetHistory(DefaultHistoryLimit, "")
+			go m.updateCb(fullList)
+		}
+	}
+}
+
+// Start begins event-driven clipboard monitoring via fsnotify on ~/.cache/cliphist/db
+// (0 subprocess forks while idle; falls back to relaxed 4s polling only if fsnotify fails).
 func (m *DefaultClipboardManager) Start(parentCtx context.Context) {
 	ctx, cancel := context.WithCancel(parentCtx)
 	m.cancelWatcher = cancel
 
 	m.log.Info("Pano yöneticisi başlatıldı", "pinned_count", len(m.pinnedItems))
 
-	// Run lightweight 1.5s polling loop to detect clipboard changes reliably across Wayland apps
+	// Seed lastTopID once so the first real copy triggers notifications accurately
 	go func() {
-		ticker := time.NewTicker(1500 * time.Millisecond)
+		if items, err := m.GetHistory(1, ""); err == nil && len(items) > 0 {
+			m.mu.Lock()
+			m.lastTopID = items[0].ID
+			m.mu.Unlock()
+		}
+
+		clipDir := resolveCliphistDir()
+		if clipDir != "" {
+			_ = os.MkdirAll(clipDir, 0o755)
+			if watcher, err := fsnotify.NewWatcher(); err == nil {
+				if err := watcher.Add(clipDir); err == nil {
+					defer watcher.Close()
+					m.log.Info("Pano izleyicisi event-driven (fsnotify) modunda aktif", "dir", clipDir)
+
+					var debounceTimer *time.Timer
+					var debounceCh <-chan time.Time
+
+					for {
+						select {
+						case <-ctx.Done():
+							if debounceTimer != nil {
+								debounceTimer.Stop()
+							}
+							m.log.Info("Pano izleyici durduruldu")
+							return
+						case ev, ok := <-watcher.Events:
+							if !ok {
+								return
+							}
+							if ev.Has(fsnotify.Write) || ev.Has(fsnotify.Create) || ev.Has(fsnotify.Rename) {
+								if debounceTimer == nil {
+									debounceTimer = time.NewTimer(150 * time.Millisecond)
+								} else {
+									debounceTimer.Reset(150 * time.Millisecond)
+								}
+								debounceCh = debounceTimer.C
+							}
+						case <-debounceCh:
+							debounceCh = nil
+							m.checkLatestItem()
+						case <-watcher.Errors:
+							// Ignore transient fsnotify errors
+						}
+					}
+				}
+				_ = watcher.Close()
+			}
+		}
+
+		// Fallback relaxed polling only when fsnotify is unavailable
+		ticker := time.NewTicker(4 * time.Second)
 		defer ticker.Stop()
 
 		for {
@@ -413,27 +505,7 @@ func (m *DefaultClipboardManager) Start(parentCtx context.Context) {
 				m.log.Info("Pano izleyici durduruldu")
 				return
 			case <-ticker.C:
-				items, err := m.GetHistory(1, "")
-				if err != nil || len(items) == 0 {
-					continue
-				}
-
-				topItem := items[0]
-				m.mu.Lock()
-				isNew := m.lastTopID != "" && m.lastTopID != topItem.ID
-				m.lastTopID = topItem.ID
-				m.mu.Unlock()
-
-				if isNew {
-					m.log.Info("Yeni pano öğesi yakalandı", "id", topItem.ID, "preview", topItem.Preview)
-					if m.copiedCb != nil {
-						go m.copiedCb(topItem)
-					}
-					if m.updateCb != nil {
-						fullList, _ := m.GetHistory(DefaultHistoryLimit, "")
-						go m.updateCb(fullList)
-					}
-				}
+				m.checkLatestItem()
 			}
 		}
 	}()

@@ -123,16 +123,131 @@
     "pam_config": "login"
   },
   "settings_app": {
-    "font_scale": 1.25,
+    "font_scale": 1,
     "density": "comfortable",
-    "sidebar_width": 240,
-    "window_radius": 14,
+    "sidebar_width": 244,
+    "window_radius": 12,
     "window_width": 980,
     "window_height": 680,
     "show_search": true,
     "show_status_card": true,
     "show_subtitles": true,
-    "remember_last_page": false,
-    "last_page": "app_settings"
+    "remember_last_page": true,
+    "last_page": "control_center"
+  },
+  "control_center": {
+    "preset": "custom",
+    "style": "glass",
+    "columns": 6,
+    "rows": 5,
+    "cell_width": 78,
+    "cell_height": 64,
+    "gap": 8,
+    "radius": 16,
+    "show_edit_button": true,
+    "widgets": [
+      {
+        "id": "connectivity_duo",
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 2
+      },
+      {
+        "id": "brightness",
+        "x": 0,
+        "y": 2,
+        "w": 4,
+        "h": 1
+      },
+      {
+        "id": "volume",
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 1
+      },
+      {
+        "id": "focus",
+        "x": 5,
+        "y": 3,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "theme",
+        "x": 3,
+        "y": 1,
+        "w": 2,
+        "h": 1
+      },
+      {
+        "id": "clipboard",
+        "x": 5,
+        "y": 2,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "keyboard",
+        "x": 0,
+        "y": 4,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "telemetry",
+        "x": 1,
+        "y": 4,
+        "w": 3,
+        "h": 1
+      },
+      {
+        "id": "power",
+        "x": 5,
+        "y": 4,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "media",
+        "x": 3,
+        "y": 0,
+        "w": 3,
+        "h": 1
+      },
+      {
+        "id": "gamemode",
+        "x": 4,
+        "y": 3,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "notifications",
+        "x": 4,
+        "y": 2,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "settings",
+        "x": 4,
+        "y": 4,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "night_light",
+        "x": 5,
+        "y": 1,
+        "w": 1,
+        "h": 1
+      }
+    ]
+  },
+  "night_light": {
+    "enabled": false,
+    "temperature": 3800
   }
 }

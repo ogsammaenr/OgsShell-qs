@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import ".."
 import "../theme"
+import "ControlCenterCatalog.js" as CCCatalog
 
 Item {
   id: root
@@ -170,6 +171,13 @@ Item {
     "show_subtitles": true,
     "remember_last_page": true,
     "last_page": "appearance"
+  })
+
+  property var controlCenter: CCCatalog.getDefaultConfig()
+
+  property var nightLight: ({
+    "enabled": false,
+    "temperature": 3800
   })
 
   // =========================================================================
@@ -396,6 +404,30 @@ Item {
     return Math.max(2, Math.round(basePx * settingsAppDensityScale))
   }
 
+  // =========================================================================
+  // First-Class Typed Reactive Control Center Grid Accessors
+  // =========================================================================
+  readonly property var controlCenterNormalized: {
+    let _rev = configRevision
+    return CCCatalog.sanitizeConfig(controlCenter)
+  }
+  readonly property string ccPreset: controlCenterNormalized.preset
+  readonly property string ccStyle: controlCenterNormalized.style
+  readonly property int ccColumns: controlCenterNormalized.columns
+  readonly property int ccRows: controlCenterNormalized.rows
+  readonly property int ccCellWidth: controlCenterNormalized.cell_width
+  readonly property int ccCellHeight: controlCenterNormalized.cell_height
+  readonly property int ccGap: controlCenterNormalized.gap
+  readonly property int ccRadius: controlCenterNormalized.radius
+  readonly property bool ccShowEditButton: controlCenterNormalized.show_edit_button
+  readonly property var ccWidgets: controlCenterNormalized.widgets
+
+  // =========================================================================
+  // First-Class Typed Reactive Night Light (hyprsunset) Accessors
+  // =========================================================================
+  readonly property bool nightLightEnabled: (nightLight && nightLight.enabled !== undefined) ? !!nightLight.enabled : false
+  readonly property int nightLightTemperature: Math.max(2000, Math.min(6500, (nightLight && nightLight.temperature !== undefined) ? Math.round(Number(nightLight.temperature)) : 3800))
+
   // Computed active geometry (reactive to formFactor and configRevision)
   readonly property var activeGeometry: {
     let _rev = configRevision
@@ -589,6 +621,8 @@ Item {
     if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
     if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
     if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
+    if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
+    if (cfg.night_light) root.nightLight = Object.assign({}, root.nightLight, cfg.night_light)
   }
 
   function _buildFullObject() {
@@ -610,7 +644,9 @@ Item {
       "shadows": root.shadows,
       "currency": root.currency,
       "lockscreen": root.lockscreen,
-      "settings_app": root.settingsApp
+      "settings_app": root.settingsApp,
+      "control_center": root.controlCenter,
+      "night_light": root.nightLight
     }
   }
 
@@ -792,12 +828,12 @@ Item {
     }
   }
 
-  // Fallback Polling Timer: Polls canonical XDG userConfigPath (never overwrites user config from stale workspace)
+  // Fallback Polling Timer: Active ONLY if inotifywait is not running (0 forks/sec during normal operation)
   Timer {
     id: fallbackPollTimer
-    interval: 1500
+    interval: 2000
     repeat: true
-    running: true
+    running: !inotifyProc.running
     onTriggered: {
       if (!writeDebounceTimer.running && !syncProc.running && !readUserConfigProc.running && root.userConfigPath.length > 0) {
         readUserConfigProc.buffer = ""
@@ -843,6 +879,9 @@ Item {
       if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
       if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
       if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
+      if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
+      if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
+      if (cfg.night_light) root.nightLight = Object.assign({}, root.nightLight, cfg.night_light)
 
       root.configRevision++
       root.configUpdated(cfg)

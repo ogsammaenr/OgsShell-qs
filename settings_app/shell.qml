@@ -69,6 +69,14 @@ FloatingWindow {
       "keywords": "ada centik notch island focus odak metrik cpu ram gpu boyut yaricap animasyon"
     },
     {
+      "id": "control_center",
+      "group": "Kabuk ve Görünüm",
+      "title": "Kontrol Merkezi",
+      "subtitle": "Izgara üzerinde bileşen yerleşimi, boyutlandırma ve hazır şablonlar",
+      "icon": "󰕮",
+      "keywords": "kontrol merkezi control center grid izgara widget bento pill swiss sablon preset surukle boyutlandir"
+    },
+    {
       "id": "lockscreen",
       "group": "Kabuk ve Görünüm",
       "title": "Kilit Ekranı",
@@ -577,6 +585,7 @@ FloatingWindow {
               readonly property string targetPageUrl: {
                 if (rootWindow.activeCategory === "appearance") return "pages/AppearancePage.qml"
                 if (rootWindow.activeCategory === "island") return "pages/IslandPage.qml"
+                if (rootWindow.activeCategory === "control_center") return "pages/ControlCenterPage.qml"
                 if (rootWindow.activeCategory === "lockscreen") return "pages/LockScreenPage.qml"
                 if (rootWindow.activeCategory === "hyprland") return "pages/HyprlandPage.qml"
                 if (rootWindow.activeCategory === "network") return "pages/NetworkPage.qml"

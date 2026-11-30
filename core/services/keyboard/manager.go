@@ -299,18 +299,48 @@ func (m *DefaultKeyboardManager) GetAvailableLayouts() []AvailableLayout {
 }
 
 // readSysfsCapsLock inspects kernel LED triggers to detect hardware CapsLock state.
-func readSysfsCapsLock() bool {
+var (
+	capsLedMu    sync.Mutex
+	capsLedPaths []string
+)
+
+func discoverCapsLedPaths() []string {
 	matches, err := filepath.Glob("/sys/class/leds/*capslock*/brightness")
-	if err != nil || len(matches) == 0 {
+	if err != nil {
+		return nil
+	}
+	return matches
+}
+
+func readSysfsCapsLock() bool {
+	capsLedMu.Lock()
+	paths := capsLedPaths
+	if len(paths) == 0 {
+		paths = discoverCapsLedPaths()
+		capsLedPaths = paths
+	}
+	capsLedMu.Unlock()
+
+	if len(paths) == 0 {
 		return false
 	}
-	for _, match := range matches {
+
+	readOk := false
+	for _, match := range paths {
 		data, err := os.ReadFile(match)
 		if err == nil && len(data) > 0 {
-			if strings.TrimSpace(string(data)) == "1" {
+			readOk = true
+			if data[0] == '1' {
 				return true
 			}
 		}
+	}
+
+	// If a previously cached LED device disappeared (e.g. USB keyboard unplugged), refresh once
+	if !readOk {
+		capsLedMu.Lock()
+		capsLedPaths = discoverCapsLedPaths()
+		capsLedMu.Unlock()
 	}
 	return false
 }
@@ -374,9 +404,9 @@ func (m *DefaultKeyboardManager) Start(parentCtx context.Context) {
 		}
 	}()
 
-	// 2. Ultra-lightweight 150ms CapsLock hardware LED ticker
+	// 2. Ultra-lightweight 250ms CapsLock hardware LED ticker (uses cached sysfs path, zero Glob/readdir)
 	go func() {
-		ticker := time.NewTicker(150 * time.Millisecond)
+		ticker := time.NewTicker(250 * time.Millisecond)
 		defer ticker.Stop()
 		lastCaps := readSysfsCapsLock()
 
