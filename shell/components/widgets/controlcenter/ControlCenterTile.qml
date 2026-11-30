@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import "../../.."
 
 Item {
@@ -1351,74 +1352,245 @@ Item {
   }
 
   // =========================================================================
-  // 10. MINI MEDIA PLAYER (MPRIS)
+  // 10. MINI MEDIA PLAYER (MPRIS — Full-Bleed Blurred Art + Theme Gradient)
   // =========================================================================
   Loader {
     anchors.fill: parent
     active: root.widgetId === "media"
-    sourceComponent: Rectangle {
-      radius: root.effectiveRadius
-      color: root.cardBg(ctrl.mediaPlaying && root.isPill, Style.accent, mediaM.containsMouse)
-      border.color: Style.borderSubtle
-      border.width: 1
-      clip: true
-      Behavior on color { ColorAnimation { duration: 140 } }
+    sourceComponent: Item {
+      id: mediaCardRoot
+      readonly property bool hasArt: bgArtImg.status === Image.Ready && ctrl.mediaArtUrl.length > 0
+      readonly property bool isTallMedia: root.gridH >= 2
 
+      // Rounded Clipped Background Layer (Artwork + Theme-Harmonized Gradient Scrim)
+      Item {
+        anchors.fill: parent
+        layer.enabled: root.effectiveRadius > 0
+        layer.effect: OpacityMask {
+          maskSource: Rectangle {
+            width: mediaCardRoot.width
+            height: mediaCardRoot.height
+            radius: root.effectiveRadius
+          }
+        }
+
+        // Base surface fallback
+        Rectangle {
+          anchors.fill: parent
+          color: root.isSwiss ? "transparent" : Style.surface
+        }
+
+        // Subtle fallback theme gradient when no album art is available
+        Rectangle {
+          anchors.fill: parent
+          visible: !mediaCardRoot.hasArt && !root.isSwiss
+          gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, ctrl.hasMedia ? 0.22 : 0.08) }
+            GradientStop { position: 0.55; color: Qt.rgba(Style.accentSecondary.r, Style.accentSecondary.g, Style.accentSecondary.b, ctrl.hasMedia ? 0.10 : 0.03) }
+            GradientStop { position: 1.0; color: "transparent" }
+          }
+        }
+
+        // Source Album Art Image (96x96 is visually identical under FastBlur radius 26, uses 7x less FBO RAM)
+        Image {
+          id: bgArtImg
+          anchors.fill: parent
+          source: ctrl.mediaArtUrl
+          fillMode: Image.PreserveAspectCrop
+          asynchronous: true
+          cache: false
+          smooth: true
+          sourceSize.width: 96
+          sourceSize.height: 96
+          visible: false
+        }
+
+        // Full-Bleed Atmospheric Blurred Album Art Backdrop
+        FastBlur {
+          anchors.fill: parent
+          source: bgArtImg
+          radius: 26
+          transparentBorder: false
+          visible: mediaCardRoot.hasArt
+          opacity: mediaM.containsMouse ? 0.92 : 0.82
+          Behavior on opacity { NumberAnimation { duration: 180 } }
+        }
+
+        // Theme-Harmonized Dark Scrim Gradient (Guarantees Legibility + Palette Cohesion)
+        Rectangle {
+          anchors.fill: parent
+          visible: mediaCardRoot.hasArt
+          gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.72) }
+            GradientStop { position: 0.52; color: Qt.rgba(0, 0, 0, 0.56) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.78) }
+          }
+        }
+
+        // Active Theme Tint Wash Gradient over Artwork
+        Rectangle {
+          anchors.fill: parent
+          visible: mediaCardRoot.hasArt
+          gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.24) }
+            GradientStop { position: 0.6; color: Qt.rgba(Style.accentSecondary.r, Style.accentSecondary.g, Style.accentSecondary.b, 0.12) }
+            GradientStop { position: 1.0; color: Qt.rgba(Style.bgPrimary.r, Style.bgPrimary.g, Style.bgPrimary.b, 0.25) }
+          }
+        }
+
+        // Bottom Accent Progress Line (1-row compact mode)
+        Rectangle {
+          visible: !mediaCardRoot.isTallMedia && ctrl.hasMedia && ctrl.mediaLength > 0
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          height: 2.5
+          color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.14)
+
+          Rectangle {
+            width: Math.round(parent.width * ctrl.mediaProgress)
+            height: parent.height
+            color: Style.accent
+            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+          }
+        }
+      }
+
+      // Crisp Outer Rim Border
+      Rectangle {
+        anchors.fill: parent
+        radius: root.effectiveRadius
+        color: "transparent"
+        border.color: mediaCardRoot.hasArt
+          ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, mediaM.containsMouse ? 0.45 : 0.26)
+          : Style.borderSubtle
+        border.width: 1
+        Behavior on border.color { ColorAnimation { duration: 150 } }
+      }
+
+      // ---------------------------------------------------------------------
+      // MODE A: COMPACT 1-ROW LAYOUT (gridH === 1)
+      // ---------------------------------------------------------------------
       Row {
+        visible: !mediaCardRoot.isTallMedia
         anchors.fill: parent
         anchors.leftMargin: 10
         anchors.rightMargin: 10
         spacing: 10
 
-        // Album / Equalizer Badge
-        Rectangle {
-          width: Math.min(42, parent.height - 12)
-          height: width
-          radius: root.isPill ? width / 2 : 10
+        // Crisp Rounded Album Cover Thumbnail
+        Item {
+          id: compactThumb
+          readonly property int thumbSize: Math.min(40, Math.max(28, parent.height - 12))
+          width: thumbSize
+          height: thumbSize
           anchors.verticalCenter: parent.verticalCenter
-          color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.20)
-          border.color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.32)
-          border.width: 1
 
-          Text {
-            anchors.centerIn: parent
-            text: ctrl.mediaPlaying ? "󰎆" : "󰝛"
-            font.pixelSize: Math.max(13, Math.round(parent.width * 0.45))
-            color: ctrl.hasMedia ? Style.accent : Style.textMuted
+          Item {
+            anchors.fill: parent
+            layer.enabled: true
+            layer.effect: OpacityMask {
+              maskSource: Rectangle {
+                width: compactThumb.width
+                height: compactThumb.height
+                radius: root.isPill ? (compactThumb.width / 2) : 9
+              }
+            }
+
+            Rectangle {
+              anchors.fill: parent
+              color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.22)
+              Text {
+                anchors.centerIn: parent
+                text: ctrl.mediaPlaying ? "󰎆" : "󰝛"
+                font.pixelSize: Math.max(13, Math.round(parent.width * 0.45))
+                color: ctrl.hasMedia ? Style.accent : Style.textMuted
+              }
+            }
+
+            Image {
+              anchors.fill: parent
+              source: ctrl.mediaArtUrl
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+              smooth: true
+              sourceSize.width: 96
+              sourceSize.height: 96
+              visible: status === Image.Ready && source !== ""
+            }
+          }
+
+          Rectangle {
+            anchors.fill: parent
+            radius: root.isPill ? (width / 2) : 9
+            color: "transparent"
+            border.color: Qt.rgba(255, 255, 255, 0.16)
+            border.width: 1
           }
         }
 
         // Title + Artist
         Column {
           anchors.verticalCenter: parent.verticalCenter
-          width: Math.max(30, parent.width - Math.min(42, parent.height - 12) - 76)
+          readonly property bool showPrevBtn: mediaCardRoot.width >= 245
+          width: Math.max(30, parent.width - Math.min(40, Math.max(28, parent.height - 12)) - (showPrevBtn ? 104 : 78))
           spacing: 1
           Text {
             text: ctrl.mediaTitle
             font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.DemiBold
-            color: Style.textPrimary; elide: Text.ElideRight; width: parent.width
+            color: "#ffffff"
+            elide: Text.ElideRight; width: parent.width
           }
           Text {
             text: ctrl.mediaArtist
             font.family: Style.fontText; font.pixelSize: 10
-            color: Style.textSecondary; elide: Text.ElideRight; width: parent.width
+            color: mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.72) : Style.textSecondary
+            elide: Text.ElideRight; width: parent.width
           }
         }
 
-        // Play/Pause + Next Controls
+        // Controls (Prev / Play-Pause / Next)
         Row {
           anchors.verticalCenter: parent.verticalCenter
-          spacing: 4
+          spacing: 3
           z: 5
 
           Rectangle {
+            visible: mediaCardRoot.width >= 245
+            width: 24; height: 28; radius: 12
+            color: prevBtnM.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+            Text {
+              anchors.centerIn: parent
+              text: "󰒮"
+              font.pixelSize: 13
+              color: mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.84) : Style.textSecondary
+            }
+            MouseArea {
+              id: prevBtnM
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.prevMediaTrack() }
+            }
+          }
+
+          Rectangle {
             width: 28; height: 28; radius: 14
-            color: playBtnM.containsMouse ? Style.surfaceHover : Style.surfaceVariant
+            color: playBtnM.containsMouse
+              ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.90)
+              : (mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.18) : Style.surfaceVariant)
+            border.color: mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.18) : "transparent"
+            border.width: 1
+            Behavior on color { ColorAnimation { duration: 120 } }
+
             Text {
               anchors.centerIn: parent
               text: ctrl.mediaPlaying ? "󰏤" : "󰐊"
               font.pixelSize: 13
-              color: Style.textPrimary
+              color: playBtnM.containsMouse ? "#000000" : "#ffffff"
             }
             MouseArea {
               id: playBtnM
@@ -1431,18 +1603,150 @@ Item {
 
           Rectangle {
             width: 24; height: 28; radius: 12
-            color: nextBtnM.containsMouse ? Style.surfaceHover : "transparent"
+            color: nextBtnM.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
             Text {
               anchors.centerIn: parent
               text: "󰒭"
               font.pixelSize: 13
-              color: Style.textSecondary
+              color: mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.84) : Style.textSecondary
             }
             MouseArea {
               id: nextBtnM
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.nextMediaTrack() }
+            }
+          }
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // MODE B: RICH 2-ROW LAYOUT (gridH >= 2)
+      // ---------------------------------------------------------------------
+      ColumnLayout {
+        visible: mediaCardRoot.isTallMedia
+        anchors.fill: parent
+        anchors.margins: 12
+        spacing: 8
+
+        RowLayout {
+          Layout.fillWidth: true
+          spacing: 10
+
+          // Larger Crisp Cover Thumbnail
+          Item {
+            Layout.preferredWidth: 46
+            Layout.preferredHeight: 46
+
+            Item {
+              anchors.fill: parent
+              layer.enabled: true
+              layer.effect: OpacityMask {
+                maskSource: Rectangle { width: 46; height: 46; radius: root.isPill ? 23 : 10 }
+              }
+
+              Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.22)
+                Text {
+                  anchors.centerIn: parent
+                  text: ctrl.mediaPlaying ? "󰎆" : "󰝛"
+                  font.pixelSize: 20
+                  color: ctrl.hasMedia ? Style.accent : Style.textMuted
+                }
+              }
+
+              Image {
+                anchors.fill: parent
+                source: ctrl.mediaArtUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                smooth: true
+                sourceSize.width: 128
+                sourceSize.height: 128
+                visible: status === Image.Ready && source !== ""
+              }
+            }
+
+            Rectangle {
+              anchors.fill: parent
+              radius: root.isPill ? 23 : 10
+              color: "transparent"
+              border.color: Qt.rgba(255, 255, 255, 0.18)
+              border.width: 1
+            }
+          }
+
+          ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Text {
+              text: ctrl.mediaTitle
+              font.family: Style.fontDisplay; font.pixelSize: 13; font.weight: Font.Bold
+              color: "#ffffff"; elide: Text.ElideRight; Layout.fillWidth: true
+            }
+            Text {
+              text: ctrl.mediaArtist
+              font.family: Style.fontText; font.pixelSize: 11
+              color: mediaCardRoot.hasArt ? Qt.rgba(1, 1, 1, 0.74) : Style.textSecondary
+              elide: Text.ElideRight; Layout.fillWidth: true
+            }
+          }
+        }
+
+        // Progress Bar
+        Rectangle {
+          Layout.fillWidth: true
+          implicitHeight: 3.5
+          radius: 1.75
+          color: Qt.rgba(1, 1, 1, 0.16)
+          visible: ctrl.hasMedia && ctrl.mediaLength > 0
+
+          Rectangle {
+            width: Math.round(parent.width * ctrl.mediaProgress)
+            height: parent.height
+            radius: 1.75
+            color: Style.accent
+            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
+          }
+        }
+
+        // Centered Playback Controls
+        Row {
+          Layout.alignment: Qt.AlignHCenter
+          spacing: 14
+          z: 5
+
+          Rectangle {
+            width: 30; height: 30; radius: 15
+            anchors.verticalCenter: parent.verticalCenter
+            color: tPrevM.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+            Text { anchors.centerIn: parent; text: "󰒮"; font.pixelSize: 15; color: "#ffffff" }
+            MouseArea {
+              id: tPrevM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.prevMediaTrack() }
+            }
+          }
+
+          Rectangle {
+            width: 34; height: 34; radius: 17
+            anchors.verticalCenter: parent.verticalCenter
+            color: tPlayM.containsMouse ? Style.accentHover : Style.accent
+            Text { anchors.centerIn: parent; text: ctrl.mediaPlaying ? "󰏤" : "󰐊"; font.pixelSize: 16; color: "#000000" }
+            MouseArea {
+              id: tPlayM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.toggleMediaPlay() }
+            }
+          }
+
+          Rectangle {
+            width: 30; height: 30; radius: 15
+            anchors.verticalCenter: parent.verticalCenter
+            color: tNextM.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+            Text { anchors.centerIn: parent; text: "󰒭"; font.pixelSize: 15; color: "#ffffff" }
+            MouseArea {
+              id: tNextM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
               onClicked: mouse => { mouse.accepted = true; ctrl.nextMediaTrack() }
             }
           }
@@ -1698,22 +2002,765 @@ Item {
   }
 
   // =========================================================================
-  // 12. COMPACT ACTION TILES (Keyboard, Mixer, GameMode, Capture, Settings, Power, Edit)
+  // 12. MICROPHONE (1x1 Mute Toggle OR Horizontal/Vertical Input Gain Slider)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "mic"
+    sourceComponent: Rectangle {
+      id: micBox
+      readonly property bool muted: ctrl.isMicMuted
+      readonly property real ratio: muted ? 0 : Math.max(0, Math.min(1, ctrl.micLevel / 100.0))
+      readonly property color stateCol: muted ? Style.accentRed : Style.accentGreen
+      readonly property string micGlyph: muted ? "󰍭" : "󰍬"
+      readonly property bool isSliderMode: !root.isCompact1x1
+
+      radius: root.effectiveRadius
+      color: root.isCompact1x1
+        ? root.cardBg(muted, Style.accentRed, micToggleM.containsMouse)
+        : (root.isSwiss ? "transparent" : Style.surface)
+      border.color: muted ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.38) : Style.borderSubtle
+      border.width: 1
+      clip: true
+      Behavior on color { ColorAnimation { duration: 140 } }
+
+      // Vertical Slider Fill (h > w)
+      Rectangle {
+        visible: micBox.isSliderMode && root.isVertical
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        height: Math.round(parent.height * micBox.ratio)
+        color: Qt.rgba(micBox.stateCol.r, micBox.stateCol.g, micBox.stateCol.b, 0.24)
+        Behavior on height { enabled: !ctrl.isDraggingMic; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      }
+
+      // Horizontal Slider Fill (w >= h && !swiss)
+      Rectangle {
+        visible: micBox.isSliderMode && !root.isVertical && !root.isSwiss
+        anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
+        width: Math.round(parent.width * micBox.ratio)
+        radius: root.effectiveRadius
+        color: Qt.rgba(micBox.stateCol.r, micBox.stateCol.g, micBox.stateCol.b, 0.22)
+        Behavior on width { enabled: !ctrl.isDraggingMic; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      }
+
+      // Swiss Track (horizontal swiss mode)
+      Item {
+        visible: micBox.isSliderMode && !root.isVertical && root.isSwiss
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.leftMargin: 12; anchors.rightMargin: 12; anchors.bottomMargin: 10
+        height: 12
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width; height: 4; radius: 2
+          color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.12)
+        }
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.round(parent.width * micBox.ratio); height: 4; radius: 2
+          color: micBox.stateCol
+        }
+      }
+
+      // 1x1 Compact Toggle Content
+      Column {
+        visible: root.isCompact1x1
+        anchors.centerIn: parent
+        spacing: 2
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: micBox.micGlyph
+          font.pixelSize: 18
+          color: micBox.muted ? Style.accentRed : Style.textPrimary
+        }
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: micBox.muted ? "Kapalı" : "Mikrofon"
+          font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold
+          color: micBox.muted ? Style.accentRed : Style.textSecondary
+        }
+      }
+
+      // Vertical Slider Content
+      Item {
+        visible: micBox.isSliderMode && root.isVertical
+        anchors.fill: parent
+        Text {
+          anchors.top: parent.top; anchors.topMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
+          text: micBox.muted ? "0%" : `%${ctrl.micLevel}`
+          font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.Bold
+          color: micBox.muted ? Style.accentRed : Style.textPrimary
+        }
+        Rectangle {
+          anchors.bottom: parent.bottom; anchors.bottomMargin: 8; anchors.horizontalCenter: parent.horizontalCenter
+          width: 34; height: 34; radius: 17; z: 10
+          color: vMicMuteM.containsMouse ? Style.surfaceHover : "transparent"
+          Column {
+            anchors.centerIn: parent; spacing: 1
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: micBox.micGlyph; font.pixelSize: 17; color: micBox.muted ? Style.accentRed : Style.textPrimary }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: micBox.muted ? "Sessiz" : "Mic"; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold; color: micBox.muted ? Style.accentRed : Style.textSecondary }
+          }
+          MouseArea {
+            id: vMicMuteM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: mouse => { mouse.accepted = true; ctrl.toggleMicMute() }
+          }
+        }
+      }
+
+      // Horizontal Slider Content
+      Item {
+        visible: micBox.isSliderMode && !root.isVertical
+        anchors.fill: parent
+        Row {
+          anchors.left: parent.left; anchors.leftMargin: 10
+          anchors.verticalCenter: root.isSwiss ? undefined : parent.verticalCenter
+          anchors.top: root.isSwiss ? parent.top : undefined
+          anchors.topMargin: root.isSwiss ? 5 : 0
+          spacing: 6
+          Rectangle {
+            width: 24; height: 24; radius: 12; z: 10
+            anchors.verticalCenter: parent.verticalCenter
+            color: hMicMuteM.containsMouse ? Style.surfaceHover : "transparent"
+            Text { anchors.centerIn: parent; text: micBox.micGlyph; font.pixelSize: 15; color: micBox.muted ? Style.accentRed : Style.textPrimary }
+            MouseArea {
+              id: hMicMuteM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.toggleMicMute() }
+            }
+          }
+          Text {
+            visible: micBox.width >= 130
+            anchors.verticalCenter: parent.verticalCenter
+            text: micBox.muted ? "Mikrofon Sessiz" : "Mikrofon"
+            font.family: Style.fontDisplay; font.pixelSize: root.isSwiss ? 10 : 12; font.weight: Font.Medium
+            color: micBox.muted ? Style.accentRed : Style.textPrimary
+          }
+        }
+        Text {
+          anchors.right: parent.right; anchors.rightMargin: 12
+          anchors.verticalCenter: root.isSwiss ? undefined : parent.verticalCenter
+          anchors.top: root.isSwiss ? parent.top : undefined
+          anchors.topMargin: root.isSwiss ? 7 : 0
+          text: micBox.muted ? "0%" : `%${ctrl.micLevel}`
+          font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.DemiBold
+          color: micBox.muted ? Style.accentRed : Style.textSecondary
+        }
+      }
+
+      // 1x1 Click Toggle
+      MouseArea {
+        id: micToggleM
+        visible: root.isCompact1x1
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ctrl.toggleMicMute()
+        onWheel: wheel => ctrl.setMicVolume(ctrl.micLevel + (wheel.angleDelta.y > 0 ? 5 : -5))
+      }
+
+      // Slider Drag Area
+      MouseArea {
+        visible: micBox.isSliderMode
+        anchors.fill: parent
+        anchors.leftMargin: root.isVertical ? 0 : 34
+        anchors.bottomMargin: root.isVertical ? 42 : 0
+        preventStealing: true
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        function applyPos(mouse) {
+          if (root.isVertical) ctrl.setMicVolume((1.0 - (mouse.y / Math.max(1, height))) * 100.0)
+          else ctrl.setMicVolume((mouse.x / Math.max(1, width)) * 100.0)
+        }
+        onPressed: mouse => { ctrl.isDraggingMic = true; applyPos(mouse) }
+        onPositionChanged: mouse => { if (pressed) applyPos(mouse) }
+        onReleased: ctrl.isDraggingMic = false
+        onCanceled: ctrl.isDraggingMic = false
+        onWheel: wheel => ctrl.setMicVolume(ctrl.micLevel + (wheel.angleDelta.y > 0 ? 5 : -5))
+      }
+    }
+  }
+
+  // =========================================================================
+  // 12B. NIGHT LIGHT (hyprsunset — 1x1 Toggle OR Horizontal/Vertical 2000K-6500K Slider)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "night_light"
+    sourceComponent: Rectangle {
+      id: nlBox
+      readonly property bool activeOn: ctrl.nightLightEnabled
+      readonly property int kelvin: ctrl.nightLightTemp
+      // Warmth ratio: 6500K (cool daylight) -> 0.0, 2000K (warmest amber) -> 1.0
+      readonly property real warmthRatio: activeOn ? Math.max(0.05, Math.min(1.0, (6500.0 - kelvin) / 4500.0)) : 0.0
+      readonly property bool isSliderMode: !root.isCompact1x1
+
+      radius: root.effectiveRadius
+      color: root.isCompact1x1
+        ? root.cardBg(activeOn, Style.accentOrange, nlToggleM.containsMouse)
+        : (root.isSwiss ? "transparent" : Style.surface)
+      border.color: activeOn ? Qt.rgba(Style.accentOrange.r, Style.accentOrange.g, Style.accentOrange.b, 0.38) : Style.borderSubtle
+      border.width: 1
+      clip: true
+      Behavior on color { ColorAnimation { duration: 140 } }
+
+      // Swiss active top accent rule
+      Rectangle {
+        visible: root.isSwiss && nlBox.activeOn
+        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+        height: 2; color: Style.accentOrange
+      }
+
+      // Vertical Pillar Fill (h > w)
+      Rectangle {
+        visible: nlBox.isSliderMode && root.isVertical
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        height: Math.round(parent.height * nlBox.warmthRatio)
+        color: Qt.rgba(Style.accentOrange.r, Style.accentOrange.g, Style.accentOrange.b, 0.28)
+        Behavior on height { enabled: !ctrl.isDraggingNightLight; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Rectangle {
+          anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+          height: 1.5; color: Qt.rgba(Style.accentOrange.r, Style.accentOrange.g, Style.accentOrange.b, 0.72)
+        }
+      }
+
+      // Horizontal Capsule Fill (w >= h && !swiss)
+      Rectangle {
+        visible: nlBox.isSliderMode && !root.isVertical && !root.isSwiss
+        anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
+        width: Math.round(parent.width * nlBox.warmthRatio)
+        radius: root.effectiveRadius
+        color: Qt.rgba(Style.accentOrange.r, Style.accentOrange.g, Style.accentOrange.b, 0.25)
+        Behavior on width { enabled: !ctrl.isDraggingNightLight; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      }
+
+      // Swiss Precision Track (horizontal swiss mode)
+      Item {
+        visible: nlBox.isSliderMode && !root.isVertical && root.isSwiss
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.leftMargin: 12; anchors.rightMargin: 12; anchors.bottomMargin: 10
+        height: 12
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width; height: 4; radius: 2
+          color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.12)
+        }
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.round(parent.width * nlBox.warmthRatio); height: 4; radius: 2
+          color: Style.accentOrange
+          Behavior on width { enabled: !ctrl.isDraggingNightLight; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+        }
+      }
+
+      // 1x1 Compact Toggle Content
+      Column {
+        visible: root.isCompact1x1
+        anchors.centerIn: parent
+        spacing: 2
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: nlBox.activeOn ? "󰖔" : "󰌵"
+          font.pixelSize: 18
+          color: nlBox.activeOn ? Style.accentOrange : Style.textPrimary
+        }
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: nlBox.activeOn ? `${nlBox.kelvin}K` : "Gece Işığı"
+          font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold
+          color: nlBox.activeOn ? Style.accentOrange : Style.textSecondary
+        }
+      }
+
+      // Vertical Slider Content
+      Item {
+        visible: nlBox.isSliderMode && root.isVertical
+        anchors.fill: parent
+        Text {
+          anchors.top: parent.top; anchors.topMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
+          text: nlBox.activeOn ? `${nlBox.kelvin}K` : "Kapalı"
+          font.family: Style.fontDisplay; font.pixelSize: 10; font.weight: Font.Bold
+          color: nlBox.activeOn ? Style.accentOrange : Style.textMuted
+        }
+        Rectangle {
+          anchors.bottom: parent.bottom; anchors.bottomMargin: 8; anchors.horizontalCenter: parent.horizontalCenter
+          width: 34; height: 34; radius: 17; z: 10
+          color: vNlToggleM.containsMouse ? Style.surfaceHover : "transparent"
+          Column {
+            anchors.centerIn: parent; spacing: 1
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: nlBox.activeOn ? "󰖔" : "󰌵"; font.pixelSize: 17; color: nlBox.activeOn ? Style.accentOrange : Style.textPrimary }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Gece"; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold; color: nlBox.activeOn ? Style.accentOrange : Style.textSecondary }
+          }
+          MouseArea {
+            id: vNlToggleM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: mouse => { mouse.accepted = true; ctrl.toggleNightLight() }
+          }
+        }
+      }
+
+      // Horizontal Slider Content
+      Item {
+        visible: nlBox.isSliderMode && !root.isVertical
+        anchors.fill: parent
+        Row {
+          anchors.left: parent.left; anchors.leftMargin: 10
+          anchors.verticalCenter: root.isSwiss ? undefined : parent.verticalCenter
+          anchors.top: root.isSwiss ? parent.top : undefined
+          anchors.topMargin: root.isSwiss ? 5 : 0
+          spacing: 6
+          Rectangle {
+            width: 24; height: 24; radius: 12; z: 10
+            anchors.verticalCenter: parent.verticalCenter
+            color: hNlToggleM.containsMouse ? Style.surfaceHover : "transparent"
+            Text { anchors.centerIn: parent; text: nlBox.activeOn ? "󰖔" : "󰌵"; font.pixelSize: 15; color: nlBox.activeOn ? Style.accentOrange : Style.textPrimary }
+            MouseArea {
+              id: hNlToggleM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => { mouse.accepted = true; ctrl.toggleNightLight() }
+            }
+          }
+          Text {
+            visible: nlBox.width >= 130
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Gece Işığı"
+            font.family: Style.fontDisplay; font.pixelSize: root.isSwiss ? 10 : 12; font.weight: Font.Medium
+            color: nlBox.activeOn ? Style.accentOrange : Style.textPrimary
+          }
+        }
+        Text {
+          anchors.right: parent.right; anchors.rightMargin: 12
+          anchors.verticalCenter: root.isSwiss ? undefined : parent.verticalCenter
+          anchors.top: root.isSwiss ? parent.top : undefined
+          anchors.topMargin: root.isSwiss ? 7 : 0
+          text: nlBox.activeOn ? `${nlBox.kelvin}K` : "Kapalı"
+          font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.DemiBold
+          color: nlBox.activeOn ? Style.accentOrange : Style.textMuted
+        }
+      }
+
+      // 1x1 Click Toggle + Wheel Temperature Adjust
+      MouseArea {
+        id: nlToggleM
+        visible: root.isCompact1x1
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ctrl.toggleNightLight()
+        onWheel: wheel => {
+          // Scroll up -> warmer (lower K), scroll down -> cooler (higher K)
+          let delta = wheel.angleDelta.y > 0 ? -200 : 200
+          ctrl.setNightLightTemp(ctrl.nightLightTemp + delta)
+        }
+      }
+
+      // Slider Drag Area (Right/Up = warmer amber, Left/Down = cooler)
+      MouseArea {
+        visible: nlBox.isSliderMode
+        anchors.fill: parent
+        anchors.leftMargin: root.isVertical ? 0 : 34
+        anchors.bottomMargin: root.isVertical ? 42 : 0
+        preventStealing: true
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        function applyPos(mouse) {
+          let ratio = root.isVertical
+            ? (1.0 - (mouse.y / Math.max(1, height)))
+            : (mouse.x / Math.max(1, width))
+          ratio = Math.max(0.0, Math.min(1.0, ratio))
+          let targetK = Math.round(6500.0 - ratio * 4500.0)
+          ctrl.setNightLightTemp(targetK)
+        }
+        onPressed: mouse => { ctrl.isDraggingNightLight = true; applyPos(mouse) }
+        onPositionChanged: mouse => { if (pressed) applyPos(mouse) }
+        onReleased: ctrl.isDraggingNightLight = false
+        onCanceled: ctrl.isDraggingNightLight = false
+        onWheel: wheel => {
+          let delta = wheel.angleDelta.y > 0 ? -200 : 200
+          ctrl.setNightLightTemp(ctrl.nightLightTemp + delta)
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 13. UNIFIED CAPTURE SUITE (Screenshot + OCR + Screen Recording in 1 Widget)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "capture_suite"
+    sourceComponent: Rectangle {
+      id: suiteBox
+      radius: root.effectiveRadius
+      color: root.isSwiss ? "transparent" : Style.surface
+      border.color: ctrl.isRecording ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, 0.42) : Style.borderSubtle
+      border.width: 1
+      clip: true
+
+      RowLayout {
+        anchors.fill: parent
+        anchors.margins: root.isSwiss ? 0 : 5
+        spacing: root.isSwiss ? 0 : 5
+
+        // Segment 1: Screenshot
+        Rectangle {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          radius: root.isSwiss ? 0 : Math.max(8, root.effectiveRadius - 5)
+          color: ssSegM.containsMouse ? Style.surfaceHover : (root.isSwiss ? "transparent" : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.04))
+          Behavior on color { ColorAnimation { duration: 130 } }
+
+          Column {
+            anchors.centerIn: parent
+            spacing: 2
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰹑"; font.pixelSize: 16; color: Style.textPrimary }
+            Text {
+              visible: parent.parent.width >= 48 && parent.parent.height >= 40
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: "SS"
+              font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold; color: Style.textSecondary
+            }
+          }
+
+          MouseArea {
+            id: ssSegM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: ctrl.openCapture("SS")
+          }
+        }
+
+        Rectangle { visible: root.isSwiss; Layout.preferredWidth: 1; Layout.fillHeight: true; color: Style.borderSubtle }
+
+        // Segment 2: OCR
+        Rectangle {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          radius: root.isSwiss ? 0 : Math.max(8, root.effectiveRadius - 5)
+          color: ocrSegM.containsMouse ? Style.surfaceHover : (root.isSwiss ? "transparent" : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.04))
+          Behavior on color { ColorAnimation { duration: 130 } }
+
+          Column {
+            anchors.centerIn: parent
+            spacing: 2
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰍉"; font.pixelSize: 16; color: Style.accent }
+            Text {
+              visible: parent.parent.width >= 48 && parent.parent.height >= 40
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: "OCR"
+              font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.DemiBold; color: Style.textSecondary
+            }
+          }
+
+          MouseArea {
+            id: ocrSegM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: ctrl.openCapture("OCR")
+          }
+        }
+
+        Rectangle { visible: root.isSwiss; Layout.preferredWidth: 1; Layout.fillHeight: true; color: Style.borderSubtle }
+
+        // Segment 3: Screen Recording (Live pulsing state)
+        Rectangle {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          radius: root.isSwiss ? 0 : Math.max(8, root.effectiveRadius - 5)
+          color: ctrl.isRecording
+            ? Qt.rgba(Style.accentRed.r, Style.accentRed.g, Style.accentRed.b, recSegM.containsMouse ? 0.34 : 0.24)
+            : (recSegM.containsMouse ? Style.surfaceHover : (root.isSwiss ? "transparent" : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.04)))
+          Behavior on color { ColorAnimation { duration: 130 } }
+
+          Column {
+            anchors.centerIn: parent
+            spacing: 2
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: 4
+              Rectangle {
+                visible: ctrl.isRecording
+                width: 7; height: 7; radius: 3.5; color: Style.accentRed
+                anchors.verticalCenter: parent.verticalCenter
+                SequentialAnimation on opacity {
+                  running: ctrl.isRecording && root.visible
+                  loops: Animation.Infinite
+                  NumberAnimation { to: 0.25; duration: 600 }
+                  NumberAnimation { to: 1.0; duration: 600 }
+                }
+              }
+              Text {
+                text: ctrl.isRecording ? "󰓛" : "󰑋"
+                font.pixelSize: 16
+                color: Style.accentRed
+                anchors.verticalCenter: parent.verticalCenter
+              }
+            }
+            Text {
+              visible: parent.parent.width >= 48 && parent.parent.height >= 40
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: ctrl.isRecording ? ctrl.recordingTimeText : "Kayıt"
+              font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold
+              color: ctrl.isRecording ? Style.accentRed : Style.textSecondary
+            }
+          }
+
+          MouseArea {
+            id: recSegM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: ctrl.toggleRecording()
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 14. LIVE CURRENCY RATES WIDGET (USD / EUR / BTC — Click to Sync)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "currency"
+    sourceComponent: Rectangle {
+      id: currBox
+      radius: root.effectiveRadius
+      color: root.cardBg(false, Style.accent, currM.containsMouse)
+      border.color: Style.borderSubtle
+      border.width: 1
+      clip: true
+      Behavior on color { ColorAnimation { duration: 140 } }
+
+      // 2-row spacious card
+      ColumnLayout {
+        visible: root.gridH >= 2
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 6
+
+        RowLayout {
+          Layout.fillWidth: true
+          Text {
+            text: "CANLI KURLAR"
+            font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold
+            color: Style.textMuted; Layout.fillWidth: true
+          }
+          Text {
+            text: ctrl.currencySyncing ? "󰑐 Güncelleniyor" : (ctrl.currencyLastUpdated.length > 0 ? ctrl.currencyLastUpdated.slice(-5) : "󰑐")
+            font.family: Style.fontText; font.pixelSize: 9
+            color: ctrl.currencySyncing ? Style.accent : Style.textMuted
+          }
+        }
+
+        RowLayout {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          spacing: 8
+
+          Repeater {
+            model: [
+              { code: "USD", val: ctrl.currencyUsdTry, col: Style.accentGreen },
+              { code: "EUR", val: ctrl.currencyEurTry, col: Style.accent },
+              { code: "BTC", val: ctrl.currencyBtcUsd, col: Style.accentYellow }
+            ]
+            delegate: Rectangle {
+              required property var modelData
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              radius: 10
+              color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.04)
+
+              Column {
+                anchors.centerIn: parent
+                spacing: 2
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.code; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold; color: modelData.col }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.val; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.Bold; color: Style.textPrimary }
+              }
+            }
+          }
+        }
+      }
+
+      // 1-row sleek ticker strip
+      RowLayout {
+        visible: root.gridH === 1
+        anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        spacing: 10
+
+        Row {
+          spacing: 4
+          Layout.alignment: Qt.AlignVCenter
+          Text { text: "USD"; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold; color: Style.accentGreen; anchors.verticalCenter: parent.verticalCenter }
+          Text { text: ctrl.currencyUsdTry; font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.Bold; color: Style.textPrimary; anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        Rectangle { width: 1; height: 16; color: Style.borderSubtle; Layout.alignment: Qt.AlignVCenter }
+
+        Row {
+          spacing: 4
+          Layout.alignment: Qt.AlignVCenter
+          Text { text: "EUR"; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold; color: Style.accent; anchors.verticalCenter: parent.verticalCenter }
+          Text { text: ctrl.currencyEurTry; font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.Bold; color: Style.textPrimary; anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        Rectangle { visible: currBox.width >= 215; width: 1; height: 16; color: Style.borderSubtle; Layout.alignment: Qt.AlignVCenter }
+
+        Row {
+          visible: currBox.width >= 215
+          spacing: 4
+          Layout.alignment: Qt.AlignVCenter
+          Text { text: "BTC"; font.family: Style.fontDisplay; font.pixelSize: 9; font.weight: Font.Bold; color: Style.accentYellow; anchors.verticalCenter: parent.verticalCenter }
+          Text { text: ctrl.currencyBtcUsd; font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.Bold; color: Style.textPrimary; anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        Item { Layout.fillWidth: true }
+
+        Text {
+          text: "󰑐"
+          font.pixelSize: 12
+          color: ctrl.currencySyncing ? Style.accent : Style.textMuted
+          Layout.alignment: Qt.AlignVCenter
+        }
+      }
+
+      MouseArea {
+        id: currM
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ctrl.syncCurrency()
+      }
+    }
+  }
+
+  // =========================================================================
+  // 15. WEATHER WIDGET (Visual Placeholder — Ready for Future Weather Service)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "weather"
+    sourceComponent: Rectangle {
+      id: weatherBox
+      radius: root.effectiveRadius
+      color: root.isSwiss ? "transparent" : Style.surface
+      border.color: Style.borderSubtle
+      border.width: 1
+      clip: true
+
+      // Subtle Atmospheric Sky-Theme Gradient Backdrop
+      Rectangle {
+        visible: !root.isSwiss
+        anchors.fill: parent
+        radius: root.effectiveRadius
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0.0; color: Qt.rgba(Style.accentCyan.r, Style.accentCyan.g, Style.accentCyan.b, 0.20) }
+          GradientStop { position: 0.65; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.10) }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+      }
+
+      // 1x1 Compact Mode
+      Column {
+        visible: root.isCompact1x1
+        anchors.centerIn: parent
+        spacing: 1
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖕"; font.pixelSize: 18; color: Style.accentYellow }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "18°"; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.Bold; color: Style.textPrimary }
+      }
+
+      // Wide 1-row Mode (w >= 2, h === 1)
+      RowLayout {
+        visible: !root.isCompact1x1 && root.gridH === 1
+        anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        spacing: 10
+
+        Text {
+          text: "󰖕"
+          font.pixelSize: 22
+          color: Style.accentYellow
+          Layout.alignment: Qt.AlignVCenter
+        }
+
+        ColumnLayout {
+          Layout.fillWidth: true
+          spacing: 0
+          Text {
+            text: "İstanbul"
+            font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.DemiBold
+            color: Style.textPrimary; elide: Text.ElideRight; Layout.fillWidth: true
+          }
+          Text {
+            text: "Parçalı Bulutlu"
+            font.family: Style.fontText; font.pixelSize: 10
+            color: Style.textSecondary; elide: Text.ElideRight; Layout.fillWidth: true
+          }
+        }
+
+        ColumnLayout {
+          Layout.alignment: Qt.AlignVCenter
+          spacing: 0
+          Text {
+            text: "18°"
+            font.family: Style.fontDisplay; font.pixelSize: 18; font.weight: Font.Bold
+            color: Style.textPrimary; Layout.alignment: Qt.AlignRight
+          }
+          Text {
+            visible: weatherBox.width >= 180
+            text: "Y:21° D:13°"
+            font.family: Style.fontText; font.pixelSize: 9
+            color: Style.textMuted; Layout.alignment: Qt.AlignRight
+          }
+        }
+      }
+
+      // Rich 2-row Card (h >= 2)
+      ColumnLayout {
+        visible: root.gridH >= 2
+        anchors.fill: parent
+        anchors.margins: 12
+        spacing: 6
+
+        RowLayout {
+          Layout.fillWidth: true
+          ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 1
+            Text { text: "İstanbul"; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.DemiBold; color: Style.textPrimary }
+            Text { text: "Parçalı Bulutlu"; font.family: Style.fontText; font.pixelSize: 10; color: Style.textSecondary }
+          }
+          Text { text: "󰖕"; font.pixelSize: 24; color: Style.accentYellow }
+        }
+
+        Item { Layout.fillHeight: true }
+
+        RowLayout {
+          Layout.fillWidth: true
+          Text { text: "18°"; font.family: Style.fontDisplay; font.pixelSize: 26; font.weight: Font.Bold; color: Style.textPrimary }
+          Item { Layout.fillWidth: true }
+          ColumnLayout {
+            spacing: 1
+            Text { text: "Y:21° · D:13°"; font.family: Style.fontDisplay; font.pixelSize: 10; font.weight: Font.Medium; color: Style.textSecondary; Layout.alignment: Qt.AlignRight }
+            Text { text: "Nem %62"; font.family: Style.fontText; font.pixelSize: 9; color: Style.textMuted; Layout.alignment: Qt.AlignRight }
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 16. COMPACT ACTION TILES (Keyboard, Mixer, GameMode, Capture, OCR, Record, Settings, Power, Edit)
   // =========================================================================
   Loader {
     anchors.fill: parent
     active: root.widgetId === "keyboard" || root.widgetId === "mixer" || root.widgetId === "gamemode"
-      || root.widgetId === "capture" || root.widgetId === "settings" || root.widgetId === "power"
-      || root.widgetId === "edit_layout"
+      || root.widgetId === "capture" || root.widgetId === "ocr" || root.widgetId === "record"
+      || root.widgetId === "settings" || root.widgetId === "power" || root.widgetId === "edit_layout"
     sourceComponent: Rectangle {
       readonly property bool isPower: root.widgetId === "power"
-      readonly property bool isActiveAction: (root.widgetId === "gamemode" && ctrl.gameModeActive)
-      readonly property color accentCol: isPower ? Style.accentRed : (root.widgetId === "gamemode" ? Style.accentOrange : Style.accent)
+      readonly property bool isRec: root.widgetId === "record"
+      readonly property bool isActiveAction: (root.widgetId === "gamemode" && ctrl.gameModeActive) || (isRec && ctrl.isRecording)
+      readonly property color accentCol: (isPower || isRec) ? Style.accentRed : (root.widgetId === "gamemode" ? Style.accentOrange : Style.accent)
       readonly property string glyph: {
         if (root.widgetId === "keyboard") return "󰌌"
         if (root.widgetId === "mixer") return "󰺢"
         if (root.widgetId === "gamemode") return "󰊗"
         if (root.widgetId === "capture") return "󰹑"
+        if (root.widgetId === "ocr") return "󰍉"
+        if (root.widgetId === "record") return ctrl.isRecording ? "󰓛" : "󰑋"
         if (root.widgetId === "settings") return "󰒓"
         if (root.widgetId === "power") return "󰐥"
         return "󰏫"
@@ -1722,7 +2769,9 @@ Item {
         if (root.widgetId === "keyboard") return ctrl.keyboardShortCode
         if (root.widgetId === "mixer") return "Mikser"
         if (root.widgetId === "gamemode") return ctrl.gameModeActive ? "Oyun · Açık" : "Oyun"
-        if (root.widgetId === "capture") return "Yakala"
+        if (root.widgetId === "capture") return "SS"
+        if (root.widgetId === "ocr") return "OCR"
+        if (root.widgetId === "record") return ctrl.isRecording ? ctrl.recordingTimeText : "Kayıt"
         if (root.widgetId === "settings") return "Ayarlar"
         if (root.widgetId === "power") return "Güç"
         return "Düzenle"
@@ -1738,6 +2787,19 @@ Item {
       border.width: 1
       Behavior on color { ColorAnimation { duration: 140 } }
 
+      // Pulsing recording dot for active standalone record tile
+      Rectangle {
+        visible: isRec && ctrl.isRecording
+        anchors.top: parent.top; anchors.topMargin: 7; anchors.right: parent.right; anchors.rightMargin: 7
+        width: 7; height: 7; radius: 3.5; color: Style.accentRed
+        SequentialAnimation on opacity {
+          running: isRec && ctrl.isRecording && root.visible
+          loops: Animation.Infinite
+          NumberAnimation { to: 0.25; duration: 600 }
+          NumberAnimation { to: 1.0; duration: 600 }
+        }
+      }
+
       // Wide 2x1 row layout
       Row {
         visible: root.gridW >= 2 && root.gridH === 1
@@ -1747,13 +2809,13 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           text: glyph
           font.pixelSize: 15
-          color: isPower ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary)
+          color: (isPower || (isRec && ctrl.isRecording)) ? Style.accentRed : (isRec ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary))
         }
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: labelTxt
           font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.DemiBold
-          color: isPower ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary)
+          color: (isPower || (isRec && ctrl.isRecording)) ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary)
         }
       }
 
@@ -1766,14 +2828,14 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: glyph
           font.pixelSize: root.widgetId === "keyboard" ? 13 : 16
-          color: isPower ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary)
+          color: (isPower || isRec) ? Style.accentRed : (isActiveAction ? accentCol : Style.textPrimary)
         }
         Text {
           visible: root.widgetId === "keyboard" || parent.parent.height >= 46
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.widgetId === "gamemode" ? "Oyun" : labelTxt
           font.family: Style.fontDisplay; font.pixelSize: root.widgetId === "keyboard" ? 11 : 9; font.weight: Font.DemiBold
-          color: isPower ? Style.accentRed : (isActiveAction ? accentCol : Style.textSecondary)
+          color: (isPower || (isRec && ctrl.isRecording)) ? Style.accentRed : (isActiveAction ? accentCol : Style.textSecondary)
         }
       }
 
@@ -1786,7 +2848,9 @@ Item {
           if (root.widgetId === "keyboard") ctrl.openView("KEYBOARD")
           else if (root.widgetId === "mixer") ctrl.openView("AUDIO_MIXER")
           else if (root.widgetId === "gamemode") ctrl.toggleGameMode()
-          else if (root.widgetId === "capture") ctrl.openCapture()
+          else if (root.widgetId === "capture") ctrl.openCapture("SS")
+          else if (root.widgetId === "ocr") ctrl.openCapture("OCR")
+          else if (root.widgetId === "record") ctrl.toggleRecording()
           else if (root.widgetId === "settings") ctrl.openSettings()
           else if (root.widgetId === "power") ctrl.openPower()
           else if (root.widgetId === "edit_layout") ctrl.openGridStudio()

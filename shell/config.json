@@ -1,7 +1,7 @@
 {
   "form_factor": "notch",
   "theme": "nord",
-  "show_pinned_system_metrics": false,
+  "show_pinned_system_metrics": true,
   "focus_mode": false,
   "typography": {
     "font_display": "Noto Sans Display",
@@ -157,35 +157,28 @@
         "id": "brightness",
         "x": 0,
         "y": 2,
-        "w": 3,
+        "w": 4,
         "h": 1
       },
       {
         "id": "volume",
         "x": 0,
         "y": 3,
-        "w": 3,
+        "w": 4,
         "h": 1
       },
       {
         "id": "focus",
-        "x": 3,
-        "y": 2,
-        "w": 1,
-        "h": 1
-      },
-      {
-        "id": "notifications",
-        "x": 4,
-        "y": 2,
+        "x": 5,
+        "y": 3,
         "w": 1,
         "h": 1
       },
       {
         "id": "theme",
-        "x": 4,
-        "y": 3,
-        "w": 1,
+        "x": 3,
+        "y": 1,
+        "w": 2,
         "h": 1
       },
       {
@@ -217,6 +210,27 @@
         "h": 1
       },
       {
+        "id": "media",
+        "x": 3,
+        "y": 0,
+        "w": 3,
+        "h": 1
+      },
+      {
+        "id": "gamemode",
+        "x": 4,
+        "y": 3,
+        "w": 1,
+        "h": 1
+      },
+      {
+        "id": "notifications",
+        "x": 4,
+        "y": 2,
+        "w": 1,
+        "h": 1
+      },
+      {
         "id": "settings",
         "x": 4,
         "y": 4,
@@ -224,19 +238,16 @@
         "h": 1
       },
       {
-        "id": "media",
-        "x": 3,
-        "y": 0,
-        "w": 3,
-        "h": 2
-      },
-      {
-        "id": "gamemode",
-        "x": 3,
-        "y": 3,
+        "id": "night_light",
+        "x": 5,
+        "y": 1,
         "w": 1,
         "h": 1
       }
     ]
+  },
+  "night_light": {
+    "enabled": false,
+    "temperature": 3800
   }
 }

@@ -68,6 +68,24 @@ var WIDGETS = [
     minW: 1, maxW: 2, minH: 1, maxH: 2, defaultW: 1, defaultH: 1
   },
   {
+    id: "mic",
+    name: "Mikrofon",
+    shortName: "Mikrofon",
+    icon: "󰍬",
+    category: "Sürgüler",
+    description: "Canlı PipeWire mikrofon susturma ve giriş seviyesi sürgüsü",
+    minW: 1, maxW: 6, minH: 1, maxH: 3, defaultW: 1, defaultH: 1
+  },
+  {
+    id: "night_light",
+    name: "Gece Işığı",
+    shortName: "Gece Işığı",
+    icon: "󰖔",
+    category: "Sürgüler",
+    description: "hyprsunset mavi ışık filtresi (1×1 aç/kapat · büyük modda 2000K–6500K sürgü)",
+    minW: 1, maxW: 6, minH: 1, maxH: 3, defaultW: 1, defaultH: 1
+  },
+  {
     id: "focus",
     name: "Odak Modu",
     shortName: "Odak",
@@ -123,12 +141,57 @@ var WIDGETS = [
   },
   {
     id: "capture",
-    name: "Ekran Yakala",
-    shortName: "Yakala",
+    name: "Ekran Görüntüsü",
+    shortName: "SS",
     icon: "󰹑",
     category: "Medya & Araçlar",
-    description: "Ekran görüntüsü, OCR metin tanıma ve video kaydı aracı",
+    description: "Alan seçerek anlık ekran görüntüsü alır ve panoya kopyalar",
     minW: 1, maxW: 3, minH: 1, maxH: 2, defaultW: 1, defaultH: 1
+  },
+  {
+    id: "ocr",
+    name: "OCR Metin Tanıma",
+    shortName: "OCR",
+    icon: "󰍉",
+    category: "Medya & Araçlar",
+    description: "Ekrandaki alandan Türkçe/İngilizce metin okuyup panoya kopyalar",
+    minW: 1, maxW: 3, minH: 1, maxH: 2, defaultW: 1, defaultH: 1
+  },
+  {
+    id: "record",
+    name: "Ekran Kaydı",
+    shortName: "Kayıt",
+    icon: "󰑋",
+    category: "Medya & Araçlar",
+    description: "Tek tıkla MP4 ekran kaydı başlatır/durdurur ve canlı süre gösterir",
+    minW: 1, maxW: 3, minH: 1, maxH: 2, defaultW: 1, defaultH: 1
+  },
+  {
+    id: "capture_suite",
+    name: "Yakalama Paketi",
+    shortName: "SS·OCR·Kayıt",
+    icon: "󰄀",
+    category: "Medya & Araçlar",
+    description: "Ekran Görüntüsü, OCR ve Ekran Kaydı tek bir birleşik widget'ta",
+    minW: 2, maxW: 6, minH: 1, maxH: 2, defaultW: 3, defaultH: 1
+  },
+  {
+    id: "currency",
+    name: "Canlı Kur",
+    shortName: "Kurlar",
+    icon: "󰆬",
+    category: "Bilgi & Yaşam",
+    description: "USD, EUR ve BTC canlı kurları (tıkla: anında güncelle)",
+    minW: 2, maxW: 6, minH: 1, maxH: 2, defaultW: 3, defaultH: 1
+  },
+  {
+    id: "weather",
+    name: "Hava Durumu",
+    shortName: "Hava",
+    icon: "󰖕",
+    category: "Bilgi & Yaşam",
+    description: "Görsel hava durumu kartı (Hava Durumu uygulaması için hazır)",
+    minW: 1, maxW: 4, minH: 1, maxH: 2, defaultW: 2, defaultH: 1
   },
   {
     id: "telemetry",

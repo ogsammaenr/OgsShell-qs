@@ -15,9 +15,18 @@ Item {
 
   property int volumeLevel: 50
   property bool isMuted: false
+  property int micLevel: 80
+  property bool isMicMuted: false
   property int brightnessLevel: 70
   property bool isDraggingBrightness: false
   property bool isDraggingVolume: false
+  property bool isDraggingMic: false
+  property bool isDraggingNightLight: false
+  property bool currencySyncing: false
+
+  // Night Light (hyprsunset) Reactive State
+  readonly property bool nightLightEnabled: NightLightService.enabled
+  readonly property int nightLightTemp: NightLightService.temperature
 
   // =========================================================================
   // Reactive Grid Configuration from Config.controlCenterNormalized
@@ -32,8 +41,24 @@ Item {
   readonly property var gridWidgets: Config.ccWidgets
   readonly property int gridUsedRows: CCCatalog.computeUsedRows(gridWidgets, 2)
 
-  readonly property real liveCellW: gridColumns > 0 ? (width - Math.max(0, gridColumns - 1) * gridGap) / gridColumns : gridCellW
-  readonly property real liveCellH: gridUsedRows > 0 ? (height - Math.max(0, gridUsedRows - 1) * gridGap) / gridUsedRows : gridCellH
+  // Stable target dimensions derived from Config (never from animating parent width/height!)
+  // Eliminates top-left tile clumping/scattering while DynamicIsland expands from IDLE -> EXPANDED.
+  readonly property var gridTargetDims: CCCatalog.computeGridPixelSize(gridConfig)
+  readonly property real targetGridW: Math.max(200, gridTargetDims.islandWidth - 28)
+  readonly property real targetGridH: Math.max(120, gridTargetDims.islandHeight - 28)
+  readonly property real stableCellW: gridColumns > 0 ? (targetGridW - Math.max(0, gridColumns - 1) * gridGap) / gridColumns : gridCellW
+  readonly property real stableCellH: gridUsedRows > 0 ? (targetGridH - Math.max(0, gridUsedRows - 1) * gridGap) / gridUsedRows : gridCellH
+
+  // Enable tile spring animations only after initial open settles (for live Settings hot-reload morphing)
+  property bool allowTileSpring: false
+  property bool revealReady: false
+
+  Timer {
+    id: settleSpringTimer
+    interval: 80
+    repeat: false
+    onTriggered: root.allowTileSpring = true
+  }
 
   readonly property bool hasExplicitEditWidget: {
     for (let i = 0; i < gridWidgets.length; i++) {
@@ -103,6 +128,34 @@ Item {
     return root.formatSpeed(rx + tx)
   }
 
+  // Recording State
+  readonly property bool isRecording: !!(ipc && ipc.isRecording)
+  readonly property int recordingDuration: (ipc && ipc.recordingDuration !== undefined) ? ipc.recordingDuration : 0
+  readonly property string recordingTimeText: {
+    let s = Math.max(0, recordingDuration)
+    let m = Math.floor(s / 60)
+    let rem = s % 60
+    return (m < 10 ? "0" : "") + m + ":" + (rem < 10 ? "0" : "") + rem
+  }
+
+  // Live Currency Rates (from Go daemon ipc.currencyRates)
+  readonly property var activeRatesMap: (ipc && ipc.currencyRates && ipc.currencyRates.rates) ? ipc.currencyRates.rates : null
+  readonly property string currencyUsdTry: {
+    if (!activeRatesMap || !activeRatesMap["TRY"]) return "—"
+    return "₺" + Number(activeRatesMap["TRY"]).toFixed(2)
+  }
+  readonly property string currencyEurTry: {
+    if (!activeRatesMap || !activeRatesMap["TRY"] || !activeRatesMap["EUR"] || activeRatesMap["EUR"] <= 0) return "—"
+    return "₺" + (Number(activeRatesMap["TRY"]) / Number(activeRatesMap["EUR"])).toFixed(2)
+  }
+  readonly property string currencyBtcUsd: {
+    if (!activeRatesMap || !activeRatesMap["BTC"]) return "—"
+    let btc = Number(activeRatesMap["BTC"])
+    if (btc >= 1000) return "$" + (btc / 1000.0).toFixed(1) + "K"
+    return "$" + Math.round(btc)
+  }
+  readonly property string currencyLastUpdated: (ipc && ipc.currencyRates && ipc.currencyRates.last_updated) ? ipc.currencyRates.last_updated : ""
+
   // MPRIS Media State
   readonly property var activeMediaPlayer: {
     if (!Mpris || !Mpris.players || !Mpris.players.values || Mpris.players.values.length === 0) return null
@@ -116,12 +169,16 @@ Item {
   readonly property bool mediaPlaying: activeMediaPlayer ? (activeMediaPlayer.playbackState === MprisPlaybackState.Playing || activeMediaPlayer.isPlaying) : false
   readonly property string mediaTitle: activeMediaPlayer && activeMediaPlayer.trackTitle && activeMediaPlayer.trackTitle.length > 0 ? activeMediaPlayer.trackTitle : (hasMedia ? "Bilinmeyen Parça" : "Medya Yok")
   readonly property string mediaArtist: activeMediaPlayer && activeMediaPlayer.trackArtist && activeMediaPlayer.trackArtist.length > 0 ? activeMediaPlayer.trackArtist : (activeMediaPlayer && activeMediaPlayer.identity ? activeMediaPlayer.identity : "Çalınmıyor")
+  readonly property string mediaArtUrl: activeMediaPlayer ? (activeMediaPlayer.trackArtUrl || activeMediaPlayer.artUrl || "") : ""
+  readonly property real mediaPosition: (activeMediaPlayer && activeMediaPlayer.position !== undefined) ? activeMediaPlayer.position : 0
+  readonly property real mediaLength: (activeMediaPlayer && (activeMediaPlayer.trackLength || activeMediaPlayer.length)) ? (activeMediaPlayer.trackLength || activeMediaPlayer.length) : 0
+  readonly property real mediaProgress: (mediaLength > 0) ? Math.min(1.0, Math.max(0.0, mediaPosition / mediaLength)) : 0
 
   // =========================================================================
-  // Native PipeWire Volume & Mute Tracking
+  // Native PipeWire Volume, Microphone & Mute Tracking
   // =========================================================================
   PwObjectTracker {
-    objects: [Pipewire.defaultAudioSink]
+    objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
   }
 
   Connections {
@@ -144,12 +201,39 @@ Item {
   }
 
   Connections {
+    target: Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.audio : null
+    function onVolumeChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+      }
+    }
+    function onMutedChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+      }
+    }
+  }
+
+  Connections {
     target: Pipewire
     function onDefaultAudioSinkChanged() {
       if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
         root.volumeLevel = Math.max(0, Math.min(Config.audioMaxVolume, Math.round(Pipewire.defaultAudioSink.audio.volume * 100)))
         root.isMuted = Pipewire.defaultAudioSink.audio.muted
       }
+    }
+    function onDefaultAudioSourceChanged() {
+      if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+        root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+        root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+      }
+    }
+  }
+
+  Connections {
+    target: root.ipc ? root.ipc : null
+    function onCurrencyRatesUpdated() {
+      root.currencySyncing = false
     }
   }
 
@@ -164,6 +248,21 @@ Item {
           if (!isNaN(v)) root.volumeLevel = Math.max(0, Math.min(Config.audioMaxVolume, v))
         }
         root.isMuted = data.indexOf("[MUTED]") !== -1
+      }
+    }
+  }
+
+  Process {
+    id: micGetProc
+    command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]
+    stdout: SplitParser {
+      onRead: data => {
+        let m = data.match(/Volume:\s*([0-9.]+)/)
+        if (m && m[1]) {
+          let v = Math.round(parseFloat(m[1]) * 100)
+          if (!isNaN(v)) root.micLevel = Math.max(0, Math.min(100, v))
+        }
+        root.isMicMuted = data.indexOf("[MUTED]") !== -1
       }
     }
   }
@@ -184,7 +283,16 @@ Item {
 
   Process { id: setVolProc }
   Process { id: toggleMuteProc }
+  Process { id: setMicProc }
+  Process { id: toggleMicMuteProc }
   Process { id: setBrightProc }
+
+  Timer {
+    id: currencySyncFallbackTimer
+    interval: 4000
+    repeat: false
+    onTriggered: root.currencySyncing = false
+  }
 
   // =========================================================================
   // Action Methods Exposed to ControlCenterTile
@@ -196,8 +304,40 @@ Item {
     } else {
       volGetProc.running = true
     }
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      root.micLevel = Math.max(0, Math.min(100, Math.round(Pipewire.defaultAudioSource.audio.volume * 100)))
+      root.isMicMuted = Pipewire.defaultAudioSource.audio.muted
+    } else {
+      micGetProc.running = true
+    }
     brightGetProc.running = true
     if (ipc && !ipc.hyprState) ipc.getHyprState()
+    if (ipc && !ipc.currencyRates) ipc.requestCurrencyRates()
+  }
+
+  function setMicVolume(val) {
+    let target = Math.max(0, Math.min(100, Math.round(val)))
+    root.micLevel = target
+    root.isMicMuted = false
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      Pipewire.defaultAudioSource.audio.volume = target / 100.0
+      Pipewire.defaultAudioSource.audio.muted = false
+    } else {
+      setMicProc.running = false
+      setMicProc.command = ["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SOURCE@", target + "%"]
+      setMicProc.running = true
+    }
+  }
+
+  function toggleMicMute() {
+    root.isMicMuted = !root.isMicMuted
+    if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+      Pipewire.defaultAudioSource.audio.muted = root.isMicMuted
+    } else {
+      toggleMicMuteProc.running = false
+      toggleMicMuteProc.command = ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]
+      toggleMicMuteProc.running = true
+    }
   }
 
   function setVolume(val) {
@@ -248,6 +388,14 @@ Item {
     Config.saveConfig({ "focus_mode": Config.focusMode })
   }
 
+  function toggleNightLight() {
+    NightLightService.toggle()
+  }
+
+  function setNightLightTemp(kelvin) {
+    NightLightService.setTemperature(kelvin, true)
+  }
+
   function toggleDnd() {
     if (ipc) ipc.toggleDND(!root.isDnd)
   }
@@ -260,9 +408,25 @@ Item {
     if (ipc) ipc.setHyprGameMode(!root.gameModeActive)
   }
 
-  function openCapture() {
-    if (ipc) ipc.freezeScreen("SS")
-    else SnippingService.open("SS")
+  function openCapture(mode) {
+    let m = mode || "SS"
+    if (ipc) ipc.freezeScreen(m)
+    else SnippingService.open(m)
+  }
+
+  function toggleRecording() {
+    if (root.isRecording) {
+      if (ipc) ipc.stopRecording()
+    } else {
+      openCapture("RECORD")
+    }
+  }
+
+  function syncCurrency() {
+    if (!ipc) return
+    root.currencySyncing = true
+    currencySyncFallbackTimer.restart()
+    ipc.syncCurrencyRates()
   }
 
   function togglePinnedMetrics() {
@@ -272,6 +436,10 @@ Item {
 
   function toggleMediaPlay() {
     if (root.activeMediaPlayer) root.activeMediaPlayer.togglePlaying()
+  }
+
+  function prevMediaTrack() {
+    if (root.activeMediaPlayer && root.activeMediaPlayer.canGoPrevious) root.activeMediaPlayer.previous()
   }
 
   function nextMediaTrack() {
@@ -299,8 +467,21 @@ Item {
     return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB/s`
   }
 
-  Component.onCompleted: syncTelemetry()
-  onVisibleChanged: { if (visible) syncTelemetry() }
+  Component.onCompleted: {
+    syncTelemetry()
+    revealReady = true
+    settleSpringTimer.restart()
+  }
+  onVisibleChanged: {
+    if (visible) {
+      syncTelemetry()
+      revealReady = true
+      settleSpringTimer.restart()
+    } else {
+      allowTileSpring = false
+      revealReady = false
+    }
+  }
 
   Timer {
     interval: 2000
@@ -315,11 +496,22 @@ Item {
   }
 
   // =========================================================================
-  // Dynamic Reactive Bento Grid Surface
+  // Dynamic Reactive Bento Grid Surface (Zero-Clump Stable Geometry)
   // =========================================================================
+  clip: true
+
   Item {
     id: gridHost
-    anchors.fill: parent
+    width: root.targetGridW
+    height: root.targetGridH
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    opacity: root.revealReady ? 1.0 : 0.0
+    scale: root.revealReady ? 1.0 : 0.96
+    transformOrigin: Item.Top
+
+    Behavior on opacity { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
     // Swiss outer hairline frame when style === "swiss"
     Rectangle {
@@ -342,15 +534,15 @@ Item {
         styleMode: root.gridStyle
         cornerRadius: root.gridRadius
 
-        x: Math.round(modelData.x * (root.liveCellW + root.gridGap))
-        y: Math.round(modelData.y * (root.liveCellH + root.gridGap))
-        width: Math.round(modelData.w * root.liveCellW + Math.max(0, modelData.w - 1) * root.gridGap)
-        height: Math.round(modelData.h * root.liveCellH + Math.max(0, modelData.h - 1) * root.gridGap)
+        x: Math.round(modelData.x * (root.stableCellW + root.gridGap))
+        y: Math.round(modelData.y * (root.stableCellH + root.gridGap))
+        width: Math.round(modelData.w * root.stableCellW + Math.max(0, modelData.w - 1) * root.gridGap)
+        height: Math.round(modelData.h * root.stableCellH + Math.max(0, modelData.h - 1) * root.gridGap)
 
-        Behavior on x { SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
-        Behavior on y { SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
-        Behavior on width { SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
-        Behavior on height { SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on x { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on y { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on width { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
+        Behavior on height { enabled: root.allowTileSpring; SpringAnimation { spring: 28.0; damping: 0.78; epsilon: 0.01 } }
       }
     }
 

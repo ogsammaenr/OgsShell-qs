@@ -32,11 +32,11 @@ Item {
   readonly property color tileAccent: {
     if (widgetId === "power") return Style.accentRed
     if (widgetId === "bluetooth") return Style.accentCyan
-    if (widgetId === "gamemode") return Style.accentOrange
+    if (widgetId === "gamemode" || widgetId === "night_light") return Style.accentOrange
     return Style.accent
   }
 
-  readonly property bool showActiveTint: widgetId === "focus" || widgetId === "telemetry" || (isPill && (widgetId === "wifi" || widgetId === "bluetooth"))
+  readonly property bool showActiveTint: widgetId === "focus" || widgetId === "telemetry" || widgetId === "night_light" || (isPill && (widgetId === "wifi" || widgetId === "bluetooth"))
 
   // Main Card Body
   Rectangle {
@@ -238,11 +238,108 @@ Item {
     }
 
     // -----------------------------------------------------------------------
+    // C2. CAPTURE SUITE PREVIEW (SS | OCR | Kayıt)
+    // -----------------------------------------------------------------------
+    RowLayout {
+      visible: root.widgetId === "capture_suite"
+      anchors.fill: parent
+      anchors.margins: 4
+      spacing: 4
+
+      Repeater {
+        model: [
+          { icon: "󰹑", label: "SS", col: Style.textPrimary },
+          { icon: "󰍉", label: "OCR", col: Style.accent },
+          { icon: "󰑋", label: "Kayıt", col: Style.accentRed }
+        ]
+        delegate: Rectangle {
+          required property var modelData
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          radius: root.isSwiss ? 0 : Math.max(6, root.effRadius - 4)
+          color: Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.05)
+          Column {
+            anchors.centerIn: parent
+            spacing: 1
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; font.pixelSize: Math.max(10, Math.round(13 * root.previewScale)); color: modelData.col }
+            Text { visible: parent.parent.width >= 38; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; font.family: Style.fontDisplay; font.pixelSize: Math.max(7, Math.round(8 * root.previewScale)); font.weight: Font.DemiBold; color: Style.textSecondary }
+          }
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // C3. LIVE CURRENCY PREVIEW
+    // -----------------------------------------------------------------------
+    Row {
+      visible: root.widgetId === "currency"
+      anchors.centerIn: parent
+      spacing: 8
+      Text { text: "USD ₺42.8"; font.family: Style.fontDisplay; font.pixelSize: Math.max(8, Math.round(10 * root.previewScale)); font.weight: Font.Bold; color: Style.accentGreen }
+      Text { text: "EUR ₺46.9"; font.family: Style.fontDisplay; font.pixelSize: Math.max(8, Math.round(10 * root.previewScale)); font.weight: Font.Bold; color: Style.accent }
+      Text { visible: parent.parent.width >= 180; text: "BTC $59K"; font.family: Style.fontDisplay; font.pixelSize: Math.max(8, Math.round(10 * root.previewScale)); font.weight: Font.Bold; color: Style.accentYellow }
+    }
+
+    // -----------------------------------------------------------------------
+    // C4. WEATHER PREVIEW
+    // -----------------------------------------------------------------------
+    Item {
+      visible: root.widgetId === "weather"
+      anchors.fill: parent
+      Rectangle {
+        visible: !root.isSwiss
+        anchors.fill: parent; radius: root.effRadius
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0.0; color: Qt.rgba(Style.accentCyan.r, Style.accentCyan.g, Style.accentCyan.b, 0.22) }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+      }
+      Row {
+        visible: !root.isCompact1x1
+        anchors.centerIn: parent
+        spacing: 8
+        Text { text: "󰖕"; font.pixelSize: Math.max(13, Math.round(18 * root.previewScale)); color: Style.accentYellow; anchors.verticalCenter: parent.verticalCenter }
+        Column {
+          anchors.verticalCenter: parent.verticalCenter
+          Text { text: "İstanbul · 18°"; font.family: Style.fontDisplay; font.pixelSize: Math.max(9, Math.round(11 * root.previewScale)); font.weight: Font.Bold; color: Style.textPrimary }
+          Text { text: "Parçalı Bulutlu"; font.family: Style.fontText; font.pixelSize: Math.max(8, Math.round(9 * root.previewScale)); color: Style.textSecondary }
+        }
+      }
+      Column {
+        visible: root.isCompact1x1
+        anchors.centerIn: parent; spacing: 1
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖕"; font.pixelSize: Math.max(12, Math.round(15 * root.previewScale)); color: Style.accentYellow }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "18°"; font.family: Style.fontDisplay; font.pixelSize: Math.max(9, Math.round(11 * root.previewScale)); font.weight: Font.Bold; color: Style.textPrimary }
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // D. STANDALONE WI-FI / BLUETOOTH / MEDIA / GENERIC COMPACT & WIDE TILES
     // -----------------------------------------------------------------------
     Item {
       visible: root.widgetId !== "connectivity_duo" && root.widgetId !== "brightness" && root.widgetId !== "volume" && root.widgetId !== "telemetry"
+        && root.widgetId !== "capture_suite" && root.widgetId !== "currency" && root.widgetId !== "weather"
       anchors.fill: parent
+
+      // Atmospheric artwork-style gradient backdrop preview for Media tile
+      Rectangle {
+        visible: root.widgetId === "media"
+        anchors.fill: parent
+        radius: root.effRadius
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0.0; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.34) }
+          GradientStop { position: 0.55; color: Qt.rgba(Style.accentMagenta.r, Style.accentMagenta.g, Style.accentMagenta.b, 0.24) }
+          GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.45) }
+        }
+
+        Rectangle {
+          anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+          height: 2.5; color: Qt.rgba(1, 1, 1, 0.14)
+          Rectangle { width: Math.round(parent.width * 0.62); height: 2.5; color: Style.accent }
+        }
+      }
 
       // Wide horizontal layout (w >= 2, h === 1)
       Row {
