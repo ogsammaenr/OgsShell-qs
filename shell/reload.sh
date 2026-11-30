@@ -37,4 +37,22 @@ fi
 killall -9 quickshell 2>/dev/null || true
 
 echo "[ogsShell] Reloading Quickshell Dynamic Island from: ${SCRIPT_DIR}"
-exec quickshell -p "${SCRIPT_DIR}"
+QS_ENV_ARGS=(
+  "QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-basic}"
+  "MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX:-2}"
+  "MALLOC_TRIM_THRESHOLD_=${MALLOC_TRIM_THRESHOLD_:-65536}"
+  "QT_IMAGEIO_MAXALLOC=64"
+)
+for vf in /sys/class/drm/renderD*/device/vendor; do
+  if [ -r "${vf}" ]; then
+    v="$(cat "${vf}" 2>/dev/null || true)"
+    if [ "${v}" = "0x8086" ] || [ "${v}" = "0x1002" ]; then
+      if [ -r "/usr/share/glvnd/egl_vendor.d/50_mesa.json" ]; then
+        QS_ENV_ARGS=("__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json" "${QS_ENV_ARGS[@]}")
+      fi
+      QS_ENV_ARGS=("-u" "GBM_BACKEND" "-u" "__GLX_VENDOR_LIBRARY_NAME" "-u" "LIBVA_DRIVER_NAME" "${QS_ENV_ARGS[@]}")
+      break
+    fi
+  fi
+done
+exec env "${QS_ENV_ARGS[@]}" quickshell -p "${SCRIPT_DIR}"
