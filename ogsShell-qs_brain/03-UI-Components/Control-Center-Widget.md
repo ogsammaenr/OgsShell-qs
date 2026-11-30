@@ -80,11 +80,11 @@ graph TD
      * `pill`: visionOS tarzı yumuşak kapsüller ve radial telemetri halkaları.
      * `swiss`: İç içe kart olmadan tek parça OLED tuval, `1px` hairline çizgiler ve hassas kaydırıcı izi.
    * **5 Hazır Şablon (`PRESETS`):** `Bento Cockpit`, `Compact Pro`, `Spatial Horizon`, `Swiss Grid`, `Liquid Pill`.
-   * **18 Boyuta Duyarlı (Responsive) Bileşen (`ControlCenterTile.qml`):**
+   * **25 Boyuta Duyarlı (Responsive) Bileşen (`ControlCenterTile.qml`):**
      * `connectivity_duo`, `wifi`, `bluetooth`: Ayrık anlık donanım aç/kapat düğmesi + alt görünüm açma.
-     * `brightness` & `volume`: `h > w` olduğunda otomatik **iOS dikey sütun sürgü**, `w >= h` olduğunda **yatay kapsül / Swiss hassas sürgü**. `volume` canlı `Quickshell.Services.Pipewire` (`PwObjectTracker`) ile 0ms senkronize çalışır, `Config.audioOverAmplification` aktifken `%150` ölçeği ve `%100` eşik çizgisi sunar, sağ tıkta `AudioMixerView` açar.
+     * `brightness`, `volume`, `mic` & `night_light`: `h > w` olduğunda otomatik **iOS dikey sütun sürgü**, `w >= h` olduğunda **yatay kapsül / Swiss hassas sürgü**. `volume` (`defaultAudioSink`) ve `mic` (`defaultAudioSource`) canlı `Quickshell.Services.Pipewire` (`PwObjectTracker`) ile 0ms senkronize çalışır; `mic` ve `night_light` (`NightLightService` + `hyprsunset`, `2000K–6500K`) `1×1` modda anlık aç/kapat tuşudur, büyütülünce renk sıcaklığı/giriş sürgüsüne dönüşür.
      * `telemetry`: Yatay şerit, dikey çubuk kulesi (`h >= 2 && w <= 2`) veya dairesel Canvas radial halkaları (`pill` / geniş kart); tıklandığında `[[Pinned-Metrics-Widget]]` ile senkronize sabitlenir.
-     * `media` (canlı MPRIS oynatıcı), `focus`, `notifications` (okunmamış rozeti & sağ tık DND), `theme` (4 noktalı canlı palet & sağ tık sıradaki duvar kağıdı), `clipboard`, `mixer`, `gamemode` (`setHyprGameMode`), `capture` (`freezeScreen`), `keyboard`, `settings`, `power`, `edit_layout`.
+     * `media` (canlı MPRIS albüm kapağı tam arka plan + `FastBlur` + tema uyumlu gradyan perde + keskin mini kapak görseli + oynatma/ilerleme çubuğu), `capture` (SS), `ocr` (OCR metin tanıma), `record` (canlı süreli ekran kaydı), `capture_suite` (SS + OCR + Kayıt birleşik 3'lü araç), `currency` (canlı USD/EUR/BTC kurları & tıkla yenile), `weather` (Hava Durumu görsel yer tutucu), `focus`, `notifications`, `theme`, `clipboard`, `mixer`, `gamemode`, `keyboard`, `settings`, `power`, `edit_layout`.
    * **Hızlı Stüdyo Kısayolu (`show_edit_button`):** Kontrol Merkezi üzerine gelindiğinde sağ üstte beliren `󰏫` butonu doğrudan `Settings App -> Kontrol Merkezi` sayfasını açar.
 
 3. **Sub-Application Views (`views/`):**

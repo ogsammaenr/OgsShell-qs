@@ -242,6 +242,13 @@ The configuration system continuously watches both locations using a real-time e
         "show_edit_button": { "type": "bool", "default": true, "description": "Displays hover-revealed quick edit studio button on Control Center top-right" },
         "widgets": { "type": "array", "description": "Array of placed widget descriptors { id, x, y, w, h } validated by ControlCenterCatalog.js" }
       }
+    },
+    "night_light": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "bool", "default": false, "description": "Active state of the hyprsunset blue-light filter managed by NightLightService.qml" },
+        "temperature": { "type": "integer", "default": 3800, "description": "Color temperature in Kelvin (2000 - 6500) applied via hyprctl hyprsunset" }
+      }
     }
   }
 }

@@ -30,11 +30,10 @@
 │          Quickshell Frontend Shell (shell/)            │
 │  - Config.qml (Dynamic config.json watcher singleton)  │
 │  - Scope (Root container coordinating multi-windows)   │
-│  - reservedSpacerWindow (Top exclusive tiling spacer)  │
 │  - backdropWindow (LazyLoader click-outside dismiss)   │
 │  - islandWindow (Unified Top Overlay: Island + Corners │
-│    + TopRightTrayHUD; multi-Region mask & fullscreen   │
-│    sibling isolation in single EGL surface)            │
+│    + TopRightTrayHUD + explicit top exclusiveZone;     │
+│    single EGL surface, zero separate spacer window)    │
 │  - bottomCornersWindow (LazyLoader 14px bottom strip)  │
 │  - bottomNotchWindow / power / snipping / inspector    │
 │    (LazyLoader on-demand overlays: 0 MB RAM when idle) │
