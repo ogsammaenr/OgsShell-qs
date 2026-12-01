@@ -186,7 +186,8 @@ Item {
     "disable_screen_corners": true,
     "disable_shadows": true,
     "suppress_notifications": true,
-    "show_metrics": true
+    "show_metrics": true,
+    "show_tray": true
   })
 
   // =========================================================================
@@ -446,6 +447,7 @@ Item {
   readonly property bool gameModeDisableShadows: (gameMode && gameMode.disable_shadows !== undefined) ? !!gameMode.disable_shadows : true
   readonly property bool gameModeSuppressNotifications: (gameMode && gameMode.suppress_notifications !== undefined) ? !!gameMode.suppress_notifications : true
   readonly property bool gameModeShowMetrics: (gameMode && gameMode.show_metrics !== undefined) ? !!gameMode.show_metrics : true
+  readonly property bool gameModeShowTray: (gameMode && gameMode.show_tray !== undefined) ? !!gameMode.show_tray : true
 
   // Computed active geometry (reactive to formFactor and configRevision)
   readonly property var activeGeometry: {

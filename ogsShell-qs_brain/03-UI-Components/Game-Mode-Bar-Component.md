@@ -31,10 +31,10 @@ When Game Mode is toggled on through `[[Control-Center-Widget]]` or `[[Settings-
 ## 2. Bar Layout Specification
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ (󰊗) ( ━━ · · · )  │ (󰎈 Parça · Sanatçı) │ ( 16:54 | 1 Ara Sal ) │ (CPU GPU RAM NET) │ (Wi-Fi|BT) (󰂚 2)│
-│      LEFT         │    LEFT-OF-CENTER   │        CENTER         │  RIGHT-OF-CENTER  │      RIGHT     │
-└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ (󰊗) ( ━━ · · · )  │ (󰎈 Parça · Sanatçı) │ ( 16:54 | 1 Ara Sal ) │ (CPU GPU RAM NET) │ (Tray 󰅀) (Wi-Fi|BT) (󰂚 2)│
+│      LEFT         │    LEFT-OF-CENTER   │        CENTER         │  RIGHT-OF-CENTER  │           RIGHT            │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 1. **Left Section:**
@@ -50,7 +50,12 @@ When Game Mode is toggled on through `[[Control-Center-Widget]]` or `[[Settings-
 4. **Right-of-Center Section (Telemetry):**
    * Positioned immediately to the right of the centered clock/date cluster when horizontal space permits.
    * Live readings from `[[Daemon-IPC-Client]]`: **CPU** (`%` + `°C`), **GPU** (`%` + `°C`), **RAM** (`%`), and **Network** throughput (`↓/↑`).
-5. **Right Section (Connectivity & Unread Notifications):**
+5. **Right Section (System Tray, Connectivity & Unread Notifications):**
+   * **System Tray Capsule (`Quickshell.Services.SystemTray`):** Controlled by `game_mode.show_tray` (default `true`). Displays up to 4 active tray app icons inline on wide screens (3 on 1280–1599px; compact `󰣖 N` badge on narrower displays or when empty) plus a `+N` / `󰅀` drawer toggle:
+     * **Left-click (icon):** Calls `trayItem.activate()` to bring the background application to the foreground.
+     * **Middle-click (icon):** Calls `trayItem.secondaryActivate()`.
+     * **Right-click (icon):** Opens a flat, zero-animation **Mini Close Popover** directly below the icon with app title/icon and `[ 󰅖 Kapat ]` action invoking `scripts/close_tray_app.sh` (identical termination pipeline to `[[Top-Right-Tray-HUD-Component]]`).
+     * **Chevron / `+N` click:** Toggles a flat, zero-animation **Full System Tray Drawer Popover** directly below the bar listing every running tray app with icon, title, click-to-activate, and per-row inline close (`󰅖`) button. Click-outside dismissal and Wayland input masking are handled via `activeGameModePopoverEnvelope` and `backdropLoader` in `[[Shell-Root-PanelWindow]]`.
    * **Network Status:** Ethernet or Wi-Fi icon + interface/SSID label (clickable to open the Wi-Fi view in `[[Control-Center-Widget]]`).
    * **Bluetooth Status:** Adapter power & connected device count indicator (clickable to open the Bluetooth view).
    * **Unread Notification Counter:** Displays `ipc.unreadNotificationCount` (`󰂚 N`, or `󰂛` when DND is active). While Game Mode notification suppression is enabled, incoming notifications skip transient HUD pop-ups and silently increment this badge; clicking opens the Notifications view.
@@ -73,6 +78,7 @@ Controlled via the `game_mode` object documented in `[[Configuration-System-Spec
 * `game_mode.disable_shadows` (`bool`, default `true`)
 * `game_mode.suppress_notifications` (`bool`, default `true`)
 * `game_mode.show_metrics` (`bool`, default `true`)
+* `game_mode.show_tray` (`bool`, default `true`)
 
 ---
 

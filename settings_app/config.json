@@ -133,7 +133,7 @@
     "show_status_card": true,
     "show_subtitles": true,
     "remember_last_page": true,
-    "last_page": "control_center"
+    "last_page": "network"
   },
   "control_center": {
     "preset": "custom",
@@ -256,6 +256,7 @@
     "disable_screen_corners": true,
     "disable_shadows": true,
     "suppress_notifications": true,
-    "show_metrics": true
+    "show_metrics": true,
+    "show_tray": true
   }
 }

@@ -255,6 +255,13 @@ Scope {
       readonly property bool isHyprGameMode: !!(ipcService.hyprState && ipcService.hyprState.config && ipcService.hyprState.config.game_mode)
       readonly property bool isGameModeBar: isHyprGameMode && Config.gameModeSimpleBar
       readonly property bool hideCornersForGameMode: isGameModeBar && Config.gameModeDisableScreenCorners
+      readonly property bool gameModePopoverOpen: !!(isGameModeBar && !hasFullscreenWindow && !SnippingService.isOpen && gameModeBarLoader.item && gameModeBarLoader.item.hasOpenPopover)
+
+      onHasFullscreenWindowChanged: {
+        if (hasFullscreenWindow && gameModeBarLoader.item && gameModeBarLoader.item.closePopovers) {
+          gameModeBarLoader.item.closePopovers()
+        }
+      }
 
       // Suppress Notch/Island in fullscreen unless the user explicitly expanded it (Launcher, Control Center, Keyring, etc.)
       readonly property bool hideIslandForFullscreen: hasFullscreenWindow && island.stateMode !== "EXPANDED"
@@ -297,7 +304,7 @@ Scope {
       // =========================================================================
       LazyLoader {
         id: backdropLoader
-        active: (island.stateMode === "EXPANDED") || (!screenScope.isGameModeBar && topRightTrayHud && topRightTrayHud.isExpanded) || (BottomNotchService.isOpen && screenScope.isFocusedMonitor)
+        active: (island.stateMode === "EXPANDED") || (!screenScope.isGameModeBar && topRightTrayHud && topRightTrayHud.isExpanded) || screenScope.gameModePopoverOpen || (BottomNotchService.isOpen && screenScope.isFocusedMonitor)
 
         PanelWindow {
           id: backdropWindow
@@ -318,6 +325,9 @@ Scope {
             anchors.fill: parent
             onClicked: {
               island.collapse()
+              if (gameModeBarLoader.item && gameModeBarLoader.item.closePopovers) {
+                gameModeBarLoader.item.closePopovers()
+              }
               if (topRightTrayHud && topRightTrayHud.isExpanded) {
                 if (topRightTrayHud.isMenuOpen) {
                   topRightTrayHud.closeMenu()
@@ -343,6 +353,7 @@ Scope {
         screen: screenScope.modelData
         color: "transparent"
         WlrLayershell.layer: (island.stateMode === "EXPANDED"
+          || screenScope.gameModePopoverOpen
           || (!screenScope.isGameModeBar && ((topLeftCornerHud && topLeftCornerHud.isExpanded)
           || (topRightTrayHud && topRightTrayHud.isExpanded)))) ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: {
@@ -370,10 +381,13 @@ Scope {
         // Fixed GPU canvas covering max expanded island (440px) + top bar/corners/tray
         implicitHeight: screenScope.isGameModeBar ? Math.max(484, Config.gameModeBarHeight + 456) : 470
 
-        // Precision Multi-Region Wayland Input Mask: GameModeBar, Island & Top-Right Tray receive clicks
+        // Precision Multi-Region Wayland Input Mask: GameModeBar, Popover, Island & Top-Right Tray receive clicks
         mask: Region {
           Region {
             item: activeBarInputEnvelope
+          }
+          Region {
+            item: activeGameModePopoverEnvelope
           }
           Region {
             item: activeInputEnvelope
@@ -390,6 +404,15 @@ Scope {
           anchors.left: parent.left
           anchors.right: parent.right
           height: (screenScope.isGameModeBar && !screenScope.hasFullscreenWindow && !SnippingService.isOpen) ? Config.gameModeBarHeight : 0
+        }
+
+        // Precision Wayland Input Envelope for Game Mode Bar System Tray Popovers
+        Item {
+          id: activeGameModePopoverEnvelope
+          x: screenScope.gameModePopoverOpen ? Math.round(gameModeBarLoader.item.popoverX) : 0
+          y: screenScope.gameModePopoverOpen ? Math.round(gameModeBarLoader.item.popoverY) : 0
+          width: screenScope.gameModePopoverOpen ? Math.round(gameModeBarLoader.item.popoverWidth) : 0
+          height: screenScope.gameModePopoverOpen ? Math.round(gameModeBarLoader.item.popoverHeight) : 0
         }
 
         // Precision Wayland Input Envelope for Dynamic Island
@@ -495,6 +518,11 @@ Scope {
             onOpenAppRequested: (appName, subview) => {
               island.toggleApp(appName, subview, true)
             }
+            onPopoverOpened: {
+              if (island.stateMode === "EXPANDED") {
+                island.collapse()
+              }
+            }
           }
         }
 
@@ -563,6 +591,9 @@ Scope {
           function onStateModeChanged() {
             if (island.stateMode === "EXPANDED") {
               screenScope.isRevealed = true
+              if (gameModeBarLoader.item && gameModeBarLoader.item.closePopovers) {
+                gameModeBarLoader.item.closePopovers()
+              }
             } else if (island.stateMode === "IDLE" && screenScope.shouldAutoHide && !screenScope.isHoveredOverall) {
               autoHideTimer.restart()
             }

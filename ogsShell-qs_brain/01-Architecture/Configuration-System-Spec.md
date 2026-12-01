@@ -258,7 +258,8 @@ The configuration system continuously watches both locations using a real-time e
         "disable_screen_corners": { "type": "bool", "default": true, "description": "Disables curved screen corner cutouts (including bottomCornersWindow) while Game Mode is active" },
         "disable_shadows": { "type": "bool", "default": true, "description": "Disables RectangularGlow shadows on expanded modals while Game Mode is active" },
         "suppress_notifications": { "type": "bool", "default": true, "description": "Suppresses transient notification pop-ups in Game Mode and reflects incoming alerts only in the bar's unread counter" },
-        "show_metrics": { "type": "bool", "default": true, "description": "Displays live CPU, GPU, RAM, and network speed telemetry immediately to the right of the center clock/date" }
+        "show_metrics": { "type": "bool", "default": true, "description": "Displays live CPU, GPU, RAM, and network speed telemetry immediately to the right of the center clock/date" },
+        "show_tray": { "type": "bool", "default": true, "description": "Displays the inline System Tray capsule and zero-animation tray drawer/close popovers in the Game Mode bar" }
       }
     }
   }
