@@ -150,9 +150,18 @@ Behavior on height {
 }
 ```
 
+### Oyun Modu (`gameModeActive`) Entegrasyonu
+
+* `[[Game-Mode-Bar-Component]]` aktif olduğunda (`gameModeActive: true`):
+  * Tüm `Behavior` animasyonları (`width`, `height`, `opacity`, `radius`, `color`, `glowRadius`) `enabled: !root.gameModeActive` ile devre dışı kalır.
+  * `notchVectorShape` gizlenir ve `EXPANDED` modallar (App Launcher, Control Center, Clock, Calendar, Media, Keyring) gölgesiz, keskin (`radius: 2`, `1px` border) düz bir yüzeyde anında açılır.
+  * `Config.gameModeSuppressNotifications` aktifken `onNotificationReceived` geçici pop-up tetiklemez; bildirimler arka planda birikip barın sağındaki okunmamış sayaçta gösterilir.
+
 ---
 
 ## 4. Related Links
+
+* Game Mode Simple Bar: `[[Game-Mode-Bar-Component]]`
 
 * Shell Root: `[[Shell-Root-PanelWindow]]`
 * Notification Card View: `[[Notification-Card-View]]`

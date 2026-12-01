@@ -249,6 +249,17 @@ The configuration system continuously watches both locations using a real-time e
         "enabled": { "type": "bool", "default": false, "description": "Active state of the hyprsunset blue-light filter managed by NightLightService.qml" },
         "temperature": { "type": "integer", "default": 3800, "description": "Color temperature in Kelvin (2000 - 6500) applied via hyprctl hyprsunset" }
       }
+    },
+    "game_mode": {
+      "type": "object",
+      "properties": {
+        "simple_bar": { "type": "bool", "default": true, "description": "Switches the shell top overlay to the zero-animation flat GameModeBar when Hyprland Game Mode is active" },
+        "bar_height": { "type": "integer", "default": 36, "description": "Height in pixels (26 - 48) of the Game Mode simple bar and its Wayland exclusiveZone" },
+        "disable_screen_corners": { "type": "bool", "default": true, "description": "Disables curved screen corner cutouts (including bottomCornersWindow) while Game Mode is active" },
+        "disable_shadows": { "type": "bool", "default": true, "description": "Disables RectangularGlow shadows on expanded modals while Game Mode is active" },
+        "suppress_notifications": { "type": "bool", "default": true, "description": "Suppresses transient notification pop-ups in Game Mode and reflects incoming alerts only in the bar's unread counter" },
+        "show_metrics": { "type": "bool", "default": true, "description": "Displays live CPU, GPU, RAM, and network speed telemetry immediately to the right of the center clock/date" }
+      }
     }
   }
 }
@@ -279,6 +290,7 @@ graph LR
 ## 4. Related Links
 
 * Corner Island HUD: `[[Corner-Island-HUD-Component]]`
+* Game Mode Simple Bar: `[[Game-Mode-Bar-Component]]`
 * Currency Service: `[[Currency-Service]]`
 * Plan Corner Island HUD: `[[Plan-Corner-Island-HUD]]`
 * Audio Feedback Service: `[[Audio-Feedback-Service]]`
