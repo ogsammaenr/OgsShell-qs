@@ -26,7 +26,21 @@ Item {
   property string previousState: "IDLE"
   property string expandedActiveTab: "CLOCK" // "CLOCK" | "CALENDAR" | "CONTROL_CENTER" | "LAUNCHER" | "MEDIA" | "KEYRING"
   property string clockAppActiveTab: "WORLD" // "WORLD" | "POMODORO" | "STOPWATCH" | "ALARMS"
+  property string controlCenterInitialView: "MAIN"
+  property bool gameModeActive: false
   readonly property bool isIslandHovered: islandHoverHandler.hovered
+
+  onGameModeActiveChanged: {
+    if (gameModeActive) {
+      if (stateMode === "HOVER") {
+        stateMode = "IDLE"
+      } else if (stateMode === "TRANSIENT" && Config.gameModeSuppressNotifications) {
+        transientTimer.stop()
+        notificationStack = []
+        stateMode = "IDLE"
+      }
+    }
+  }
 
   // Notification Stack & 3D Layered Cards Deck
   property var notificationStack: []
@@ -104,6 +118,9 @@ Item {
     }
 
     function onNotificationReceived(payload) {
+      if (root.gameModeActive && Config.gameModeSuppressNotifications) {
+        return;
+      }
       if (payload && payload.should_popup) {
         let n = payload.notification || {};
         let t = (n.timeout_ms && n.timeout_ms > 0) ? n.timeout_ms : (Config.notificationTimeoutMs || 3500);
@@ -232,8 +249,8 @@ Item {
   }
 
   // App routing and toggle methods
-  function toggleApp(appName, subview) {
-    if (!root.isScreenFocused) return;
+  function toggleApp(appName, subview, forceThisScreen) {
+    if (!forceThisScreen && !root.isScreenFocused) return;
     let target = (appName || "").toUpperCase();
 
     if (target === "POWER" || target === "POWER_MENU" || target === "SESSION") {
@@ -297,6 +314,7 @@ Item {
       if (root.stateMode === "EXPANDED" && root.expandedActiveTab === "CONTROL_CENTER" && controlCenterLoader.item && controlCenterLoader.item.currentView === sub) {
         root.collapse();
       } else {
+        root.controlCenterInitialView = sub;
         root.expandedActiveTab = "CONTROL_CENTER";
         root.stateMode = "EXPANDED";
         if (controlCenterLoader.item) {
@@ -307,8 +325,8 @@ Item {
     }
   }
 
-  function openApp(appName, subview) {
-    if (!root.isScreenFocused) return;
+  function openApp(appName, subview, forceThisScreen) {
+    if (!forceThisScreen && !root.isScreenFocused) return;
     let target = (appName || "").toUpperCase();
 
     if (target === "POWER" || target === "POWER_MENU" || target === "SESSION") {
@@ -352,6 +370,7 @@ Item {
       else if (target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") sub = "AUDIO_MIXER";
       else if (subview && subview.length > 0) sub = subview.toUpperCase();
 
+      root.controlCenterInitialView = sub;
       root.expandedActiveTab = "CONTROL_CENTER";
       root.stateMode = "EXPANDED";
       if (controlCenterLoader.item) {
@@ -857,9 +876,10 @@ Item {
   readonly property color surfaceColor: (root.stateMode === "EXPANDED" || root.stateMode === "TRANSIENT") ? Style.bgSecondary : Style.bgPrimary
 
   // ==========================================
-  // High-Performance GPU-Accelerated Animations (Fluid Easing Curves)
+  // High-Performance GPU-Accelerated Animations (Disabled in Game Mode)
   // ==========================================
   Behavior on width {
+    enabled: !root.gameModeActive
     NumberAnimation {
       duration: root.stateMode === "EXPANDED" ? Config.animation.duration_expanded : (root.stateMode === "TRANSIENT" ? Config.animation.duration_transient : Config.animation.duration_compact)
       easing.type: root.stateMode === "EXPANDED" ? Easing.OutBack : Easing.OutCubic
@@ -868,6 +888,7 @@ Item {
   }
 
   Behavior on height {
+    enabled: !root.gameModeActive
     NumberAnimation {
       duration: root.stateMode === "EXPANDED" ? Config.animation.duration_expanded : (root.stateMode === "TRANSIENT" ? Config.animation.duration_transient : Config.animation.duration_compact)
       easing.type: root.stateMode === "EXPANDED" ? Easing.OutBack : Easing.OutCubic
@@ -922,7 +943,7 @@ Item {
   // =========================================================================
   RectangularGlow {
     id: activeShadowGlow
-    readonly property bool shadowActive: Config.shadowsEnabled && (Config.isNotch ? Config.shadowNotch : Config.shadowIsland)
+    readonly property bool shadowActive: Config.shadowsEnabled && !(root.gameModeActive && Config.gameModeDisableShadows) && (Config.isNotch ? Config.shadowNotch : Config.shadowIsland)
     anchors.fill: parent
     anchors.topMargin: shadowActive ? (root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
     anchors.bottomMargin: shadowActive ? -(root.stateMode === "EXPANDED" ? Config.shadowExpandedVerticalOffset : Config.shadowVerticalOffset) : 0
@@ -934,6 +955,7 @@ Item {
     z: -1
 
     Behavior on glowRadius {
+      enabled: !root.gameModeActive
       NumberAnimation {
         duration: root.stateMode === "EXPANDED" ? Config.animation.duration_expanded : (root.stateMode === "TRANSIENT" ? Config.animation.duration_transient : Config.animation.duration_compact)
         easing.type: Easing.OutCubic
@@ -941,6 +963,7 @@ Item {
     }
 
     Behavior on color {
+      enabled: !root.gameModeActive
       ColorAnimation { duration: 220 }
     }
   }
@@ -953,7 +976,7 @@ Item {
     anchors.fill: parent
     anchors.leftMargin: -root.notchEarW
     anchors.rightMargin: -root.notchEarW
-    visible: Config.isNotch
+    visible: Config.isNotch && !root.gameModeActive
 
     // GPU CurveRenderer for crisp anti-aliased Bezier notch without 4x MSAA FBO overhead
     preferredRendererType: Shape.CurveRenderer
@@ -1031,27 +1054,31 @@ Item {
   }
 
   // =========================================================================
-  // SURFACE 2: Floating Pill Squircle (Used for "island" mode)
+  // SURFACE 2: Floating Pill Squircle (Used for "island" mode & flat Game Mode modals)
   // =========================================================================
   Rectangle {
     id: islandSquircleShape
     anchors.fill: parent
-    visible: !Config.isNotch
-    radius: root.activeRadius
+    visible: !Config.isNotch || root.gameModeActive
+    radius: root.gameModeActive ? 8 : root.activeRadius
     color: root.surfaceColor
-    border.width: 0
-    border.color: "transparent"
+    border.width: root.gameModeActive ? 1 : 0
+    border.color: root.gameModeActive ? Style.border : "transparent"
     antialiasing: true
-    smooth: true
+    smooth: !root.gameModeActive
 
     Behavior on radius {
+      enabled: !root.gameModeActive
       NumberAnimation {
         duration: root.stateMode === "EXPANDED" ? Config.animation.duration_expanded : (root.stateMode === "TRANSIENT" ? Config.animation.duration_transient : Config.animation.duration_compact)
         easing.type: Easing.OutCubic
       }
     }
 
-    Behavior on color { ColorAnimation { duration: 200 } }
+    Behavior on color {
+      enabled: !root.gameModeActive
+      ColorAnimation { duration: 200 }
+    }
   }
 
   // ==========================================
@@ -1063,7 +1090,7 @@ Item {
     id: islandHoverHandler
     onHoveredChanged: {
       if (hovered) {
-        if (root.stateMode === "IDLE") {
+        if (!root.gameModeActive && root.stateMode === "IDLE") {
           root.stateMode = "HOVER"
         }
         if (root.stateMode === "EXPANDED") {
@@ -1147,10 +1174,11 @@ Item {
       anchors.rightMargin: 16
       anchors.topMargin: 4
       anchors.bottomMargin: 4
-      opacity: ((root.stateMode === "IDLE" || root.stateMode === "HOVER") && (!root.ipc || !root.ipc.isRecording)) ? 1.0 : 0.0
+      opacity: (!root.gameModeActive && (root.stateMode === "IDLE" || root.stateMode === "HOVER") && (!root.ipc || !root.ipc.isRecording)) ? 1.0 : 0.0
       visible: opacity > 0.0
 
       Behavior on opacity {
+        enabled: !root.gameModeActive
         NumberAnimation { duration: Config.animation.duration_compact; easing.type: Easing.OutQuad }
       }
 
@@ -1252,10 +1280,11 @@ Item {
       anchors.rightMargin: 14
       anchors.topMargin: 4
       anchors.bottomMargin: 4
-      opacity: (root.ipc && root.ipc.isRecording && root.stateMode !== "EXPANDED" && root.stateMode !== "TRANSIENT") ? 1.0 : 0.0
+      opacity: (!root.gameModeActive && root.ipc && root.ipc.isRecording && root.stateMode !== "EXPANDED" && root.stateMode !== "TRANSIENT") ? 1.0 : 0.0
       visible: opacity > 0.0
 
       Behavior on opacity {
+        enabled: !root.gameModeActive
         NumberAnimation { duration: Config.animation.duration_compact; easing.type: Easing.OutQuad }
       }
 
@@ -1364,6 +1393,7 @@ Item {
       visible: opacity > 0.0
 
       Behavior on opacity {
+        enabled: !root.gameModeActive
         NumberAnimation { duration: Config.animation.duration_compact; easing.type: Easing.OutQuad }
       }
 
@@ -1439,6 +1469,7 @@ Item {
       visible: root.stateMode === "EXPANDED" || opacity > 0.0
 
       Behavior on opacity {
+        enabled: !root.gameModeActive
         NumberAnimation { duration: Config.animation.duration_compact; easing.type: Easing.OutQuad }
       }
 
@@ -1473,6 +1504,11 @@ Item {
         visible: active
         sourceComponent: ControlCenterView {
           ipc: root.ipc
+        }
+        onLoaded: {
+          if (item && root.controlCenterInitialView && root.controlCenterInitialView !== "MAIN") {
+            item.setView(root.controlCenterInitialView)
+          }
         }
       }
 
