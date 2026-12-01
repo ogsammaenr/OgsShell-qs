@@ -63,6 +63,7 @@ SHARED_DIR="${REPO_ROOT}/shared"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/ogsShell"
 SOCK_PATH="${XDG_RUNTIME_DIR:-/tmp}/ogs_shell.sock"
 LOG_FILE="/tmp/ogsshell-core.log"
+FRONTEND_LOG_FILE="/tmp/ogsshell-frontend.log"
 export OGSSHELL_SHARED_DIR="${SHARED_DIR}"
 
 # ------------------------------------------------------------------------------
@@ -141,6 +142,63 @@ get_settings_pid() {
     fi
   done
   return 1
+}
+
+get_shell_pids() {
+  local pid
+  for pid in $(pgrep -x quickshell 2>/dev/null || true); do
+    if [ "${pid}" != "$$" ] && ! grep -q "settings_app" "/proc/${pid}/cmdline" 2>/dev/null; then
+      echo "${pid}"
+    fi
+  done
+}
+
+stop_shell_quickshell() {
+  local pids
+  pids="$(get_shell_pids)"
+  if [ -z "${pids}" ]; then
+    return 0
+  fi
+
+  local pid
+  for pid in ${pids}; do
+    kill -TERM "${pid}" 2>/dev/null || true
+  done
+
+  local i
+  for i in {1..10}; do
+    if [ -z "$(get_shell_pids)" ]; then
+      return 0
+    fi
+    sleep 0.05
+  done
+
+  pids="$(get_shell_pids)"
+  for pid in ${pids}; do
+    kill -9 "${pid}" 2>/dev/null || true
+  done
+
+  for i in {1..10}; do
+    if [ -z "$(get_shell_pids)" ]; then
+      return 0
+    fi
+    sleep 0.05
+  done
+}
+
+spawn_detached() {
+  local desc="$1"
+  local log_target="$2"
+  shift 2
+
+  if command -v systemd-run >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    setsid -f systemd-run --user --scope --quiet --description="${desc}" -- "$@" </dev/null >"${log_target}" 2>&1
+  elif command -v setsid >/dev/null 2>&1; then
+    setsid -f "$@" </dev/null >"${log_target}" 2>&1
+  else
+    nohup "$@" </dev/null >"${log_target}" 2>&1 &
+    disown 2>/dev/null || true
+  fi
 }
 
 # ------------------------------------------------------------------------------
@@ -294,29 +352,104 @@ cmd_run_frontend() {
 }
 
 cmd_reload() {
+  local reload_backend=0
+  local quiet=0
+  local arg
+  for arg in "$@"; do
+    case "${arg}" in
+      --full|-f|--backend|-b|--all|-a)
+        reload_backend=1
+        ;;
+      --quiet|-q)
+        quiet=1
+        ;;
+    esac
+  done
+
   killall swaync 2>/dev/null || true
   killall dunst 2>/dev/null || true
   killall mako 2>/dev/null || true
 
-  if ! pgrep -x "ogsshell-core" > /dev/null; then
-    echo -e "${C_BLUE}[ogsShell]${C_RESET} Go backend daemon çalışmıyor. Başlatılıyor..."
-    if [ ! -f "${CORE_BIN}" ]; then
+  ensure_config
+
+  if [ ${reload_backend} -eq 1 ] && pgrep -x "ogsshell-core" >/dev/null 2>&1; then
+    [ ${quiet} -eq 0 ] && echo -e "${C_BLUE}[ogsShell]${C_RESET} Go backend daemon yeniden başlatılıyor..."
+    killall -TERM ogsshell-core 2>/dev/null || true
+    local j
+    for j in {1..10}; do
+      if ! pgrep -x "ogsshell-core" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.05
+    done
+    killall -9 ogsshell-core 2>/dev/null || true
+    rm -f "${SOCK_PATH}"
+  fi
+
+  if ! pgrep -x "ogsshell-core" >/dev/null 2>&1 || [ ! -S "${SOCK_PATH}" ]; then
+    if pgrep -x "ogsshell-core" >/dev/null 2>&1; then
+      killall -9 ogsshell-core 2>/dev/null || true
+      rm -f "${SOCK_PATH}"
+    fi
+
+    [ ${quiet} -eq 0 ] && echo -e "${C_BLUE}[ogsShell]${C_RESET} Go backend daemon arka planda başlatılıyor..."
+    if [ ! -x "${CORE_BIN}" ] || [ ${reload_backend} -eq 1 ]; then
       build_backend
     fi
-    GOGC="${GOGC:-40}" GOMEMLIMIT="${GOMEMLIMIT:-32MiB}" "${CORE_BIN}" > "${LOG_FILE}" 2>&1 &
 
-    for i in {1..20}; do
+    if [ -f "${LOG_FILE}" ]; then
+      mv -f "${LOG_FILE}" "/tmp/ogsshell-core.prev.log" 2>/dev/null || true
+    fi
+
+    spawn_detached "ogsShell Core Backend" "${LOG_FILE}" \
+      env "GOGC=${GOGC:-40}" "GOMEMLIMIT=${GOMEMLIMIT:-32MiB}" "${CORE_BIN}"
+
+    local ready=0
+    local i
+    for i in {1..50}; do
       if [ -S "${SOCK_PATH}" ]; then
+        ready=1
         break
       fi
       sleep 0.1
     done
+
+    if [ ${ready} -eq 0 ] && [ ${quiet} -eq 0 ]; then
+      echo -e "${C_YELLOW}[ogsShell] UYARI:${C_RESET} Backend IPC soketi henüz hazır değil (${LOG_FILE})." >&2
+    fi
   fi
 
-  killall -9 quickshell 2>/dev/null || true
-  echo -e "${C_GREEN}[ogsShell]${C_RESET} Quickshell Dynamic Island yeniden yükleniyor..."
+  stop_shell_quickshell
+
+  if [ -f "${FRONTEND_LOG_FILE}" ]; then
+    mv -f "${FRONTEND_LOG_FILE}" "/tmp/ogsshell-frontend.prev.log" 2>/dev/null || true
+  fi
+
   build_quickshell_env
-  exec env "${QS_ENV_ARGS[@]}" quickshell -p "${SHELL_DIR}"
+  spawn_detached "ogsShell Quickshell Frontend" "${FRONTEND_LOG_FILE}" \
+    env "${QS_ENV_ARGS[@]}" quickshell -p "${SHELL_DIR}"
+
+  local new_pid=""
+  local k
+  for k in {1..20}; do
+    new_pid="$(get_shell_pids | head -n 1 || true)"
+    if [ -n "${new_pid}" ]; then
+      break
+    fi
+    sleep 0.1
+  done
+
+  if [ -n "${new_pid}" ]; then
+    if [ ${quiet} -eq 0 ]; then
+      local core_pid
+      core_pid="$(pgrep -x "ogsshell-core" 2>/dev/null | head -n 1 || true)"
+      echo -e "${C_GREEN}[ogsShell]${C_RESET} Quickshell arka planda yeniden başlatıldı (PID: ${new_pid}${core_pid:+, Backend PID: ${core_pid}})."
+      echo -e "${C_MUTED}Loglar: quickshell log -p \"${SHELL_DIR}\" | ${FRONTEND_LOG_FILE}${C_RESET}"
+    fi
+  else
+    echo -e "${C_RED}[ogsShell] HATA:${C_RESET} Quickshell arka planda başlatılamadı. Log: ${FRONTEND_LOG_FILE}" >&2
+    return 1
+  fi
 }
 
 cmd_settings() {
@@ -734,7 +867,8 @@ cmd_help() {
   echo -e "  ${C_GREEN}run${C_RESET} | ${C_GREEN}run_shell${C_RESET}          Tüm kabuğu (Backend + Quickshell) birlikte başlatır"
   echo -e "  ${C_GREEN}run_backend${C_RESET} | ${C_GREEN}backend${C_RESET}    Go daemon'u ön planda canlı loglarla başlatır (Hata ayıklama)"
   echo -e "  ${C_GREEN}run_frontend${C_RESET} | ${C_GREEN}frontend${C_RESET}  Quickshell Dynamic Island'ı ön planda başlatır"
-  echo -e "  ${C_GREEN}reload${C_RESET} | ${C_GREEN}restart${C_RESET}        Quickshell arayüzünü anında yeniden yükler"
+  echo -e "  ${C_GREEN}reload${C_RESET} [--full] [--quiet] Quickshell'i tamamen arka planda yeniden başlatır (--full: backend dahil)"
+  echo -e "  ${C_GREEN}restart${C_RESET}                  Tüm servisleri durdurup ön planda yeniden başlatır"
   echo -e "  ${C_GREEN}stop${C_RESET} | ${C_GREEN}kill${C_RESET}              Çalışan tüm ogsShell servislerini kapatır"
   echo -e "  ${C_GREEN}status${C_RESET} | ${C_GREEN}info${C_RESET}          Backend, soket ve arayüz durumunu denetler"
   echo ""
