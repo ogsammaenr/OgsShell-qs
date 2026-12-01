@@ -1,6 +1,6 @@
 {
   "form_factor": "notch",
-  "theme": "nord",
+  "theme": "tokyonight",
   "show_pinned_system_metrics": true,
   "focus_mode": false,
   "typography": {
@@ -249,5 +249,13 @@
   "night_light": {
     "enabled": false,
     "temperature": 3800
+  },
+  "game_mode": {
+    "simple_bar": true,
+    "bar_height": 36,
+    "disable_screen_corners": true,
+    "disable_shadows": true,
+    "suppress_notifications": true,
+    "show_metrics": true
   }
 }

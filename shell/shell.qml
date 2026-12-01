@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import "components/island"
+import "components/bar"
 import "components/widgets"
 import "components/widgets/controlcenter"
 import "components/corners"
@@ -250,11 +251,16 @@ Scope {
         return false
       }
 
+      // Hyprland Game Mode Simple Bar state (reactive to DaemonIPC hypr_state_update)
+      readonly property bool isHyprGameMode: !!(ipcService.hyprState && ipcService.hyprState.config && ipcService.hyprState.config.game_mode)
+      readonly property bool isGameModeBar: isHyprGameMode && Config.gameModeSimpleBar
+      readonly property bool hideCornersForGameMode: isGameModeBar && Config.gameModeDisableScreenCorners
+
       // Suppress Notch/Island in fullscreen unless the user explicitly expanded it (Launcher, Control Center, Keyring, etc.)
       readonly property bool hideIslandForFullscreen: hasFullscreenWindow && island.stateMode !== "EXPANDED"
 
       // Auto-hide condition: Focus mode is ON, there are tiling windows, and island is not interacting (EXPANDED/TRANSIENT)
-      readonly property bool shouldAutoHide: Config.focusMode && hasTilingWindows && (island.stateMode !== "EXPANDED" && island.stateMode !== "TRANSIENT")
+      readonly property bool shouldAutoHide: !isGameModeBar && Config.focusMode && hasTilingWindows && (island.stateMode !== "EXPANDED" && island.stateMode !== "TRANSIENT")
 
       // Precision Hover State (Slim 12px Top Hotspot + Island's exact visual body)
       readonly property bool isHoveredOverall: (topHotspotMouseArea && topHotspotMouseArea.containsMouse) || island.isIslandHovered
@@ -291,7 +297,7 @@ Scope {
       // =========================================================================
       LazyLoader {
         id: backdropLoader
-        active: (island.stateMode === "EXPANDED") || (topRightTrayHud && topRightTrayHud.isExpanded) || (BottomNotchService.isOpen && screenScope.isFocusedMonitor)
+        active: (island.stateMode === "EXPANDED") || (!screenScope.isGameModeBar && topRightTrayHud && topRightTrayHud.isExpanded) || (BottomNotchService.isOpen && screenScope.isFocusedMonitor)
 
         PanelWindow {
           id: backdropWindow
@@ -337,8 +343,8 @@ Scope {
         screen: screenScope.modelData
         color: "transparent"
         WlrLayershell.layer: (island.stateMode === "EXPANDED"
-          || (topLeftCornerHud && topLeftCornerHud.isExpanded)
-          || (topRightTrayHud && topRightTrayHud.isExpanded)) ? WlrLayer.Overlay : WlrLayer.Top
+          || (!screenScope.isGameModeBar && ((topLeftCornerHud && topLeftCornerHud.isExpanded)
+          || (topRightTrayHud && topRightTrayHud.isExpanded)))) ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: {
           if (island.stateMode === "EXPANDED" && (island.expandedActiveTab === "LAUNCHER" || island.expandedActiveTab === "KEYRING")) {
             return WlrKeyboardFocus.Exclusive
@@ -356,14 +362,19 @@ Scope {
         }
 
         // Explicit top exclusive zone merged directly into islandWindow (eliminates separate reservedSpacerWindow EGL surface)
-        exclusionMode: Config.focusMode ? ExclusionMode.Ignore : ExclusionMode.Normal
-        exclusiveZone: Config.focusMode ? 0 : (Config.isNotch ? (Config.notchIdleHeight + 5) : (Config.islandTopMargin + Config.islandIdleHeight + 5))
+        exclusionMode: (!screenScope.isGameModeBar && Config.focusMode) ? ExclusionMode.Ignore : ExclusionMode.Normal
+        exclusiveZone: screenScope.isGameModeBar
+          ? Config.gameModeBarHeight
+          : (Config.focusMode ? 0 : (Config.isNotch ? (Config.notchIdleHeight + 5) : (Config.islandTopMargin + Config.islandIdleHeight + 5)))
 
-        // Fixed GPU canvas covering max expanded island (440px) + top corners/tray
-        implicitHeight: 470
+        // Fixed GPU canvas covering max expanded island (440px) + top bar/corners/tray
+        implicitHeight: screenScope.isGameModeBar ? Math.max(484, Config.gameModeBarHeight + 456) : 470
 
-        // Precision Multi-Region Wayland Input Mask: Only Island & Top-Right Tray receive clicks
+        // Precision Multi-Region Wayland Input Mask: GameModeBar, Island & Top-Right Tray receive clicks
         mask: Region {
+          Region {
+            item: activeBarInputEnvelope
+          }
           Region {
             item: activeInputEnvelope
           }
@@ -372,12 +383,24 @@ Scope {
           }
         }
 
+        // Precision Wayland Input Envelope for Game Mode Simple Bar
+        Item {
+          id: activeBarInputEnvelope
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: (screenScope.isGameModeBar && !screenScope.hasFullscreenWindow && !SnippingService.isOpen) ? Config.gameModeBarHeight : 0
+        }
+
         // Precision Wayland Input Envelope for Dynamic Island
         Rectangle {
           id: activeInputEnvelope
           anchors.top: parent.top
           anchors.horizontalCenter: parent.horizontalCenter
           width: {
+            if (screenScope.isGameModeBar) {
+              return island.stateMode === "EXPANDED" ? island.width : 0
+            }
             if (screenScope.hideIslandForFullscreen) {
               return 0
             }
@@ -387,6 +410,9 @@ Scope {
             return island.width + (Config.isNotch ? 10 : 0)
           }
           height: {
+            if (screenScope.isGameModeBar) {
+              return island.stateMode === "EXPANDED" ? Math.round(island.y + island.height) : 0
+            }
             if (screenScope.hideIslandForFullscreen) {
               return 0
             }
@@ -403,7 +429,7 @@ Scope {
           id: activeTrayInputEnvelope
           anchors.top: parent.top
           anchors.right: parent.right
-          readonly property bool trayActive: Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.cornerTrayEnabled && !SnippingService.isOpen && (!screenScope.hasFullscreenWindow || (topRightTrayHud && topRightTrayHud.isExpanded))
+          readonly property bool trayActive: !screenScope.isGameModeBar && Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.cornerTrayEnabled && !SnippingService.isOpen && (!screenScope.hasFullscreenWindow || (topRightTrayHud && topRightTrayHud.isExpanded))
           width: trayActive && topRightTrayHud
             ? (topRightTrayHud.isExpanded ? (topRightTrayHud.isMenuOpen ? Math.max(topRightTrayHud.width, 155) : topRightTrayHud.width) : Math.max(topRightTrayHud.radius + 12, 28))
             : 0
@@ -419,7 +445,7 @@ Scope {
           anchors.left: parent.left
           width: 380
           height: 90
-          visible: Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.screenCornerTopLeft && (!screenScope.hasFullscreenWindow || topLeftCornerHud.isExpanded)
+          visible: !screenScope.isGameModeBar && Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.screenCornerTopLeft && (!screenScope.hasFullscreenWindow || topLeftCornerHud.isExpanded)
           screen: screenScope.modelData
           hyprMonitor: screenScope.hyprMonitor
           radius: Config.screenCornersRadius
@@ -434,7 +460,7 @@ Scope {
           anchors.right: parent.right
           width: Config.screenCornersRadius
           height: Config.screenCornersRadius
-          visible: Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.screenCornerTopRight && !Config.cornerTrayEnabled && !screenScope.hasFullscreenWindow
+          visible: !screenScope.hideCornersForGameMode && Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.screenCornerTopRight && !Config.cornerTrayEnabled && !screenScope.hasFullscreenWindow
           radius: Config.screenCornersRadius
           cornerColor: Config.screenCornersColor
           cornerMode: "TOP_RIGHT"
@@ -446,9 +472,30 @@ Scope {
           parentWindow: islandWindow
           anchors.top: parent.top
           anchors.right: parent.right
-          visible: Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.cornerTrayEnabled && (!screenScope.hasFullscreenWindow || topRightTrayHud.isExpanded)
+          visible: !screenScope.isGameModeBar && Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && Config.cornerTrayEnabled && (!screenScope.hasFullscreenWindow || topRightTrayHud.isExpanded)
           radius: Config.screenCornersRadius
           cornerColor: Config.screenCornersColor
+        }
+
+        // Game Mode Ultra-Lightweight Static Top Bar (Lazy Loaded: 0 MB RAM outside Game Mode)
+        Loader {
+          id: gameModeBarLoader
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: Config.gameModeBarHeight
+          active: screenScope.isGameModeBar
+          visible: active && !screenScope.hasFullscreenWindow && !SnippingService.isOpen
+          z: 20
+
+          sourceComponent: GameModeBar {
+            ipc: ipcService
+            screen: screenScope.modelData
+            hyprMonitor: screenScope.hyprMonitor
+            onOpenAppRequested: (appName, subview) => {
+              island.toggleApp(appName, subview, true)
+            }
+          }
         }
 
         // Slim 12px Top Edge Reveal Trigger Hotspot (Active only when auto-hide is armed)
@@ -475,13 +522,19 @@ Scope {
           screen: screenScope.modelData
           hyprMonitor: screenScope.hyprMonitor
           isScreenFocused: screenScope.isFocusedMonitor
-          visible: !screenScope.hideIslandForFullscreen
+          gameModeActive: screenScope.isGameModeBar
+          visible: !screenScope.hideIslandForFullscreen && (!screenScope.isGameModeBar || island.stateMode === "EXPANDED")
           anchors.horizontalCenter: parent.horizontalCenter
-          y: SnippingService.isOpen ? (-island.implicitHeight - 24) : (screenScope.isRevealed ? (Config.isNotch ? 0 : Config.islandTopMargin) : (-island.implicitHeight - 12))
-          opacity: SnippingService.isOpen ? 0.0 : (screenScope.isRevealed ? 1.0 : 0.0)
-          scale: screenScope.isRevealed ? 1.0 : 0.92
+          y: screenScope.isGameModeBar
+            ? (Config.gameModeBarHeight + 6)
+            : (SnippingService.isOpen ? (-island.implicitHeight - 24) : (screenScope.isRevealed ? (Config.isNotch ? 0 : Config.islandTopMargin) : (-island.implicitHeight - 12)))
+          opacity: screenScope.isGameModeBar
+            ? (island.stateMode === "EXPANDED" ? 1.0 : 0.0)
+            : (SnippingService.isOpen ? 0.0 : (screenScope.isRevealed ? 1.0 : 0.0))
+          scale: screenScope.isGameModeBar ? 1.0 : (screenScope.isRevealed ? 1.0 : 0.92)
 
           Behavior on y {
+            enabled: !screenScope.isGameModeBar
             NumberAnimation {
               duration: screenScope.isRevealed ? 240 : 180
               easing.type: screenScope.isRevealed ? Easing.OutCubic : Easing.InCubic
@@ -489,6 +542,7 @@ Scope {
           }
 
           Behavior on opacity {
+            enabled: !screenScope.isGameModeBar
             NumberAnimation {
               duration: screenScope.isRevealed ? 220 : 160
               easing.type: Easing.OutQuad
@@ -496,6 +550,7 @@ Scope {
           }
 
           Behavior on scale {
+            enabled: !screenScope.isGameModeBar
             NumberAnimation {
               duration: screenScope.isRevealed ? 240 : 180
               easing.type: Easing.OutCubic
@@ -520,7 +575,7 @@ Scope {
           islandStateMode: island.stateMode
           anchors.left: island.right
           anchors.leftMargin: 12
-          visible: opacity > 0.0 && screenScope.isRevealed && !SnippingService.isOpen && !screenScope.hideIslandForFullscreen
+          visible: !screenScope.isGameModeBar && opacity > 0.0 && screenScope.isRevealed && !SnippingService.isOpen && !screenScope.hideIslandForFullscreen
           y: island.y + (Config.isNotch ? Math.round((Config.notchIdleHeight - height) / 2) : Math.round((Config.islandTopMargin + (Config.islandIdleHeight - height) / 2)))
         }
 
@@ -554,7 +609,7 @@ Scope {
       // (Replaces fullscreen 1920x1080 window AND avoids separate BL/BR EGL contexts)
       // =========================================================================
       LazyLoader {
-        active: Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && (Config.screenCornerBottomLeft || Config.screenCornerBottomRight)
+        active: !screenScope.hideCornersForGameMode && Config.screenCornersEnabled && (Config.screenCornersRadius > 0) && (Config.screenCornerBottomLeft || Config.screenCornerBottomRight)
 
         PanelWindow {
           id: bottomCornersWindow

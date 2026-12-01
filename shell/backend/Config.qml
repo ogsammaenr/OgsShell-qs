@@ -180,6 +180,15 @@ Item {
     "temperature": 3800
   })
 
+  property var gameMode: ({
+    "simple_bar": true,
+    "bar_height": 36,
+    "disable_screen_corners": true,
+    "disable_shadows": true,
+    "suppress_notifications": true,
+    "show_metrics": true
+  })
+
   // =========================================================================
   // First-Class Typed Reactive Geometry Accessors
   // =========================================================================
@@ -428,6 +437,16 @@ Item {
   readonly property bool nightLightEnabled: (nightLight && nightLight.enabled !== undefined) ? !!nightLight.enabled : false
   readonly property int nightLightTemperature: Math.max(2000, Math.min(6500, (nightLight && nightLight.temperature !== undefined) ? Math.round(Number(nightLight.temperature)) : 3800))
 
+  // =========================================================================
+  // First-Class Typed Reactive Game Mode Simple Bar Accessors
+  // =========================================================================
+  readonly property bool gameModeSimpleBar: (gameMode && gameMode.simple_bar !== undefined) ? !!gameMode.simple_bar : true
+  readonly property int gameModeBarHeight: Math.max(26, Math.min(48, (gameMode && gameMode.bar_height !== undefined) ? Math.round(Number(gameMode.bar_height)) : 36))
+  readonly property bool gameModeDisableScreenCorners: (gameMode && gameMode.disable_screen_corners !== undefined) ? !!gameMode.disable_screen_corners : true
+  readonly property bool gameModeDisableShadows: (gameMode && gameMode.disable_shadows !== undefined) ? !!gameMode.disable_shadows : true
+  readonly property bool gameModeSuppressNotifications: (gameMode && gameMode.suppress_notifications !== undefined) ? !!gameMode.suppress_notifications : true
+  readonly property bool gameModeShowMetrics: (gameMode && gameMode.show_metrics !== undefined) ? !!gameMode.show_metrics : true
+
   // Computed active geometry (reactive to formFactor and configRevision)
   readonly property var activeGeometry: {
     let _rev = configRevision
@@ -623,6 +642,7 @@ Item {
     if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
     if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
     if (cfg.night_light) root.nightLight = Object.assign({}, root.nightLight, cfg.night_light)
+    if (cfg.game_mode) root.gameMode = Object.assign({}, root.gameMode, cfg.game_mode)
   }
 
   function _buildFullObject() {
@@ -646,7 +666,8 @@ Item {
       "lockscreen": root.lockscreen,
       "settings_app": root.settingsApp,
       "control_center": root.controlCenter,
-      "night_light": root.nightLight
+      "night_light": root.nightLight,
+      "game_mode": root.gameMode
     }
   }
 
@@ -882,6 +903,7 @@ Item {
       if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
       if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
       if (cfg.night_light) root.nightLight = Object.assign({}, root.nightLight, cfg.night_light)
+      if (cfg.game_mode) root.gameMode = Object.assign({}, root.gameMode, cfg.game_mode)
 
       root.configRevision++
       root.configUpdated(cfg)

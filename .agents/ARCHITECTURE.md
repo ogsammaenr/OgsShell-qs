@@ -32,8 +32,8 @@
 │  - Scope (Root container coordinating multi-windows)   │
 │  - backdropWindow (LazyLoader click-outside dismiss)   │
 │  - islandWindow (Unified Top Overlay: Island + Corners │
-│    + TopRightTrayHUD + explicit top exclusiveZone;     │
-│    single EGL surface, zero separate spacer window)    │
+│    + TopRightTrayHUD + Lazy GameModeBar + explicit top │
+│    exclusiveZone; single EGL surface, zero spacer win) │
 │  - bottomCornersWindow (LazyLoader 14px bottom strip)  │
 │  - bottomNotchWindow / power / snipping / inspector    │
 │    (LazyLoader on-demand overlays: 0 MB RAM when idle) │
@@ -181,6 +181,7 @@
 * **Hyprland 0.57.2 Blur Studio:** Supports all 11 native shader blur variants (`kawase`, `acrylic`, `frost`, `prism`, `haze`, `aurora`, `water`, `ripple`, `drops`, `heat_shimmer`, `fluid_jar`) with variant-specific parameters plus core blur knobs.
 * **Custom Bezier Curve Discovery:** Saves custom curves to `~/.config/hypr/lua/profiles/animations/custom_curves.lua` and auto-discovers all curves from `curves.lua` + `custom_curves.lua` for every animation row.
 * **IPC Endpoints:** `get_hypr_state`, `set_hypr_profile`, `preview_hypr_eval`, `save_custom_curve`, `save_custom_border`, `apply_hypr_appearance`, `apply_hypr_animations`, `apply_hypr_preset`, `save_hypr_preset`, `delete_hypr_preset`, `set_hypr_gamemode`.
+* **Quickshell Game Mode Simple Bar (`shell/components/bar/GameModeBar.qml`):** Reactively activates via `Loader` inside `islandWindow` whenever `ipc.hyprState.config.game_mode && Config.gameModeSimpleBar` is true. Renders a zero-animation, zero-shader flat top bar (Left: Game Mode exit badge + per-monitor workspaces; Center: clock & date; Right-of-Center: CPU/GPU/RAM/Net telemetry; Right: Ethernet/Wi-Fi, Bluetooth, and unread notification counter), suppresses screen corners, shadows, corner HUDs, and transient notification pop-ups (accumulating unread count in the right badge), and keeps `EXPANDED` modals (App Launcher, Control Center, Clock, Calendar, Keyring) usable in flat zero-animation mode directly beneath the bar.
 
 ---
 
@@ -208,6 +209,6 @@
 
 * **`01-Architecture/`**: `[[System-Architecture]]`, `[[Project-Structure]]`, `[[Backend-Endpoints-Reference]]`, `[[IPC-Socket-Schema]]`, `[[Apple-Dynamic-Island-HIG]]`, `[[Apple-HIG-Minimal-Design-System]]`, `[[Dynamic-Notch-Design-Specification]]`, `[[Dynamic-Island-Physics-State-Machine]]`, `[[Configuration-System-Spec]]`, `[[Configuration-Themes-Spec]]`
 * **`02-Services/`**: `[[Go-Daemon-Core]]`, `[[Keyring-Prompter-Service]]`, `[[Hyprland-Profile-Service]]`, `[[Capture-Service]]`, `[[Currency-Service]]`, `[[App-Launcher-Service]]`, `[[Theme-Service]]`, `[[Keyboard-Service]]`, `[[Clipboard-Service]]`, `[[Notification-Service]]`, `[[Wifi-Client-Service]]`, `[[Bluetooth-Service]]`, `[[Alarm-Service]]`, `[[Calendar-Service]]`, `[[Audio-Feedback-Service]]`, `[[SysMetrics-Service]]`, `[[CPU-Monitor-Service]]`, `[[RAM-Monitor-Service]]`, `[[GPU-Monitor-Service]]`, `[[Network-Monitor-Service]]`, `[[Logger-Service]]`, `[[IPC-Server-Service]]`
-* **`03-UI-Components/`**: `[[Shell-Root-PanelWindow]]`, `[[Dynamic-Island-Component]]`, `[[Lock-Screen-Component]]`, `[[Keyring-Prompt-Modal]]`, `[[Bottom-Command-Notch]]`, `[[Snipping-Overlay-Component]]`, `[[Window-Inspector-Overlay]]`, `[[Notification-Card-View]]`, `[[Notification-Deck-Background]]`, `[[Screen-Corners-Component]]`, `[[Corner-Island-HUD-Component]]`, `[[Top-Right-Tray-HUD-Component]]`, `[[App-Launcher-Widget]]`, `[[Power-Overlay-Component]]`, `[[Clock-Widget]]`, `[[Clock-Suite-View]]`, `[[Clock-Manager]]`, `[[Calendar-Widget]]`, `[[Time-Picker-Component]]`, `[[Media-Widget]]`, `[[Media-Player-View]]`, `[[Audio-Mixer-View]]`, `[[Connectivity-Status-Widget]]`, `[[Workspace-Indicator-Widget]]`, `[[Control-Center-Widget]]`, `[[Pinned-Metrics-Widget]]`, `[[Settings-Application-Component]]`, `[[Style-Design-Tokens]]`, `[[Daemon-IPC-Client]]`
+* **`03-UI-Components/`**: `[[Shell-Root-PanelWindow]]`, `[[Dynamic-Island-Component]]`, `[[Game-Mode-Bar-Component]]`, `[[Lock-Screen-Component]]`, `[[Keyring-Prompt-Modal]]`, `[[Bottom-Command-Notch]]`, `[[Snipping-Overlay-Component]]`, `[[Window-Inspector-Overlay]]`, `[[Notification-Card-View]]`, `[[Notification-Deck-Background]]`, `[[Screen-Corners-Component]]`, `[[Corner-Island-HUD-Component]]`, `[[Top-Right-Tray-HUD-Component]]`, `[[App-Launcher-Widget]]`, `[[Power-Overlay-Component]]`, `[[Clock-Widget]]`, `[[Clock-Suite-View]]`, `[[Clock-Manager]]`, `[[Calendar-Widget]]`, `[[Time-Picker-Component]]`, `[[Media-Widget]]`, `[[Media-Player-View]]`, `[[Audio-Mixer-View]]`, `[[Connectivity-Status-Widget]]`, `[[Workspace-Indicator-Widget]]`, `[[Control-Center-Widget]]`, `[[Pinned-Metrics-Widget]]`, `[[Settings-Application-Component]]`, `[[Style-Design-Tokens]]`, `[[Daemon-IPC-Client]]`
 * **`04-Agent-Rules/`**: `[[Go-Coding-Style]]`, `[[QML-Best-Practices]]`, `[[Agent-Workflow-Directives]]`
 
