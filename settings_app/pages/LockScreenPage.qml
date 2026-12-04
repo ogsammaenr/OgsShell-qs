@@ -144,6 +144,28 @@ Flickable {
             font.letterSpacing: 1.6
             color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.68)
           }
+
+          Rectangle {
+            visible: Config.lockscreenShowWeather
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: 16
+            width: previewWeatherTxt.implicitWidth + 14
+            radius: 8
+            color: Qt.rgba(0, 0, 0, 0.34)
+            border.color: Qt.rgba(1, 1, 1, 0.12)
+            border.width: 1
+
+            Text {
+              id: previewWeatherTxt
+              anchors.centerIn: parent
+              text: Config.lockscreenWeatherStyle === "compact"
+                ? "󰖕  21°"
+                : "󰖕  21° · Parçalı Bulutlu · İzmir"
+              font.family: Style.fontText
+              font.pixelSize: 8
+              color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.80)
+            }
+          }
         }
 
         // Mini Bottom-Left Media Pill
@@ -380,6 +402,72 @@ Flickable {
       }
 
       SettingsCard {
+        SettingsRow {
+          iconText: "󰖕"
+          title: "Hava Durumu Göstergesi"
+          subtitle: "Tarihin hemen altında güncel sıcaklık, durum ve şehir bilgisini gösterir."
+          showDivider: true
+
+          SettingsToggle {
+            checked: Config.lockscreenShowWeather
+            onToggled: isChecked => {
+              Config.saveConfig({ "lockscreen": { "show_weather": isChecked } })
+              root.notifyToast("Kilit ekranı hava durumu ayarı kaydedildi.", false)
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.lockscreenShowWeather
+          iconText: "󰔡"
+          title: "Hava Durumu Görünüm Stili"
+          subtitle: "Kompakt yalnızca ikon ve sıcaklık gösterir; Detaylı durum ve şehir ekler."
+          showDivider: true
+
+          RowLayout {
+            spacing: 6
+
+            Repeater {
+              model: [
+                { "id": "compact",  "label": "Kompakt" },
+                { "id": "detailed", "label": "Detaylı" }
+              ]
+
+              delegate: Rectangle {
+                required property var modelData
+                readonly property bool isSel: Config.lockscreenWeatherStyle === modelData.id
+                height: 28
+                implicitWidth: wsTxt.implicitWidth + 18
+                radius: 7
+                color: isSel ? Qt.alpha(Style.accent, 0.16) : (wsMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
+                border.color: isSel ? Style.accent : Style.appBorder
+                border.width: 1
+
+                Text {
+                  id: wsTxt
+                  anchors.centerIn: parent
+                  text: modelData.label
+                  font.family: Style.fontDisplay
+                  font.pixelSize: 11
+                  font.weight: isSel ? Font.DemiBold : Font.Medium
+                  color: isSel ? Style.accent : Style.textSecondary
+                }
+
+                MouseArea {
+                  id: wsMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    Config.saveConfig({ "lockscreen": { "weather_style": modelData.id } })
+                    root.notifyToast("Kilit ekranı hava durumu stili: " + modelData.label, false)
+                  }
+                }
+              }
+            }
+          }
+        }
+
         SettingsRow {
           iconText: "󰎆"
           title: "Medya Oynatıcı Kapsülü"
