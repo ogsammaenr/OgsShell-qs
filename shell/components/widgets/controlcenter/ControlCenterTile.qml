@@ -2625,18 +2625,39 @@ Item {
   }
 
   // =========================================================================
-  // 15. WEATHER WIDGET (Visual Placeholder — Ready for Future Weather Service)
+  // 15. WEATHER WIDGET (Live Go Weather Service + Click to Open WeatherView)
   // =========================================================================
   Loader {
     anchors.fill: parent
     active: root.widgetId === "weather"
     sourceComponent: Rectangle {
       id: weatherBox
+      readonly property color weatherTint: {
+        let cat = ctrl.weatherCategory || "partly_cloudy"
+        if (cat === "clear_day") return Style.accentYellow
+        if (cat === "clear_night" || cat === "rain") return Style.accent
+        if (cat === "storm") return Style.accentOrange
+        return Style.accentCyan
+      }
+      readonly property color weatherIconColor: {
+        let cat = ctrl.weatherCategory || "partly_cloudy"
+        if (cat === "clear_day" || cat === "partly_cloudy") return Style.accentYellow
+        if (cat === "clear_night") return Style.accent
+        if (cat === "rain" || cat === "snow") return Style.accentCyan
+        if (cat === "storm") return Style.accentOrange
+        return Style.textSecondary
+      }
+
       radius: root.effectiveRadius
-      color: root.isSwiss ? "transparent" : Style.surface
-      border.color: Style.borderSubtle
+      color: root.isSwiss
+        ? (weatherMouse.containsMouse ? Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.05) : "transparent")
+        : (weatherMouse.containsMouse ? Style.surfaceHover : Style.surface)
+      border.color: weatherMouse.containsMouse ? Qt.rgba(weatherTint.r, weatherTint.g, weatherTint.b, 0.42) : Style.borderSubtle
       border.width: 1
       clip: true
+
+      Behavior on color { ColorAnimation { duration: 140 } }
+      Behavior on border.color { ColorAnimation { duration: 140 } }
 
       // Subtle Atmospheric Sky-Theme Gradient Backdrop
       Rectangle {
@@ -2645,7 +2666,7 @@ Item {
         radius: root.effectiveRadius
         gradient: Gradient {
           orientation: Gradient.Horizontal
-          GradientStop { position: 0.0; color: Qt.rgba(Style.accentCyan.r, Style.accentCyan.g, Style.accentCyan.b, 0.20) }
+          GradientStop { position: 0.0; color: Qt.rgba(weatherBox.weatherTint.r, weatherBox.weatherTint.g, weatherBox.weatherTint.b, weatherMouse.containsMouse ? 0.28 : 0.20) }
           GradientStop { position: 0.65; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.10) }
           GradientStop { position: 1.0; color: "transparent" }
         }
@@ -2656,8 +2677,8 @@ Item {
         visible: root.isCompact1x1
         anchors.centerIn: parent
         spacing: 1
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰖕"; font.pixelSize: 18; color: Style.accentYellow }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "18°"; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.Bold; color: Style.textPrimary }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: ctrl.weatherIcon; font.pixelSize: 18; color: weatherBox.weatherIconColor }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: ctrl.weatherTempText; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.Bold; color: Style.textPrimary }
       }
 
       // Wide 1-row Mode (w >= 2, h === 1)
@@ -2669,9 +2690,9 @@ Item {
         spacing: 10
 
         Text {
-          text: "󰖕"
+          text: ctrl.weatherIcon
           font.pixelSize: 22
-          color: Style.accentYellow
+          color: weatherBox.weatherIconColor
           Layout.alignment: Qt.AlignVCenter
         }
 
@@ -2679,12 +2700,12 @@ Item {
           Layout.fillWidth: true
           spacing: 0
           Text {
-            text: "İstanbul"
+            text: ctrl.weatherCity
             font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: Font.DemiBold
             color: Style.textPrimary; elide: Text.ElideRight; Layout.fillWidth: true
           }
           Text {
-            text: "Parçalı Bulutlu"
+            text: ctrl.weatherCondition
             font.family: Style.fontText; font.pixelSize: 10
             color: Style.textSecondary; elide: Text.ElideRight; Layout.fillWidth: true
           }
@@ -2694,13 +2715,13 @@ Item {
           Layout.alignment: Qt.AlignVCenter
           spacing: 0
           Text {
-            text: "18°"
+            text: ctrl.weatherTempText
             font.family: Style.fontDisplay; font.pixelSize: 18; font.weight: Font.Bold
             color: Style.textPrimary; Layout.alignment: Qt.AlignRight
           }
           Text {
             visible: weatherBox.width >= 180
-            text: "Y:21° D:13°"
+            text: "Y:" + ctrl.weatherHighText + " D:" + ctrl.weatherLowText
             font.family: Style.fontText; font.pixelSize: 9
             color: Style.textMuted; Layout.alignment: Qt.AlignRight
           }
@@ -2719,24 +2740,32 @@ Item {
           ColumnLayout {
             Layout.fillWidth: true
             spacing: 1
-            Text { text: "İstanbul"; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.DemiBold; color: Style.textPrimary }
-            Text { text: "Parçalı Bulutlu"; font.family: Style.fontText; font.pixelSize: 10; color: Style.textSecondary }
+            Text { text: ctrl.weatherCity; font.family: Style.fontDisplay; font.pixelSize: 12; font.weight: Font.DemiBold; color: Style.textPrimary; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { text: ctrl.weatherCondition; font.family: Style.fontText; font.pixelSize: 10; color: Style.textSecondary; elide: Text.ElideRight; Layout.fillWidth: true }
           }
-          Text { text: "󰖕"; font.pixelSize: 24; color: Style.accentYellow }
+          Text { text: ctrl.weatherIcon; font.pixelSize: 24; color: weatherBox.weatherIconColor }
         }
 
         Item { Layout.fillHeight: true }
 
         RowLayout {
           Layout.fillWidth: true
-          Text { text: "18°"; font.family: Style.fontDisplay; font.pixelSize: 26; font.weight: Font.Bold; color: Style.textPrimary }
+          Text { text: ctrl.weatherTempText; font.family: Style.fontDisplay; font.pixelSize: 26; font.weight: Font.Bold; color: Style.textPrimary }
           Item { Layout.fillWidth: true }
           ColumnLayout {
             spacing: 1
-            Text { text: "Y:21° · D:13°"; font.family: Style.fontDisplay; font.pixelSize: 10; font.weight: Font.Medium; color: Style.textSecondary; Layout.alignment: Qt.AlignRight }
-            Text { text: "Nem %62"; font.family: Style.fontText; font.pixelSize: 9; color: Style.textMuted; Layout.alignment: Qt.AlignRight }
+            Text { text: "Y:" + ctrl.weatherHighText + " · D:" + ctrl.weatherLowText; font.family: Style.fontDisplay; font.pixelSize: 10; font.weight: Font.Medium; color: Style.textSecondary; Layout.alignment: Qt.AlignRight }
+            Text { text: ctrl.weatherHumidityText; font.family: Style.fontText; font.pixelSize: 9; color: Style.textMuted; Layout.alignment: Qt.AlignRight }
           }
         }
+      }
+
+      MouseArea {
+        id: weatherMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: ctrl.openView("WEATHER")
       }
     }
   }

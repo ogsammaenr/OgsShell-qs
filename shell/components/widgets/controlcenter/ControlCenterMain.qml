@@ -156,6 +156,18 @@ Item {
   }
   readonly property string currencyLastUpdated: (ipc && ipc.currencyRates && ipc.currencyRates.last_updated) ? ipc.currencyRates.last_updated : ""
 
+  // Live Weather State (from Go daemon ipc.weatherState)
+  readonly property var weatherData: (ipc && ipc.weatherState) ? ipc.weatherState : null
+  readonly property bool weatherHasData: !!(weatherData && weatherData.has_data)
+  readonly property string weatherCity: (weatherData && weatherData.active_city && weatherData.active_city.name) ? weatherData.active_city.name : "İzmir"
+  readonly property string weatherCondition: (weatherData && weatherData.current && weatherData.current.condition) ? weatherData.current.condition : "Yükleniyor..."
+  readonly property string weatherIcon: (weatherData && weatherData.current && weatherData.current.icon) ? weatherData.current.icon : "󰖕"
+  readonly property string weatherCategory: (weatherData && weatherData.current && weatherData.current.category) ? weatherData.current.category : "partly_cloudy"
+  readonly property string weatherTempText: (weatherHasData && weatherData.current) ? (Math.round(Number(weatherData.current.temperature)) + "°") : "--°"
+  readonly property string weatherHighText: (weatherHasData && weatherData.current) ? (Math.round(Number(weatherData.current.temp_max)) + "°") : "--°"
+  readonly property string weatherLowText: (weatherHasData && weatherData.current) ? (Math.round(Number(weatherData.current.temp_min)) + "°") : "--°"
+  readonly property string weatherHumidityText: (weatherHasData && weatherData.current) ? ("Nem %" + weatherData.current.humidity) : "Nem --"
+
   // MPRIS Media State
   readonly property var activeMediaPlayer: {
     if (!Mpris || !Mpris.players || !Mpris.players.values || Mpris.players.values.length === 0) return null

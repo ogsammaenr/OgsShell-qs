@@ -8,7 +8,7 @@ Item {
   id: root
 
   property var ipc
-  property string currentView: "MAIN" // "MAIN" | "WIFI" | "BLUETOOTH" | "NOTIFICATIONS" | "CLIPBOARD" | "KEYBOARD" | "THEMES" | "AUDIO_MIXER"
+  property string currentView: "MAIN" // "MAIN" | "WIFI" | "BLUETOOTH" | "NOTIFICATIONS" | "CLIPBOARD" | "KEYBOARD" | "THEMES" | "AUDIO_MIXER" | "WEATHER"
 
   function resetToMain() {
     currentView = "MAIN"
@@ -34,12 +34,14 @@ Item {
   readonly property int preferredIslandWidth: {
     if (currentView === "MAIN") return mainGridDims.islandWidth
     if (currentView === "THEMES") return 540
+    if (currentView === "WEATHER") return 548
     if (currentView === "AUDIO_MIXER") return 490
     return 480
   }
   readonly property int preferredIslandHeight: {
     if (currentView === "MAIN") return mainGridDims.islandHeight
     if (currentView === "THEMES") return 356
+    if (currentView === "WEATHER") return 440
     if (currentView === "AUDIO_MIXER") return 350
     return 330
   }
@@ -132,6 +134,17 @@ Item {
       active: root.currentView === "AUDIO_MIXER"
       visible: active
       sourceComponent: AudioMixerView {
+        ipc: root.ipc
+        onBackRequested: root.currentView = "MAIN"
+      }
+    }
+
+    // 9. Weather Sub-App (Lazy Loaded)
+    Loader {
+      anchors.fill: parent
+      active: root.currentView === "WEATHER"
+      visible: active
+      sourceComponent: WeatherView {
         ipc: root.ipc
         onBackRequested: root.currentView = "MAIN"
       }
