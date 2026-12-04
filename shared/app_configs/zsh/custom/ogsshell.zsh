@@ -60,6 +60,8 @@ _ogsshell() {
     'lockscreen:ogsShell yerel kilit ekranı ile oturumu kilitler'
     'toggle_themes:Tema seçici panelini açar/kapatır'
     'themes:Tema seçici panelini açar/kapatır'
+    'toggle_weather:Hava Durumu uygulamasını açar/kapatır'
+    'weather:Hava Durumu uygulamasını açar/kapatır'
     'theme:Tema seçici panelini açar/kapatır'
     'toggle_dnd:Rahatsız Etme modunu (DND) açar/kapatır'
     'dnd:Rahatsız Etme modunu (DND) açar/kapatır'
@@ -152,6 +154,7 @@ _ogsshell() {
           local -a apps
           apps=(
             'themes:Tema Galerisi'
+            'weather:Hava Durumu Uygulaması'
             'notifications:Bildirim Merkezi'
             'control_center:Kontrol Merkezi'
             'power:Güç ve Oturum Menüsü'
