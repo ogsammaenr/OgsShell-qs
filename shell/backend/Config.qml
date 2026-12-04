@@ -146,6 +146,14 @@ Item {
     "default_target": "TRY"
   })
 
+  property var weather: ({
+    "enabled": true,
+    "unit": "celsius",
+    "wind_unit": "kmh",
+    "sync_interval_min": 30,
+    "alerts_enabled": false
+  })
+
   property var lockscreen: ({
     "blur_radius": 64,
     "dim_opacity": 0.46,
@@ -154,6 +162,8 @@ Item {
     "date_font": "SF Pro Text",
     "clock_size": 196,
     "date_size": 18,
+    "show_weather": true,
+    "weather_style": "detailed",
     "show_media": true,
     "show_power": true,
     "pam_config": "login"
@@ -352,6 +362,15 @@ Item {
   readonly property string currencyDefaultTarget: (currency && currency.default_target) ? currency.default_target : "TRY"
 
   // =========================================================================
+  // First-Class Typed Reactive Weather Accessors
+  // =========================================================================
+  readonly property bool weatherEnabled: (weather && weather.enabled !== undefined) ? weather.enabled : true
+  readonly property string weatherUnit: (weather && weather.unit) ? weather.unit : "celsius"
+  readonly property string weatherWindUnit: (weather && weather.wind_unit) ? weather.wind_unit : "kmh"
+  readonly property int weatherSyncIntervalMin: (weather && weather.sync_interval_min !== undefined) ? weather.sync_interval_min : 30
+  readonly property bool weatherAlertsEnabled: (weather && weather.alerts_enabled !== undefined) ? weather.alerts_enabled : false
+
+  // =========================================================================
   // First-Class Typed Reactive Lock Screen Accessors
   // =========================================================================
   readonly property int lockscreenBlurRadius: (lockscreen && lockscreen.blur_radius !== undefined) ? lockscreen.blur_radius : 64
@@ -374,6 +393,8 @@ Item {
   readonly property string lockscreenDateFont: (lockscreen && lockscreen.date_font) ? lockscreen.date_font : "SF Pro Text"
   readonly property int lockscreenClockSize: (lockscreen && lockscreen.clock_size !== undefined) ? lockscreen.clock_size : 196
   readonly property int lockscreenDateSize: (lockscreen && lockscreen.date_size !== undefined) ? lockscreen.date_size : 18
+  readonly property bool lockscreenShowWeather: (lockscreen && lockscreen.show_weather !== undefined) ? lockscreen.show_weather : true
+  readonly property string lockscreenWeatherStyle: (lockscreen && lockscreen.weather_style === "compact") ? "compact" : "detailed"
   readonly property bool lockscreenShowMedia: (lockscreen && lockscreen.show_media !== undefined) ? lockscreen.show_media : true
   readonly property bool lockscreenShowPower: (lockscreen && lockscreen.show_power !== undefined) ? lockscreen.show_power : true
   readonly property string lockscreenPamConfig: (lockscreen && lockscreen.pam_config) ? lockscreen.pam_config : "login"
@@ -640,6 +661,7 @@ Item {
     if (cfg.corner_tray) root.cornerTray = Object.assign({}, root.cornerTray, cfg.corner_tray)
     if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
     if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
+    if (cfg.weather) root.weather = Object.assign({}, root.weather, cfg.weather)
     if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
     if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
     if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
@@ -665,6 +687,7 @@ Item {
       "corner_tray": root.cornerTray,
       "shadows": root.shadows,
       "currency": root.currency,
+      "weather": root.weather,
       "lockscreen": root.lockscreen,
       "settings_app": root.settingsApp,
       "control_center": root.controlCenter,
@@ -901,6 +924,7 @@ Item {
       if (cfg.corner_tray) root.cornerTray = Object.assign({}, root.cornerTray, cfg.corner_tray)
       if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
       if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
+      if (cfg.weather) root.weather = Object.assign({}, root.weather, cfg.weather)
       if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
       if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
       if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
