@@ -75,6 +75,22 @@ FocusScope {
   readonly property string mediaTitle: (activePlayer && activePlayer.trackTitle && activePlayer.trackTitle.length > 0) ? activePlayer.trackTitle : "Medya"
   readonly property string mediaArtist: (activePlayer && activePlayer.trackArtist && activePlayer.trackArtist.length > 0) ? activePlayer.trackArtist : (activePlayer && activePlayer.identity ? activePlayer.identity : "")
 
+  // Live Weather State (from Go daemon ipc.weatherState)
+  readonly property var weatherData: (root.ipc && root.ipc.weatherState) ? root.ipc.weatherState : null
+  readonly property bool hasWeatherData: !!(weatherData && weatherData.has_data && weatherData.current)
+  readonly property string weatherIcon: (hasWeatherData && weatherData.current.icon) ? weatherData.current.icon : "󰖕"
+  readonly property string weatherTempText: hasWeatherData ? (Math.round(Number(weatherData.current.temperature)) + "°") : ""
+  readonly property string weatherCondition: (hasWeatherData && weatherData.current.condition) ? weatherData.current.condition : ""
+  readonly property string weatherCity: (weatherData && weatherData.active_city && weatherData.active_city.name) ? weatherData.active_city.name : ""
+  readonly property color weatherIconColor: {
+    let cat = (hasWeatherData && weatherData.current.category) ? weatherData.current.category : ""
+    if (cat === "clear_day" || cat === "partly_cloudy") return Style.accentYellow
+    if (cat === "rain" || cat === "snow") return Style.accentCyan
+    if (cat === "storm") return Style.accentOrange
+    if (cat === "clear_night") return Style.accent
+    return "#f4f5f8"
+  }
+
   // Session Action Runner
   Process {
     id: powerProc
@@ -210,6 +226,77 @@ FocusScope {
         radius: 14
         samples: 20
         color: Qt.rgba(0, 0, 0, 0.45)
+      }
+    }
+
+    // Compact / Detailed Weather Pill Directly Beneath Date
+    Rectangle {
+      id: weatherPill
+      readonly property bool isDetailed: Config.lockscreenWeatherStyle !== "compact"
+      visible: Config.lockscreenShowWeather && root.hasWeatherData
+      anchors.horizontalCenter: parent.horizontalCenter
+      height: 30
+      width: lockWeatherRow.implicitWidth + (isDetailed ? 24 : 20)
+      radius: 15
+      color: Qt.rgba(0, 0, 0, 0.28)
+      border.width: 1
+      border.color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.12)
+
+      Row {
+        id: lockWeatherRow
+        anchors.centerIn: parent
+        spacing: 7
+
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.weatherIcon
+          font.pixelSize: 15
+          color: root.weatherIconColor
+        }
+
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.weatherTempText
+          font.family: Style.fontDisplay
+          font.pixelSize: 13
+          font.weight: Font.DemiBold
+          color: "#f4f5f8"
+        }
+
+        Text {
+          visible: weatherPill.isDetailed && root.weatherCondition.length > 0
+          anchors.verticalCenter: parent.verticalCenter
+          text: "·"
+          font.pixelSize: 12
+          color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.36)
+        }
+
+        Text {
+          visible: weatherPill.isDetailed && root.weatherCondition.length > 0
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.weatherCondition
+          font.family: Style.fontText
+          font.pixelSize: 12
+          font.weight: Font.Medium
+          color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.78)
+        }
+
+        Text {
+          visible: weatherPill.isDetailed && root.weatherCity.length > 0
+          anchors.verticalCenter: parent.verticalCenter
+          text: "·"
+          font.pixelSize: 12
+          color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.36)
+        }
+
+        Text {
+          visible: weatherPill.isDetailed && root.weatherCity.length > 0
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.weatherCity
+          font.family: Style.fontText
+          font.pixelSize: 11
+          color: Qt.rgba(244 / 255, 245 / 255, 248 / 255, 0.56)
+        }
       }
     }
   }

@@ -28,7 +28,9 @@ Item {
   property string clockAppActiveTab: "WORLD" // "WORLD" | "POMODORO" | "STOPWATCH" | "ALARMS"
   property string controlCenterInitialView: "MAIN"
   property bool gameModeActive: false
+  property bool recordingPillDismissed: false
   readonly property bool isIslandHovered: islandHoverHandler.hovered
+  readonly property bool showRecordingPill: !root.gameModeActive && !!(root.ipc && root.ipc.isRecording) && !root.recordingPillDismissed && root.stateMode !== "EXPANDED" && root.stateMode !== "TRANSIENT"
 
   onGameModeActiveChanged: {
     if (gameModeActive) {
@@ -229,7 +231,12 @@ Item {
       });
     }
 
+    function onIsRecordingChanged() {
+      root.recordingPillDismissed = false;
+    }
+
     function onRecordingFinished(payload) {
+      root.recordingPillDismissed = false;
       let path = (payload && payload.file_path) ? payload.file_path : "";
       root.enqueueNotification({
         id: "recording_" + Date.now(),
@@ -300,7 +307,7 @@ Item {
       return;
     }
 
-    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") {
+    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER") {
       let sub = "MAIN";
       if (target === "THEMES" || target === "THEME") sub = "THEMES";
       else if (target === "NOTIFICATIONS" || target === "NOTIFICATION") sub = "NOTIFICATIONS";
@@ -309,6 +316,7 @@ Item {
       else if (target === "BLUETOOTH") sub = "BLUETOOTH";
       else if (target === "KEYBOARD") sub = "KEYBOARD";
       else if (target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") sub = "AUDIO_MIXER";
+      else if (target === "WEATHER") sub = "WEATHER";
       else if (subview && subview.length > 0) sub = subview.toUpperCase();
 
       if (root.stateMode === "EXPANDED" && root.expandedActiveTab === "CONTROL_CENTER" && controlCenterLoader.item && controlCenterLoader.item.currentView === sub) {
@@ -359,7 +367,7 @@ Item {
       return;
     }
 
-    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") {
+    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER") {
       let sub = "MAIN";
       if (target === "THEMES" || target === "THEME") sub = "THEMES";
       else if (target === "NOTIFICATIONS" || target === "NOTIFICATION") sub = "NOTIFICATIONS";
@@ -368,6 +376,7 @@ Item {
       else if (target === "BLUETOOTH") sub = "BLUETOOTH";
       else if (target === "KEYBOARD") sub = "KEYBOARD";
       else if (target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") sub = "AUDIO_MIXER";
+      else if (target === "WEATHER") sub = "WEATHER";
       else if (subview && subview.length > 0) sub = subview.toUpperCase();
 
       root.controlCenterInitialView = sub;
@@ -418,6 +427,7 @@ Item {
       root.notificationStack = []
     }
     expandedUnhoverTimer.stop()
+    root.controlCenterInitialView = "MAIN"
     if (controlCenterLoader.item) {
       controlCenterLoader.item.resetToMain()
     }
@@ -806,9 +816,8 @@ Item {
   // Dynamic geometry derived from active form-factor (Island vs Notch)
   implicitWidth: {
     let _rev = Config.configRevision
-    // Recording pill compact width (overrides IDLE/HOVER when recording is active)
-    let isRec = root.ipc && root.ipc.isRecording
-    if (isRec && stateMode !== "EXPANDED" && stateMode !== "TRANSIENT") {
+    // Recording pill compact width (overrides IDLE/HOVER when recording pill is active)
+    if (root.showRecordingPill) {
       return root.isIslandHovered ? 260 : 210
     }
     switch (stateMode) {
@@ -1114,26 +1123,41 @@ Item {
   }
 
   // Left-Click Gesture: If transient notification, activates app with tactile pulse animation & dismisses
-  // If recording is active in non-expanded mode, stops the recording
+  // If recording pill is visible and click is outside the stop button, dismisses recording pill back to normal clock bar
   TapHandler {
     acceptedButtons: Qt.LeftButton
-    onTapped: {
+    onTapped: (eventPoint) => {
       if (root.stateMode === "TRANSIENT") {
         root.dismissFront(true)
         return
       }
-      if (root.ipc && root.ipc.isRecording && root.stateMode !== "EXPANDED") {
-        root.ipc.stopRecording()
+      if (root.showRecordingPill) {
+        if (stopRecordingBtn.visible) {
+          if (stopBtnMouse.containsMouse) return
+          if (eventPoint && eventPoint.position) {
+            let pt = stopRecordingBtn.mapFromItem(root, eventPoint.position.x, eventPoint.position.y)
+            if (pt.x >= 0 && pt.x <= stopRecordingBtn.width && pt.y >= 0 && pt.y <= stopRecordingBtn.height) {
+              return
+            }
+          }
+        }
+        root.recordingPillDismissed = true
       }
     }
   }
 
-  // Middle-Click Gesture: Dismisses front notification; second card ascends with spring physics
+  // Middle-Click Gesture:
+  // - In TRANSIENT mode: dismisses front notification; second card ascends with spring physics
+  // - When recording is active and island/notch is in HOVER state: stops the active recording
   TapHandler {
     acceptedButtons: Qt.MiddleButton
     onTapped: {
       if (root.stateMode === "TRANSIENT") {
         root.dismissFront(false)
+        return
+      }
+      if (!root.gameModeActive && root.ipc && root.ipc.isRecording && root.stateMode === "HOVER" && root.isIslandHovered) {
+        root.ipc.stopRecording()
       }
     }
   }
@@ -1147,6 +1171,7 @@ Item {
         return
       }
       if (root.stateMode === "HOVER" || root.stateMode === "IDLE") {
+        root.controlCenterInitialView = "MAIN"
         if (controlCenterLoader.item) {
           controlCenterLoader.item.resetToMain()
         }
@@ -1174,7 +1199,7 @@ Item {
       anchors.rightMargin: 16
       anchors.topMargin: 4
       anchors.bottomMargin: 4
-      opacity: (!root.gameModeActive && (root.stateMode === "IDLE" || root.stateMode === "HOVER") && (!root.ipc || !root.ipc.isRecording)) ? 1.0 : 0.0
+      opacity: (!root.gameModeActive && (root.stateMode === "IDLE" || root.stateMode === "HOVER") && !root.showRecordingPill) ? 1.0 : 0.0
       visible: opacity > 0.0
 
       Behavior on opacity {
@@ -1241,6 +1266,7 @@ Item {
           height: 28
 
           onClicked: {
+            root.controlCenterInitialView = "MAIN"
             if (controlCenterLoader.item) {
               controlCenterLoader.item.resetToMain()
             }
@@ -1280,7 +1306,7 @@ Item {
       anchors.rightMargin: 14
       anchors.topMargin: 4
       anchors.bottomMargin: 4
-      opacity: (!root.gameModeActive && root.ipc && root.ipc.isRecording && root.stateMode !== "EXPANDED" && root.stateMode !== "TRANSIENT") ? 1.0 : 0.0
+      opacity: root.showRecordingPill ? 1.0 : 0.0
       visible: opacity > 0.0
 
       Behavior on opacity {
@@ -1332,6 +1358,7 @@ Item {
 
         // Hover-revealed stop button
         Rectangle {
+          id: stopRecordingBtn
           width: stopBtnRow.implicitWidth + 14
           height: 22
           radius: 11
@@ -1366,6 +1393,7 @@ Item {
           MouseArea {
             id: stopBtnMouse
             anchors.fill: parent
+            enabled: root.showRecordingPill && root.isIslandHovered
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
@@ -1506,8 +1534,10 @@ Item {
           ipc: root.ipc
         }
         onLoaded: {
-          if (item && root.controlCenterInitialView && root.controlCenterInitialView !== "MAIN") {
-            item.setView(root.controlCenterInitialView)
+          let initial = root.controlCenterInitialView
+          root.controlCenterInitialView = "MAIN"
+          if (item && initial && initial !== "MAIN") {
+            item.setView(initial)
           }
         }
       }

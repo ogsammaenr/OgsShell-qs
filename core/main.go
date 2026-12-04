@@ -21,6 +21,7 @@ import (
 	"ogsShell/core/services/notifications"
 	"ogsShell/core/services/theme"
 	"ogsShell/core/services/theme/adapters"
+	"ogsShell/core/services/weather"
 	"ogsShell/core/services/wifi"
 	"os"
 	"os/signal"
@@ -324,6 +325,48 @@ func main() {
 		})
 		cMgr.Start(ctx)
 		log.Info("Kur çevirici servisi başarıyla başlatıldı")
+	}
+
+	// Hava Durumu (Weather) servisini başlat
+	var weatherMgr weather.WeatherManager
+	wMgr, err := weather.NewDefaultWeatherManager()
+	if err != nil {
+		log.Error("Hava durumu servisi başlatılamadı", "err", err)
+	} else {
+		defer wMgr.Close()
+		weatherMgr = wMgr
+		wMgr.SetUpdateCallback(func(state *weather.WeatherState) {
+			payloadBytes, _ := json.Marshal(state)
+			_ = server.Broadcast(ipc.Event{
+				Type:    "weather_update",
+				Payload: payloadBytes,
+			})
+		})
+		wMgr.SetAlertCallback(func(alert weather.WeatherAlert) {
+			if notifMgr == nil {
+				return
+			}
+			created, shouldPopup, reason, procErr := notifMgr.ProcessIncoming(notifications.AddNotificationPayload{
+				AppName: "Hava Durumu",
+				Summary: alert.Summary,
+				Body:    alert.Body,
+				Icon:    alert.Icon,
+				Urgency: alert.Urgency,
+			})
+			if procErr == nil && created != nil {
+				respBytes, _ := json.Marshal(notifications.NotificationReceivedPayload{
+					Notification: *created,
+					ShouldPopup:  shouldPopup,
+					Reason:       reason,
+				})
+				_ = server.Broadcast(ipc.Event{
+					Type:    "notification_received",
+					Payload: respBytes,
+				})
+			}
+		})
+		wMgr.Start(ctx)
+		log.Info("Hava durumu servisi başarıyla başlatıldı")
 	}
 
 	// Ekran Yakalama, OCR ve Kayıt servisini başlat
@@ -1439,7 +1482,8 @@ func main() {
 			"toggle_wifi_view", "open_wifi",
 			"toggle_bluetooth_view", "open_bluetooth",
 			"toggle_audio_mixer", "open_audio_mixer",
-			"toggle_mixer", "open_mixer":
+			"toggle_mixer", "open_mixer",
+			"toggle_weather", "open_weather":
 			log.Info("Uygulama kısayol aksiyonu alındı", "action", action.Name)
 			payloadBytes := action.Args
 			if len(payloadBytes) == 0 {
@@ -1479,6 +1523,177 @@ func main() {
 				return fmt.Errorf("kur servisi devrede değil")
 			}
 			return currencyMgr.ReloadConfig()
+
+		case "get_weather":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			st := weatherMgr.GetState()
+			payloadBytes, _ := json.Marshal(st)
+			return server.Broadcast(ipc.Event{
+				Type:    "weather_update",
+				Payload: payloadBytes,
+			})
+
+		case "refresh_weather", "sync_weather":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			go func() {
+				syncCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if err := weatherMgr.Refresh(syncCtx); err != nil {
+					log.Warn("Manuel hava durumu yenileme hatası", "err", err)
+				}
+			}()
+			return nil
+
+		case "search_weather_cities":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			var p struct {
+				Query string `json:"query"`
+			}
+			if len(action.Args) > 0 {
+				_ = json.Unmarshal(action.Args, &p)
+			}
+			go func(q string) {
+				searchCtx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+				defer cancel()
+				results, err := weatherMgr.SearchCities(searchCtx, q)
+				resPayload := weather.CitySearchResultPayload{
+					Query:   q,
+					Results: results,
+				}
+				if err != nil {
+					resPayload.Error = err.Error()
+					resPayload.Results = []weather.WeatherCity{}
+				}
+				payloadBytes, _ := json.Marshal(resPayload)
+				_ = server.Broadcast(ipc.Event{
+					Type:    "weather_city_search_results",
+					Payload: payloadBytes,
+				})
+			}(p.Query)
+			return nil
+
+		case "set_weather_city":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			var p struct {
+				ID        string  `json:"id"`
+				Name      string  `json:"name"`
+				Admin1    string  `json:"admin1"`
+				Country   string  `json:"country"`
+				Latitude  float64 `json:"latitude"`
+				Longitude float64 `json:"longitude"`
+				Timezone  string  `json:"timezone"`
+			}
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("geçersiz şehir parametresi: %w", err)
+			}
+			go func() {
+				syncCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if p.Name != "" {
+					city := weather.WeatherCity{
+						ID:        p.ID,
+						Name:      p.Name,
+						Admin1:    p.Admin1,
+						Country:   p.Country,
+						Latitude:  p.Latitude,
+						Longitude: p.Longitude,
+						Timezone:  p.Timezone,
+					}
+					if err := weatherMgr.SetActiveCity(syncCtx, city); err != nil {
+						log.Warn("Aktif şehir güncellenemedi", "err", err)
+					}
+				} else if p.ID != "" {
+					if err := weatherMgr.SetActiveCityByID(syncCtx, p.ID); err != nil {
+						log.Warn("Kayıtlı şehre geçilemedi", "id", p.ID, "err", err)
+					}
+				}
+			}()
+			return nil
+
+		case "add_weather_city":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			var p struct {
+				ID        string  `json:"id"`
+				Name      string  `json:"name"`
+				Admin1    string  `json:"admin1"`
+				Country   string  `json:"country"`
+				Latitude  float64 `json:"latitude"`
+				Longitude float64 `json:"longitude"`
+				Timezone  string  `json:"timezone"`
+				Activate  *bool   `json:"activate"`
+			}
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("geçersiz şehir ekleme parametresi: %w", err)
+			}
+			activate := true
+			if p.Activate != nil {
+				activate = *p.Activate
+			}
+			go func() {
+				syncCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				city := weather.WeatherCity{
+					ID:        p.ID,
+					Name:      p.Name,
+					Admin1:    p.Admin1,
+					Country:   p.Country,
+					Latitude:  p.Latitude,
+					Longitude: p.Longitude,
+					Timezone:  p.Timezone,
+				}
+				if err := weatherMgr.AddCity(syncCtx, city, activate); err != nil {
+					log.Warn("Şehir eklenemedi", "err", err)
+				}
+			}()
+			return nil
+
+		case "remove_weather_city":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			var p struct {
+				ID string `json:"id"`
+			}
+			if err := json.Unmarshal(action.Args, &p); err != nil || p.ID == "" {
+				return fmt.Errorf("silinecek şehir ID belirtilmelidir")
+			}
+			go func() {
+				syncCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if err := weatherMgr.RemoveCity(syncCtx, p.ID); err != nil {
+					log.Warn("Şehir silinemedi", "id", p.ID, "err", err)
+				}
+			}()
+			return nil
+
+		case "detect_weather_location":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			go func() {
+				detCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if err := weatherMgr.DetectLocation(detCtx); err != nil {
+					log.Warn("Otomatik konum tespiti hatası", "err", err)
+				}
+			}()
+			return nil
+
+		case "reload_weather_config":
+			if weatherMgr == nil {
+				return fmt.Errorf("hava durumu servisi devrede değil")
+			}
+			return weatherMgr.ReloadConfig()
 
 		case "freeze_screen":
 			if captureMgr == nil {

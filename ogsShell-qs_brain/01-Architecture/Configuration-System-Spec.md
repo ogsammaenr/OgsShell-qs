@@ -197,6 +197,16 @@ The configuration system continuously watches both locations using a real-time e
         "default_target": { "type": "string", "default": "TRY", "description": "Default target currency when not explicitly specified (e.g. 10 usd -> TRY)" }
       }
     },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "bool", "default": true, "description": "Global toggle for Go background weather sync service" },
+        "unit": { "type": "string", "enum": ["celsius", "fahrenheit"], "default": "celsius", "description": "Temperature display unit" },
+        "wind_unit": { "type": "string", "enum": ["kmh", "ms"], "default": "kmh", "description": "Wind speed display unit" },
+        "sync_interval_min": { "type": "integer", "default": 30, "description": "Background Open-Meteo refresh interval in minutes (5 - 1440)" },
+        "alerts_enabled": { "type": "bool", "default": false, "description": "Opt-in smart incoming rain/snow/storm Dynamic Island notifications (3h cooldown, respects DND)" }
+      }
+    },
     "lockscreen": {
       "type": "object",
       "properties": {
@@ -207,6 +217,8 @@ The configuration system continuously watches both locations using a real-time e
         "date_font": { "type": "string", "default": "SF Pro Text", "description": "Font family for the date label beneath the clock" },
         "clock_size": { "type": "integer", "default": 196, "description": "Center hero clock pixelSize" },
         "date_size": { "type": "integer", "default": 18, "description": "Date label pixelSize beneath the clock" },
+        "show_weather": { "type": "bool", "default": true, "description": "Shows compact weather pill directly beneath the lock screen date label" },
+        "weather_style": { "type": "string", "enum": ["compact", "detailed"], "default": "detailed", "description": "Lock screen weather pill format: compact (icon + temp) or detailed (icon + temp + condition + city)" },
         "show_media": { "type": "bool", "default": true, "description": "Shows bottom-left MPRIS media pill when a player is active" },
         "show_power": { "type": "bool", "default": true, "description": "Shows bottom-right circular session action buttons (Suspend, Reboot, Poweroff)" },
         "pam_config": { "type": "string", "default": "login", "description": "PAM service profile under /etc/pam.d/ used by PamContext" }

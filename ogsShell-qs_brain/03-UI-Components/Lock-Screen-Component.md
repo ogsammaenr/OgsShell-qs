@@ -76,11 +76,15 @@ stateDiagram-v2
   "date_font": "SF Pro Text",
   "clock_size": 196,
   "date_size": 18,
+  "show_weather": true,
+  "weather_style": "detailed",
   "show_media": true,
   "show_power": true,
   "pam_config": "login"
 }
 ```
+
+* **Tarih Altı Hava Durumu Kapsülü (`show_weather` & `weather_style`):** Aktif olduğunda ve `[[Weather-Service]]` üzerinden geçerli veri mevcutsa, `dateLabel` bileşeninin hemen altında ince, yarı saydam bir kapsül gösterilir. `weather_style: "compact"` yalnızca ikon ve sıcaklığı (`󰖕 21°`), `"detailed"` ise durum ve şehir adını (`󰖕 21° · Parçalı Bulutlu · İzmir`) ekler; `[[Settings-Application-Component]]` (`LockScreenPage.qml`) üzerinden canlı önizleme ile yönetilebilir.
 
 ---
 
@@ -94,4 +98,5 @@ stateDiagram-v2
 * Keyring Güvenlik Modalı: `[[Keyring-Prompt-Modal]]`
 * Konfigürasyon Sistemi: `[[Configuration-System-Spec]]`
 * Tasarım Token'ları: `[[Style-Design-Tokens]]`
+* Hava Durumu Servisi & Arayüzü: `[[Weather-Service]]`, `[[Weather-View]]`
 * IPC İstemcisi: `[[Daemon-IPC-Client]]`

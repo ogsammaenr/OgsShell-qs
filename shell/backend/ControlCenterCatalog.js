@@ -190,7 +190,7 @@ var WIDGETS = [
     shortName: "Hava",
     icon: "󰖕",
     category: "Bilgi & Yaşam",
-    description: "Görsel hava durumu kartı (Hava Durumu uygulaması için hazır)",
+    description: "Canlı hava durumu kartı (tıkla: saatlik & 7 günlük tahmin uygulaması)",
     minW: 1, maxW: 4, minH: 1, maxH: 2, defaultW: 2, defaultH: 1
   },
   {

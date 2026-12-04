@@ -56,7 +56,9 @@ graph TD
     TRANSIENT -->|Click Body| IDLE
 
     REC_IDLE["IDLE / HOVER + isRecording"] -->|Recording starts| REC_PILL["RECORDING State<br/>(210-260px, Live Recording Pill)"]
-    REC_PILL -->|Left Click or Stop Btn| TRANSIENT_REC["TRANSIENT (Recording Finished Card)"]
+    REC_PILL -->|Left Click Outside Stop Btn| HOVER
+    REC_PILL -->|Stop Btn or HOVER Middle Click| TRANSIENT_REC["TRANSIENT (Recording Finished Card)"]
+    HOVER -->|Middle Click while isRecording| TRANSIENT_REC
     REC_PILL -->|screenshot_captured| TRANSIENT_SS["TRANSIENT (Screenshot Thumbnail Card)"]
 ```
 
@@ -129,14 +131,15 @@ graph TD
 
 ### Canlı Ekran Kaydı Hapı (`recording_state_update` → Layer 1.5)
 
-1. `ipc.isRecording === true` olduğunda `mainBarLayer` gizlenir ve `recordingLayer` görünür:
+1. `ipc.isRecording === true` ve `recordingPillDismissed === false` olduğunda (`showRecordingPill`), `mainBarLayer` gizlenir ve `recordingLayer` görünür:
    - 🔴 Kırmızı nabız atan nokta (`SequentialAnimation`, 600ms `InOutSine`).
    - Canlı `mm:ss` sayaç (`ipc.recordingDuration` reaktif bağlama).
    - 🎙 mikrofon ikonu.
    - Hover'da `[⏹ Kaydı Bitir]` butonu belirir → `ipc.stopRecording()`.
 2. Ada genişliği: `210px` (idle), `260px` (hover).
-3. Sol tıkla da `ipc.stopRecording()` çağrılır.
-4. Kayıt bittiğinde `onRecordingFinished` sinyali ile "🎥 Ekran Kaydı Tamamlandı" TRANSIENT bildirimi 5 saniye gösterilir.
+3. **Normal Saat Durumuna Dönüş (Sol Tık):** Kayıt hapı görünürken `[⏹ Kaydı Bitir]` butonu haricinde ada/çentik üzerinde herhangi bir yere sol tıklandığında kayıt durdurulmaz; `recordingPillDismissed = true` yapılarak normal saat/durum çubuğuna (`mainBarLayer`) dönülür.
+4. **Hover Orta Tık ile Kaydı Bitirme:** Kayıt aktifken yalnızca ada/çentik `HOVER` durumundayken (`stateMode === "HOVER" && isIslandHovered`) fare orta tıkına (`Qt.MiddleButton`) basıldığında `ipc.stopRecording()` çağrılır (`TRANSIENT` veya `EXPANDED` durumlarında kaydı sonlandırmaz).
+5. Kayıt bittiğinde veya yeni kayıt başladığında `recordingPillDismissed` otomatik sıfırlanır ve `onRecordingFinished` sinyali ile "🎥 Ekran Kaydı Tamamlandı" TRANSIENT bildirimi 5 saniye gösterilir.
 
 ### SpringAnimation Fiziği
 

@@ -891,6 +891,7 @@ cmd_help() {
   echo -e "  ${C_CYAN}toggle_power_menu${C_RESET} | ${C_CYAN}power${C_RESET}         Güç & Oturum menüsünü açar/kapatır"
   echo -e "  ${C_CYAN}lock${C_RESET} | ${C_CYAN}lockscreen${C_RESET}                ogsShell yerel kilit ekranı ile oturumu kilitler"
   echo -e "  ${C_CYAN}toggle_themes${C_RESET} | ${C_CYAN}themes${C_RESET} | ${C_CYAN}theme${C_RESET}     Tema seçici panelini açar/kapatır"
+  echo -e "  ${C_CYAN}toggle_weather${C_RESET} | ${C_CYAN}weather${C_RESET} [refresh] Hava Durumu uygulamasını açar/kapatır (veya yeniler)"
   echo -e "  ${C_CYAN}toggle_dnd${C_RESET} | ${C_CYAN}dnd${C_RESET}                       Rahatsız Etme modunu (DND) açar/kapatır"
   echo -e "  ${C_CYAN}switch_layout${C_RESET}                    Klavye dilini bir sonrakine geçirir"
   echo -e "  ${C_CYAN}next_wallpaper${C_RESET}                   Aktif temanın sıradaki duvar kağıdına geçer"
@@ -941,6 +942,7 @@ if [ -z "${ACTION}" ]; then
     toggle_notifications.sh) ACTION="toggle_notifications" ;;
     toggle_power_menu.sh) ACTION="toggle_power_menu" ;;
     toggle_themes.sh) ACTION="toggle_themes" ;;
+    toggle_weather.sh|weather.sh) ACTION="toggle_weather" ;;
     toggle_wifi.sh) ACTION="toggle_wifi" ;;
     preview_starship.sh) ACTION="preview_starship" ;;
     open_shell_app.sh) ACTION="open_app" ;;
@@ -1030,6 +1032,13 @@ case "${ACTION}" in
     ;;
   toggle_themes|themes|theme)
     send_ipc_action "toggle_themes" "{}"
+    ;;
+  toggle_weather|weather)
+    if [ "${ARGS[0]:-}" = "refresh" ] || [ "${ARGS[0]:-}" = "--refresh" ]; then
+      send_ipc_action "refresh_weather" "{}"
+    else
+      send_ipc_action "toggle_weather" "{}"
+    fi
     ;;
   toggle_wifi|wifi)
     send_ipc_action "toggle_wifi_view" "{}"

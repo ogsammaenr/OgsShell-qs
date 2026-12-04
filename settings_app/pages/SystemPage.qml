@@ -15,6 +15,7 @@ Flickable {
 
   readonly property var kb: (ipc && ipc.keyboardLayout) ? ipc.keyboardLayout : ({ "current_keymap": "Turkish", "current_short_code": "TR" })
   readonly property var currencyTargets: ["TRY", "USD", "EUR", "GBP"]
+  readonly property var weatherIntervals: [15, 30, 60, 120]
 
   Process { id: shellActionProc }
 
@@ -163,6 +164,220 @@ Flickable {
               if (root.ipc) {
                 root.ipc.sendAction("sync_currency_rates", {})
                 root.notifyToast("Döviz kurları güncelleniyor...", false)
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 2.5. Weather Service & Smart Alerts
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: 8
+
+      SettingsSectionHeader {
+        titleText: "Hava Durumu Servisi"
+      }
+
+      SettingsCard {
+        SettingsRow {
+          iconText: "󰖕"
+          iconColor: Style.accentYellow
+          title: "Otomatik Hava Durumu Senkronizasyonu"
+          subtitle: "Go arka plan servisi ile Open-Meteo ve Hava Kalitesi (AQI) verilerini güncel tutar."
+          showDivider: true
+
+          SettingsToggle {
+            checked: Config.weatherEnabled
+            onToggled: isChecked => {
+              Config.saveConfig({ "weather": { "enabled": isChecked } })
+              if (root.ipc) root.ipc.sendAction("reload_weather_config", {})
+              root.notifyToast("Hava durumu arka plan servisi " + (isChecked ? "açıldı." : "kapatıldı."), false)
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.weatherEnabled
+          iconText: "󰙾"
+          iconColor: Style.accentCyan
+          title: "Akıllı Yağmur & Fırtına Bildirimleri"
+          subtitle: "Önümüzdeki 1–2 saat içinde yağış veya fırtına yaklaşırken Dynamic Island uyarısı gösterir."
+          showDivider: true
+
+          SettingsToggle {
+            checked: Config.weatherAlertsEnabled
+            onToggled: isChecked => {
+              Config.saveConfig({ "weather": { "alerts_enabled": isChecked } })
+              if (root.ipc) root.ipc.sendAction("reload_weather_config", {})
+              root.notifyToast("Akıllı hava durumu uyarıları " + (isChecked ? "etkinleştirildi." : "kapatıldı."), false)
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.weatherEnabled
+          iconText: "󰔄"
+          title: "Sıcaklık Birimi"
+          subtitle: "Hava durumu kartları, uygulama ve kilit ekranında kullanılacak sıcaklık birimi."
+          showDivider: true
+
+          RowLayout {
+            spacing: 4
+
+            Repeater {
+              model: [
+                { "id": "celsius",    "label": "°C" },
+                { "id": "fahrenheit", "label": "°F" }
+              ]
+              delegate: Rectangle {
+                required property var modelData
+                readonly property bool isSel: Config.weatherUnit === modelData.id
+                width: 44
+                height: 26
+                radius: 6
+                color: isSel ? Qt.alpha(Style.accent, 0.16) : (wuMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
+                border.color: isSel ? Style.accent : Style.appBorder
+                border.width: 1
+
+                Text {
+                  anchors.centerIn: parent
+                  text: modelData.label
+                  font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: isSel ? Font.DemiBold : Font.Normal
+                  color: isSel ? Style.accent : Style.textSecondary
+                }
+
+                MouseArea {
+                  id: wuMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    Config.saveConfig({ "weather": { "unit": modelData.id } })
+                    if (root.ipc) root.ipc.sendAction("reload_weather_config", {})
+                    root.notifyToast("Sıcaklık birimi: " + modelData.label, false)
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.weatherEnabled
+          iconText: "󰖝"
+          title: "Rüzgar Hızı Birimi"
+          subtitle: "Rüzgar ölçümleri için gösterim birimi."
+          showDivider: true
+
+          RowLayout {
+            spacing: 4
+
+            Repeater {
+              model: [
+                { "id": "kmh", "label": "km/s" },
+                { "id": "ms",  "label": "m/s" }
+              ]
+              delegate: Rectangle {
+                required property var modelData
+                readonly property bool isSel: Config.weatherWindUnit === modelData.id
+                width: 52
+                height: 26
+                radius: 6
+                color: isSel ? Qt.alpha(Style.accent, 0.16) : (wwMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
+                border.color: isSel ? Style.accent : Style.appBorder
+                border.width: 1
+
+                Text {
+                  anchors.centerIn: parent
+                  text: modelData.label
+                  font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: isSel ? Font.DemiBold : Font.Normal
+                  color: isSel ? Style.accent : Style.textSecondary
+                }
+
+                MouseArea {
+                  id: wwMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    Config.saveConfig({ "weather": { "wind_unit": modelData.id } })
+                    if (root.ipc) root.ipc.sendAction("reload_weather_config", {})
+                    root.notifyToast("Rüzgar birimi: " + modelData.label, false)
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.weatherEnabled
+          iconText: "󰥔"
+          title: "Arka Plan Yenileme Aralığı"
+          subtitle: "Hava durumunun otomatik olarak güncellenme sıklığı (varsayılan: 30 dk)."
+          showDivider: true
+
+          RowLayout {
+            spacing: 4
+
+            Repeater {
+              model: root.weatherIntervals
+              delegate: Rectangle {
+                required property int modelData
+                readonly property bool isSel: Config.weatherSyncIntervalMin === modelData
+                width: 48
+                height: 26
+                radius: 6
+                color: isSel ? Qt.alpha(Style.accent, 0.16) : (wiMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
+                border.color: isSel ? Style.accent : Style.appBorder
+                border.width: 1
+
+                Text {
+                  anchors.centerIn: parent
+                  text: modelData + " dk"
+                  font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: isSel ? Font.DemiBold : Font.Normal
+                  color: isSel ? Style.accent : Style.textSecondary
+                }
+
+                MouseArea {
+                  id: wiMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    Config.saveConfig({ "weather": { "sync_interval_min": modelData } })
+                    if (root.ipc) root.ipc.sendAction("reload_weather_config", {})
+                    root.notifyToast("Yenileme aralığı: " + modelData + " dakika", false)
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        SettingsRow {
+          visible: Config.weatherEnabled
+          iconText: "󰑐"
+          title: "Konum ve Veri Güncelleme"
+          subtitle: "Hava durumunu anında yenileyin veya IP üzerinden konumu yeniden tespit edin."
+          showDivider: false
+
+          RowLayout {
+            spacing: 6
+
+            SettingsButton {
+              text: "IP Konum"
+              iconText: "󰆤"
+              onClicked: {
+                if (root.ipc) {
+                  root.ipc.sendAction("detect_weather_location", {})
+                  root.notifyToast("IP konumu tespit ediliyor...", false)
+                }
+              }
+            }
+
+            SettingsButton {
+              text: "Güncelle"
+              iconText: "󰑐"
+              isAccent: true
+              onClicked: {
+                if (root.ipc) {
+                  root.ipc.sendAction("refresh_weather", {})
+                  root.notifyToast("Hava durumu güncelleniyor...", false)
+                }
               }
             }
           }

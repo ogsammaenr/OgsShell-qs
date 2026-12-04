@@ -65,6 +65,24 @@ Item {
   // Currency Converter Subsystem
   property var currencyRates: null
 
+  // Weather Forecast & Geocoding Subsystem
+  property var weatherState: null
+  property var weatherCitySearchResults: []
+  property string weatherCitySearchQuery: ""
+  property string _lastWeatherCfgSig: ""
+
+  Connections {
+    target: Config
+    function onConfigUpdated(cfg) {
+      if (!root.isConnected) return;
+      let sig = Config.weatherEnabled + "|" + Config.weatherUnit + "|" + Config.weatherWindUnit + "|" + Config.weatherSyncIntervalMin + "|" + Config.weatherAlertsEnabled;
+      if (root._lastWeatherCfgSig.length > 0 && root._lastWeatherCfgSig !== sig) {
+        root.reloadWeatherConfig();
+      }
+      root._lastWeatherCfgSig = sig;
+    }
+  }
+
   // Screen Capture, OCR & Recording Subsystem
   property bool isRecording: false
   property int recordingDuration: 0
@@ -91,6 +109,8 @@ Item {
   signal launcherResultsUpdated(var payload)
   signal appLaunched(var payload)
   signal currencyRatesUpdated(var payload)
+  signal weatherUpdated(var payload)
+  signal weatherCitySearchUpdated(var payload)
   signal networkDetailsUpdated(var payload)
   signal wiredConnectionsUpdated(var payload)
   signal cleanupDuplicatesCompleted(var payload)
@@ -574,6 +594,47 @@ Item {
     sendAction("reload_currency_config", {});
   }
 
+  // Weather Forecast & Geocoding Helpers
+  function requestWeather() {
+    sendAction("get_weather", {});
+  }
+
+  function refreshWeather() {
+    sendAction("refresh_weather", {});
+  }
+
+  function searchWeatherCities(query) {
+    root.weatherCitySearchQuery = query || "";
+    sendAction("search_weather_cities", { "query": query || "" });
+  }
+
+  function setWeatherCity(cityOrId) {
+    if (typeof cityOrId === "string") {
+      sendAction("set_weather_city", { "id": cityOrId });
+    } else if (cityOrId && typeof cityOrId === "object") {
+      sendAction("set_weather_city", cityOrId);
+    }
+  }
+
+  function addWeatherCity(city, activate) {
+    if (!city || typeof city !== "object") return;
+    let payload = Object.assign({}, city, { "activate": activate !== undefined ? !!activate : true });
+    sendAction("add_weather_city", payload);
+  }
+
+  function removeWeatherCity(id) {
+    if (!id) return;
+    sendAction("remove_weather_city", { "id": id });
+  }
+
+  function detectWeatherLocation() {
+    sendAction("detect_weather_location", {});
+  }
+
+  function reloadWeatherConfig() {
+    sendAction("reload_weather_config", {});
+  }
+
   // Screen Capture, OCR & Screen Recording Helpers
   function freezeScreen(mode) {
     sendAction("freeze_screen", { "mode": mode || "SS" });
@@ -628,6 +689,7 @@ Item {
     requestThemeWallpapers("");
     requestAppsList(50);
     requestCurrencyRates();
+    requestWeather();
     sendAction("get_active_wifi", {});
     sendAction("scan_wifi", {});
     sendAction("get_active_wifi", {});
@@ -805,6 +867,12 @@ Item {
           } else if (msg.type === "currency_rates_update") {
             root.currencyRates = msg.payload;
             root.currencyRatesUpdated(msg.payload);
+          } else if (msg.type === "weather_update") {
+            root.weatherState = msg.payload;
+            root.weatherUpdated(msg.payload);
+          } else if (msg.type === "weather_city_search_results") {
+            root.weatherCitySearchResults = (msg.payload && msg.payload.results) ? msg.payload.results : [];
+            root.weatherCitySearchUpdated(msg.payload);
           } else if (msg.type === "screen_frozen") {
             if (msg.payload) {
               if (msg.payload.file_path) {
@@ -910,6 +978,10 @@ Item {
             root.appToggleRequested({ "app": "audio_mixer" });
           } else if (msg.type === "open_audio_mixer" || msg.type === "open_mixer") {
             root.appOpenRequested({ "app": "audio_mixer" });
+          } else if (msg.type === "toggle_weather") {
+            root.appToggleRequested({ "app": "weather" });
+          } else if (msg.type === "open_weather") {
+            root.appOpenRequested({ "app": "weather" });
           } else if (msg.type === "toggle_settings") {
             SettingsService.toggle(msg.payload ? msg.payload.category : "");
           } else if (msg.type === "open_settings") {
