@@ -60,6 +60,7 @@ graph TD
     MAIN --> C["ClipboardView"]
     MAIN --> K["KeyboardLayoutView"]
     MAIN --> T["ThemesView (Visual Gallery)"]
+    MAIN --> WT["WeatherView (Hourly/7-Day/Cities)"]
     MAIN -->|Power Button Click| PWR["PowerOverlay (Fullscreen Glass Modal)"]
     MAIN --> G["GameMode Instant Toggle"]
 ```
@@ -84,7 +85,7 @@ graph TD
      * `connectivity_duo`, `wifi`, `bluetooth`: Ayrık anlık donanım aç/kapat düğmesi + alt görünüm açma.
      * `brightness`, `volume`, `mic` & `night_light`: `h > w` olduğunda otomatik **iOS dikey sütun sürgü**, `w >= h` olduğunda **yatay kapsül / Swiss hassas sürgü**. `volume` (`defaultAudioSink`) ve `mic` (`defaultAudioSource`) canlı `Quickshell.Services.Pipewire` (`PwObjectTracker`) ile 0ms senkronize çalışır; `mic` ve `night_light` (`NightLightService` + `hyprsunset`, `2000K–6500K`) `1×1` modda anlık aç/kapat tuşudur, büyütülünce renk sıcaklığı/giriş sürgüsüne dönüşür.
      * `telemetry`: Yatay şerit, dikey çubuk kulesi (`h >= 2 && w <= 2`) veya dairesel Canvas radial halkaları (`pill` / geniş kart); tıklandığında `[[Pinned-Metrics-Widget]]` ile senkronize sabitlenir.
-     * `media` (canlı MPRIS albüm kapağı tam arka plan + `FastBlur` + tema uyumlu gradyan perde + keskin mini kapak görseli + oynatma/ilerleme çubuğu), `capture` (SS), `ocr` (OCR metin tanıma), `record` (canlı süreli ekran kaydı), `capture_suite` (SS + OCR + Kayıt birleşik 3'lü araç), `currency` (canlı USD/EUR/BTC kurları & tıkla yenile), `weather` (Hava Durumu görsel yer tutucu), `focus`, `notifications`, `theme`, `clipboard`, `mixer`, `gamemode`, `keyboard`, `settings`, `power`, `edit_layout`.
+     * `media` (canlı MPRIS albüm kapağı tam arka plan + `FastBlur` + tema uyumlu gradyan perde + keskin mini kapak görseli + oynatma/ilerleme çubuğu), `capture` (SS), `ocr` (OCR metin tanıma), `record` (canlı süreli ekran kaydı), `capture_suite` (SS + OCR + Kayıt birleşik 3'lü araç), `currency` (canlı USD/EUR/BTC kurları & tıkla yenile), `weather` (`[[Weather-Service]]` canlı sıcaklık/durum/şehir kartı & tıkla `[[Weather-View]]` aç), `focus`, `notifications`, `theme`, `clipboard`, `mixer`, `gamemode`, `keyboard`, `settings`, `power`, `edit_layout`.
    * **Hızlı Stüdyo Kısayolu (`show_edit_button`):** Kontrol Merkezi üzerine gelindiğinde sağ üstte beliren `󰏫` butonu doğrudan `Settings App -> Kontrol Merkezi` sayfasını açar.
 
 3. **Sub-Application Views (`views/`):**
@@ -100,6 +101,7 @@ graph TD
    - **`ClipboardView.qml`:** Vektör sabitleme ikonları (`󰐃`/`󰐄`), sade liste satırları ve başlıkta hızlı kopyalama aksiyonlu tam metin önizleme sayfası.
    - **`KeyboardLayoutView.qml`:** `CCViewHeader` ile birleştirilmiş düzen listesi ve hızlı `󰑐 Sonraki` geçiş kapsülü.
    - **`AudioMixerView.qml` & `VolumeCapsuleSlider.qml`:** `CCSegmentedControl` sekme çubuğu, uygulama/çıkış aygıtı ses kapsülleri ve `%150` over-amplification desteği.
+   - **`WeatherView.qml`:** `[[Weather-View]]` — Open-Meteo verileriyle çalışan saatlik (24s + sıcaklık eğrisi), 7 günlük (orantılı sıcaklık barları), 3×2 detay kartları ve geocoding şehir yöneticisi alt uygulaması (`530×412`).
    - **`PowerOverlay.qml`:** Bağımsız tam ekran oturum ve güç katmanı (`[[Power-Overlay-Component]]`).
 
 ---
