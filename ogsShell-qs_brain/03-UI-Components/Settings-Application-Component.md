@@ -36,7 +36,7 @@ status: active
 * `SettingsSegmentedTabs.qml`: `Easing.OutQuart` (`260ms`) animasyonlu 2–4 sekmeli kayan kapsül sekme kontrolü.
 * `SettingsSliderRow.qml`: Etkileşimli sürükle/tıkla destekli kaydırıcı satırı + canlı değer rozeti (sayfa kaydırma kazalarını önlemek için scroll tekerleği kapalıdır; sürükleme sırasında geçici `_dragValue` kullanarak dış QML binding'lerini asla bozmaz).
 * `SettingsCollapsibleSection.qml`: Gelişmiş ayarları tek tıkla açıp kapatan daraltılabilir kart (progressive disclosure).
-* `SettingsFontPicker.qml`: `Qt.fontFamilies()` üzerinden sistemde yüklü tüm fontları (paketlenmiş `FontLoader` aileleri dahil) listeleyen, canlı arama filtreli, sanallaştırılmış `ListView` tabanlı ve her satırda gerçek glif önizlemesi sunan yeniden kullanılabilir yazı tipi seçici bileşeni.
+* `SettingsFontPicker.qml`: `Qt.fontFamilies()` üzerinden sistemde yüklü tüm fontları (paketlenmiş `FontLoader` aileleri dahil) **dinamik önek kümeleme** ile açılır-kapanır aile gruplarına (`Noto Sans`, `Noto Serif`, `JetBrainsMono`, `Geist`, `SF Pro` vb.) ayıran, canlı arama filtreli (az sonuçta otomatik genişleyen), sanallaştırılmış düzleştirilmiş `ListView` tabanlı ve her satırda gerçek glif önizlemesi sunan yeniden kullanılabilir yazı tipi seçici bileşeni.
 * `SettingsCard.qml`, `SettingsRow.qml`, `SettingsChoiceCard.qml`, `SettingsDnsCard.qml`, `SettingsNumberRow.qml`, `SettingsToggle.qml`, `SettingsButton.qml`, `SettingsSectionHeader.qml`, `CubicBezierEditor.qml`.
 
 ---
