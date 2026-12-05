@@ -21,9 +21,6 @@ Flickable {
     { "id": "rosepine",    "name": "Rosé Pine",   "bg": "#191724", "accent": "#ebbcba", "sec": "#c4a7e7" }
   ]
 
-  readonly property var fontChoices: [
-    "Noto Sans Display", "SF Pro Display", "SF Pro Rounded", "Outfit", "Plus Jakarta Sans", "Inter"
-  ]
   readonly property var weightChoices: [
     { "label": "Normal",   "val": "Normal" },
     { "label": "Orta",     "val": "Medium" },
@@ -189,57 +186,13 @@ Flickable {
         innerPadding: 14
         spacing: 12
 
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: 8
-
-          Text {
-            text: "Başlık ve Saat Fontu"
-            font.family: Style.fontText
-            font.pixelSize: 12
-            font.weight: Font.Medium
-            color: Style.textSecondary
-          }
-
-          Flow {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Repeater {
-              model: root.fontChoices
-
-              delegate: Rectangle {
-                required property string modelData
-                readonly property bool isSelected: Config.fontDisplay === modelData
-                height: 30
-                implicitWidth: fTxt.implicitWidth + 20
-                radius: 7
-                color: isSelected ? Qt.alpha(Style.accent, 0.14) : (fMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
-                border.color: isSelected ? Style.accent : Style.appBorder
-                border.width: 1
-
-                Text {
-                  id: fTxt
-                  anchors.centerIn: parent
-                  text: modelData
-                  font.family: modelData
-                  font.pixelSize: 12
-                  font.weight: isSelected ? Font.DemiBold : Font.Normal
-                  color: isSelected ? Style.accent : Style.textPrimary
-                }
-
-                MouseArea {
-                  id: fMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    Config.saveConfig({ "typography": { "font_display": modelData } })
-                    root.notifyToast("Yazı tipi " + modelData + " olarak güncellendi.", false)
-                  }
-                }
-              }
-            }
+        SettingsFontPicker {
+          title: "Başlık ve Saat Fontu"
+          currentFont: Config.fontDisplay
+          previewText: "Aa 12:34"
+          onFontSelected: family => {
+            Config.saveConfig({ "typography": { "font_display": family } })
+            root.notifyToast("Yazı tipi " + family + " olarak güncellendi.", false)
           }
         }
 

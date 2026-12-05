@@ -11,9 +11,6 @@ Flickable {
   property var ipc: null
   signal notifyToast(string msg, bool isErr)
 
-  readonly property var clockFonts: [
-    "SF Pro Rounded", "SF Pro Display", "Outfit", "Plus Jakarta Sans", "Inter", "Noto Sans Display"
-  ]
   readonly property var clockWeights: [
     { "label": "İnce",      "val": "Light" },
     { "label": "Normal",    "val": "Regular" },
@@ -222,57 +219,13 @@ Flickable {
         innerPadding: 14
         spacing: 12
 
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: 8
-
-          Text {
-            text: "Saat Fontu"
-            font.family: Style.fontText
-            font.pixelSize: 12
-            font.weight: Font.Medium
-            color: Style.textSecondary
-          }
-
-          Flow {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Repeater {
-              model: root.clockFonts
-
-              delegate: Rectangle {
-                required property string modelData
-                readonly property bool isSelected: Config.lockscreenClockFont === modelData
-                height: 30
-                implicitWidth: cfTxt.implicitWidth + 20
-                radius: 7
-                color: isSelected ? Qt.alpha(Style.accent, 0.14) : (cfMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
-                border.color: isSelected ? Style.accent : Style.appBorder
-                border.width: 1
-
-                Text {
-                  id: cfTxt
-                  anchors.centerIn: parent
-                  text: modelData
-                  font.family: modelData
-                  font.pixelSize: 12
-                  font.weight: isSelected ? Font.DemiBold : Font.Normal
-                  color: isSelected ? Style.accent : Style.textPrimary
-                }
-
-                MouseArea {
-                  id: cfMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    Config.saveConfig({ "lockscreen": { "clock_font": modelData } })
-                    root.notifyToast("Saat fontu " + modelData + " yapıldı.", false)
-                  }
-                }
-              }
-            }
+        SettingsFontPicker {
+          title: "Saat Fontu"
+          currentFont: Config.lockscreenClockFont
+          previewText: "21:24"
+          onFontSelected: family => {
+            Config.saveConfig({ "lockscreen": { "clock_font": family } })
+            root.notifyToast("Saat fontu " + family + " yapıldı.", false)
           }
         }
 

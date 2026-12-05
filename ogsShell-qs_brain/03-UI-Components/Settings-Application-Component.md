@@ -36,16 +36,17 @@ status: active
 * `SettingsSegmentedTabs.qml`: `Easing.OutQuart` (`260ms`) animasyonlu 2–4 sekmeli kayan kapsül sekme kontrolü.
 * `SettingsSliderRow.qml`: Etkileşimli sürükle/tıkla destekli kaydırıcı satırı + canlı değer rozeti (sayfa kaydırma kazalarını önlemek için scroll tekerleği kapalıdır; sürükleme sırasında geçici `_dragValue` kullanarak dış QML binding'lerini asla bozmaz).
 * `SettingsCollapsibleSection.qml`: Gelişmiş ayarları tek tıkla açıp kapatan daraltılabilir kart (progressive disclosure).
+* `SettingsFontPicker.qml`: `Qt.fontFamilies()` üzerinden sistemde yüklü tüm fontları (paketlenmiş `FontLoader` aileleri dahil) listeleyen, canlı arama filtreli, sanallaştırılmış `ListView` tabanlı ve her satırda gerçek glif önizlemesi sunan yeniden kullanılabilir yazı tipi seçici bileşeni.
 * `SettingsCard.qml`, `SettingsRow.qml`, `SettingsChoiceCard.qml`, `SettingsDnsCard.qml`, `SettingsNumberRow.qml`, `SettingsToggle.qml`, `SettingsButton.qml`, `SettingsSectionHeader.qml`, `CubicBezierEditor.qml`.
 
 ---
 
 ## 3. Sayfa Sorumlulukları (`settings_app/pages/`)
 
-1. **`AppearancePage.qml`:** 7 sistem teması için renk örnekli galeri (`DaemonIPC.setActiveTheme` + `Config.updateTheme`), duvar kağıdı hızlı geçişi, kabuk yazı tipi/kalınlığı, ekran köşe yuvarlatma ve gölge ayarları.
+1. **`AppearancePage.qml`:** 7 sistem teması için renk örnekli galeri (`DaemonIPC.setActiveTheme` + `Config.updateTheme`), duvar kağıdı hızlı geçişi, sistemdeki tüm yüklü fontları canlı önizleme ve arama ile sunan kabuk yazı tipi seçici (`SettingsFontPicker`), yazı kalınlığı, ekran köşe yuvarlatma ve gölge ayarları.
 2. **`IslandPage.qml`:** Canlı üst çentik/ada önizlemesi, `Dynamic Notch` / `Dynamic Island` seçimi, temel davranışlar (`focus_mode`, sabit metrikler, Köşe HUD, Sistem Tepsisi) ve yalnızca **aktif moda ait** açılır-kapanır ince boyut/animasyon kaydırıcıları.
 3. **`ControlCenterPage.qml` & `ControlCenterStudioTile.qml`:** `[[Control-Center-Widget]]` için etkileşimli **Grid Stüdyosu** — 5 hazır şablon (`Bento Cockpit`, `Compact Pro`, `Spatial Horizon`, `Swiss Grid`, `Liquid Pill`), 3 yüzey stili (`Glass`, `Liquid Pill`, `Swiss Hairline`), Dynamic Notch önizlemesi içinde sürükle-bırak taşıma, akıllı yer değiştirme (smart swap), sağ-alt köşeden canlı boyutlandırma, seçili bileşen hassas genişlik/yükseklik denetçisi, 18 bileşenli kütüphane ve açılır-kapanır ızgara geometrisi (`columns`, `cell_width`, `cell_height`, `gap`, `radius`).
-4. **`LockScreenPage.qml`:** `[[Lock-Screen-Component]]` için canlı mini kilit ekranı önizlemesi, **"Şimdi Test Et (Kilitle)"** butonu, saat fontu (`SF Pro Rounded`, `SF Pro Display`, `Outfit`, `Inter`...), kalınlık, saat/tarih boyutu, bulanıklık (`blur_radius`), karartma (`dim_opacity`) ve alt medya/güç bileşeni anahtarları.
+4. **`LockScreenPage.qml`:** `[[Lock-Screen-Component]]` için canlı mini kilit ekranı önizlemesi, **"Şimdi Test Et (Kilitle)"** butonu, sistemde yüklü tüm fontları destekleyen aranabilir saat fontu seçicisi (`SettingsFontPicker`), kalınlık, saat/tarih boyutu, bulanıklık (`blur_radius`), karartma (`dim_opacity`) ve alt medya/güç bileşeni anahtarları.
 4. **`HyprlandPage.qml`:** Oyun/Performans Modu, Monitör Profili seçici, Pencere Görünümü preset kartları + kapalı kenarlık/boşluk/gölge ince ayar çekmecesi, **Hyprland 0.57.2 Blur Stüdyosu** (11 varyant + seçili varyanta özel dinamik kontroller), **7'li Modüler Animasyon** presetleri + kapalı tekil animasyon özelleştirme çekmecesi ve kapalı `CubicBezierEditor` çekmecesi (`[[Hyprland-Profile-Service]]`).
 5. **`NetworkPage.qml`:** `Wi-Fi` / `Ethernet` sekmeli geçiş, kompakt **2×3 Güvenli DNS ızgarası** (Cloudflare, Quad9, AdGuard, Google, Otomatik DHCP, Özel DNS), IPv6 koruması, çevredeki Wi-Fi ağları ve kopya profil temizleme.
 6. **`BluetoothPage.qml`:** `[[Bluetooth-Service]]` adaptör gücü, tarama başlat/durdur ve tek tıkla cihaz bağlan/kes yönetimi.
