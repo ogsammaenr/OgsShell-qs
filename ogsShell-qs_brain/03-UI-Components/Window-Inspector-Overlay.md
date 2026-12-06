@@ -78,6 +78,10 @@ Bileşen, hem tek seferlik aç/kapa (toggle) hem de basılı tutma (hold & relea
 | `ogsshell.sh inspect --start` | `open_app {"app":"inspector"}` | `WindowInspectorService.open()` |
 | `ogsshell.sh inspect --stop` | `close_app {"app":"inspector"}` | `WindowInspectorService.close()` |
 | `ogsshell.sh inspect --toggle` | `toggle_app {"app":"inspector"}` | `WindowInspectorService.toggle()` |
+| Ayarlar Uygulaması ("Ekrandan Tıkla Seç") | `start_window_pick` $\to$ `window_pick_started` | `WindowInspectorService.openPickMode()` $\to$ tıklanan pencere `window_picked` ile döner (`class`, `initial_class`, `title`, `width`, `height`) |
+
+> [!TIP]
+> **Seçim Modu (`mode: "pick"`):** `[[Window-Rules-Page-Component]]` içerisinden tetiklendiğinde klavye odağı geçici olarak `WlrKeyboardFocus.OnDemand` alınarak `ESC` ile iptal garanti edilir, üstte yönlendirici bir hap belirir ve tıklanan pencere panoya kopyalanmak yerine doğrudan `window_picked` IPC olayıyla Ayarlar uygulamasına gönderilir.
 
 ### Hyprland Yapılandırma Örneği
 

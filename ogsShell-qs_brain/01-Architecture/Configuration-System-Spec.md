@@ -237,7 +237,8 @@ The configuration system continuously watches both locations using a real-time e
         "show_status_card": { "type": "bool", "default": true, "description": "Shows or hides the bottom theme/form-factor summary card in the sidebar" },
         "show_subtitles": { "type": "bool", "default": true, "description": "Shows or hides helper subtitle descriptions across settings rows and headers" },
         "remember_last_page": { "type": "bool", "default": true, "description": "Restores the last visited settings category upon relaunching the app" },
-        "last_page": { "type": "string", "default": "appearance", "description": "Category ID of the last opened settings page" }
+        "last_page": { "type": "string", "default": "appearance", "description": "Category ID of the last opened settings page" },
+        "window_rules_apply_mode": { "type": "string", "enum": ["auto", "manual"], "default": "auto", "description": "Controls whether Hyprland window rule changes apply immediately (auto: 0ms eval toggle + reload) or queue until the user clicks Apply (manual)" }
       }
     },
     "control_center": {
@@ -311,6 +312,7 @@ graph LR
 * Screen Corners Component: `[[Screen-Corners-Component]]`
 * Plan Screen Corners: `[[Plan-Screen-Rounded-Corners]]`
 * Root Window Layer: `[[Shell-Root-PanelWindow]]`
+* Window Rules Page: `[[Window-Rules-Page-Component]]`
 * System Architecture: `[[System-Architecture]]`
 
 * Dynamic Notch Spec: `[[Dynamic-Notch-Design-Specification]]`
