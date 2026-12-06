@@ -413,6 +413,13 @@ func main() {
 			Payload: payloadBytes,
 		})
 	})
+	hyprMgr.SetOnWindowRulesChange(func(state *hyprland.WindowRulesState) {
+		payloadBytes, _ := json.Marshal(state)
+		_ = server.Broadcast(ipc.Event{
+			Type:    "window_rules_update",
+			Payload: payloadBytes,
+		})
+	})
 	go hyprMgr.Watch(ctx)
 	log.Info("Hyprland profil ve efekt yöneticisi başarıyla başlatıldı")
 
@@ -2015,6 +2022,159 @@ func main() {
 			payloadBytes, _ := json.Marshal(state)
 			return server.Broadcast(ipc.Event{
 				Type:    "hypr_state_update",
+				Payload: payloadBytes,
+			})
+
+		case "get_window_rules":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			state, err := hyprMgr.GetWindowRulesState()
+			if err != nil {
+				return err
+			}
+			payloadBytes, _ := json.Marshal(state)
+			return server.Broadcast(ipc.Event{
+				Type:    "window_rules_update",
+				Payload: payloadBytes,
+			})
+
+		case "save_window_rule":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			var p hyprland.SaveWindowRulePayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("save_window_rule args çözülemedi: %w", err)
+			}
+			autoApply := true
+			if p.AutoApply != nil {
+				autoApply = *p.AutoApply
+			}
+			if _, err := hyprMgr.SaveWindowRule(p.Rule, autoApply); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "delete_window_rule":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			var p hyprland.DeleteWindowRulePayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("delete_window_rule args çözülemedi: %w", err)
+			}
+			autoApply := true
+			if p.AutoApply != nil {
+				autoApply = *p.AutoApply
+			}
+			if _, err := hyprMgr.DeleteWindowRule(p.ID, autoApply); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "toggle_window_rule":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			var p hyprland.ToggleWindowRulePayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("toggle_window_rule args çözülemedi: %w", err)
+			}
+			autoApply := true
+			if p.AutoApply != nil {
+				autoApply = *p.AutoApply
+			}
+			if _, err := hyprMgr.ToggleWindowRule(p.ID, p.Enabled, autoApply); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "reorder_window_rules":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			var p hyprland.ReorderWindowRulesPayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("reorder_window_rules args çözülemedi: %w", err)
+			}
+			autoApply := true
+			if p.AutoApply != nil {
+				autoApply = *p.AutoApply
+			}
+			if _, err := hyprMgr.ReorderWindowRules(p.IDs, autoApply); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "duplicate_window_rule":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			var p hyprland.DuplicateWindowRulePayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("duplicate_window_rule args çözülemedi: %w", err)
+			}
+			autoApply := true
+			if p.AutoApply != nil {
+				autoApply = *p.AutoApply
+			}
+			if _, err := hyprMgr.DuplicateWindowRule(p.ID, autoApply); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "apply_window_rules":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			if _, err := hyprMgr.ApplyWindowRules(); err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			return nil
+
+		case "get_active_windows":
+			if hyprMgr == nil {
+				return fmt.Errorf("hyprland servisi devrede değil")
+			}
+			wins, err := hyprMgr.GetActiveWindows()
+			if err != nil {
+				errBytes, _ := json.Marshal(map[string]string{"message": err.Error()})
+				_ = server.Broadcast(ipc.Event{Type: "window_rules_error", Payload: errBytes})
+				return err
+			}
+			payloadBytes, _ := json.Marshal(wins)
+			return server.Broadcast(ipc.Event{
+				Type:    "active_windows_data",
+				Payload: payloadBytes,
+			})
+
+		case "start_window_pick":
+			return server.Broadcast(ipc.Event{
+				Type:    "window_pick_started",
+				Payload: json.RawMessage(`{}`),
+			})
+
+		case "window_picked":
+			var p hyprland.WindowPickedPayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("window_picked args çözülemedi: %w", err)
+			}
+			payloadBytes, _ := json.Marshal(p)
+			return server.Broadcast(ipc.Event{
+				Type:    "window_picked",
 				Payload: payloadBytes,
 			})
 
