@@ -23,7 +23,7 @@ Bileşen, [[Shell-Root-PanelWindow]] kök koordinatörünün her monitör için 
 * **LayerShell Katmanı:** `WlrLayershell.layer: WlrLayer.Overlay`
 * **Klavye Odağı:** `WlrLayershell.keyboardFocus: WlrKeyboardFocus.None` (Klavye odağını çalmaz; bu sayede Hyprland `bindr` tuş bırakma olaylarını kesintisiz algılar).
 * **Ekran Dışlama Modu:** `exclusionMode: ExclusionMode.Ignore` (Pencereleri itmez, ekranın üzerinde süzülen şeffaf bir katmandır).
-* **Hızlı Pencere Tespiti:** İmleç koordinatları (`localX, localY`) monitör global ofsetiyle toplanarak `Quickshell.Hyprland` modülünün sağladığı `Hyprland.toplevels.values` listesinde ters sırada (en üstteki pencereler önce gelecek şekilde) taranır.
+* **Z-Order Duyarlı Canlı Pencere Tespiti:** Overlay açıldığında `ipc.getActiveWindows()` (`hyprctl clients -j`) ve `Hyprland.refreshToplevels()` çağrılarak taşınmış, yeniden boyutlandırılmış veya yeni açılmış pencerelerin güncel koordinatları alınır (`Hyprland.toplevels` anlık fallback olarak korunur). İmleç altındaki tüm adaylar gerçek Hyprland görsel katman sırasına göre sıralanır: **`specialWorkspace` > `pinned` > `floating` > `fullscreen` > `tiled`**; aynı katmanda en düşük `focus_history_id` (en son odaklanan) kazanır. `class` boşsa `initial_class` (ve `pick` modunda `title`) fallback'i uygulanır.
 
 ```mermaid
 graph TD
