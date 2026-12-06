@@ -6,10 +6,18 @@ QtObject {
   id: root
 
   property bool isOpen: false
+  property string mode: "inspect" // "inspect" | "pick"
   property string copiedClass: ""
   property double copiedTimestamp: 0
 
   function open() {
+    mode = "inspect";
+    copiedClass = "";
+    isOpen = true;
+  }
+
+  function openPickMode() {
+    mode = "pick";
     copiedClass = "";
     isOpen = true;
   }
@@ -17,6 +25,7 @@ QtObject {
   function close() {
     isOpen = false;
     copiedClass = "";
+    mode = "inspect";
   }
 
   function toggle() {

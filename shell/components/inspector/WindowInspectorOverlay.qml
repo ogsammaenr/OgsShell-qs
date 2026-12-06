@@ -23,12 +23,14 @@ PanelWindow {
   // Tracked Hovered Window
   property var hoveredWindow: null
   property bool isCopiedFeedback: false
+  readonly property bool isPickMode: WindowInspectorService.mode === "pick"
 
   visible: WindowInspectorService.isOpen
   color: "transparent"
   WlrLayershell.layer: WlrLayer.Overlay
-  // Keep keyboard focus None so Super+Alt release (bindr) is reliably caught by Hyprland
-  WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+  // Keep keyboard focus None in inspect mode so Super+Alt bindr is caught by Hyprland;
+  // use OnDemand in pick mode so Escape cancels reliably.
+  WlrLayershell.keyboardFocus: isPickMode ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   anchors {
     top: true
@@ -57,11 +59,18 @@ PanelWindow {
     }
   }
 
+  function cancelOverlay() {
+    if (root.isPickMode && root.ipc && typeof root.ipc.submitWindowPick === "function") {
+      root.ipc.submitWindowPick({ "cancelled": true });
+    }
+    WindowInspectorService.close();
+  }
+
   // Dismiss on Escape key
   Shortcut {
     sequence: "Escape"
     enabled: WindowInspectorService.isOpen
-    onActivated: WindowInspectorService.close()
+    onActivated: root.cancelOverlay()
   }
 
   // 1. Fullscreen Hover & Click Detection Area
@@ -70,7 +79,7 @@ PanelWindow {
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    cursorShape: (root.hoveredWindow !== null) ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: (root.hoveredWindow !== null) ? Qt.PointingHandCursor : (root.isPickMode ? Qt.CrossCursor : Qt.ArrowCursor)
 
     onPositionChanged: mouse => {
       if (!WindowInspectorService.isOpen || root.isCopiedFeedback) return;
@@ -79,17 +88,73 @@ PanelWindow {
 
     onClicked: mouse => {
       if (mouse.button === Qt.RightButton) {
-        WindowInspectorService.close();
+        root.cancelOverlay();
         return;
       }
       if (root.hoveredWindow && root.hoveredWindow.className && !root.isCopiedFeedback) {
         let cls = root.hoveredWindow.className;
-        if (root.ipc && typeof root.ipc.copyClipboardItem === "function") {
-          root.ipc.copyClipboardItem("", cls);
+        if (root.isPickMode) {
+          if (root.ipc && typeof root.ipc.submitWindowPick === "function") {
+            root.ipc.submitWindowPick({
+              "class": cls,
+              "initial_class": root.hoveredWindow.initialClass || cls,
+              "title": root.hoveredWindow.title || "",
+              "width": Math.round(root.hoveredWindow.width || 0),
+              "height": Math.round(root.hoveredWindow.height || 0),
+              "cancelled": false
+            });
+          }
+        } else {
+          if (root.ipc && typeof root.ipc.copyClipboardItem === "function") {
+            root.ipc.copyClipboardItem("", cls);
+          }
         }
         WindowInspectorService.notifyCopied(cls);
         root.isCopiedFeedback = true;
         dismissTimer.restart();
+      }
+    }
+  }
+
+  // 1.5. Subtle Pick-Mode Top Guide Banner
+  Rectangle {
+    visible: root.isPickMode && root.isFocusedScreen
+    anchors.top: parent.top
+    anchors.topMargin: 54
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: pickGuideRow.implicitWidth + 28
+    height: 34
+    radius: 17
+    color: "#e60d0f17"
+    border.width: 1
+    border.color: Qt.rgba(137/255, 180/255, 250/255, 0.45)
+    z: 5
+
+    RowLayout {
+      id: pickGuideRow
+      anchors.centerIn: parent
+      spacing: 8
+
+      Rectangle {
+        width: 7
+        height: 7
+        radius: 3.5
+        color: "#89b4fa"
+      }
+
+      Text {
+        text: "Kural için bir pencereye tıklayın"
+        font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
+        font.pixelSize: 12
+        font.weight: Font.DemiBold
+        color: "#cdd6f4"
+      }
+
+      Text {
+        text: "•  ESC / Sağ Tık iptal"
+        font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
+        font.pixelSize: 11
+        color: "#a6adc8"
       }
     }
   }
@@ -208,8 +273,9 @@ PanelWindow {
 
         // App Class Text
         Text {
-          text: root.isCopiedFeedback ? ("Kopyalandı: " + (root.hoveredWindow ? root.hoveredWindow.className : ""))
-                                      : (root.hoveredWindow ? root.hoveredWindow.className : "")
+          text: root.isCopiedFeedback
+            ? ((root.isPickMode ? "Seçildi: " : "Kopyalandı: ") + (root.hoveredWindow ? root.hoveredWindow.className : ""))
+            : (root.hoveredWindow ? root.hoveredWindow.className : "")
           font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
           font.pixelSize: 11
           font.weight: Font.DemiBold
@@ -221,12 +287,13 @@ PanelWindow {
           }
         }
 
-        // Mini Copy Hint Indicator
+        // Mini Copy / Pick Hint Indicator
         Text {
           visible: !root.isCopiedFeedback
-          text: "📋"
+          text: root.isPickMode ? "◎" : "📋"
           font.pixelSize: 10
-          opacity: 0.65
+          color: "#89b4fa"
+          opacity: 0.85
         }
       }
     }
@@ -266,6 +333,8 @@ PanelWindow {
 
       if (globalX >= wx && globalX <= wx + ww && globalY >= wy && globalY <= wy + wh) {
         let cls = (win.lastIpcObject && win.lastIpcObject.class) ? win.lastIpcObject.class : (win.initialClass || win.class || "");
+        let initCls = (win.lastIpcObject && win.lastIpcObject.initialClass) ? win.lastIpcObject.initialClass : (win.initialClass || cls);
+        let winTitle = (win.lastIpcObject && win.lastIpcObject.title) ? win.lastIpcObject.title : (win.title || "");
         if (cls.length > 0) {
           found = {
             globalX: wx,
@@ -274,7 +343,9 @@ PanelWindow {
             height: wh,
             localX: wx - root.monitorGlobalX,
             localY: wy - root.monitorGlobalY,
-            className: cls
+            className: cls,
+            initialClass: initCls,
+            title: winTitle
           };
           break;
         }
