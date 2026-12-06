@@ -153,6 +153,16 @@ Bu doküman, `ogsShell-qs` Go daemon arka plan servisi (`core/`) ile Quickshell 
 | **Hyprland** | `set_hypr_gamemode` | `{"enabled": true/false}` | `hypr_state_update` | Oyun/Performans modunu açar veya kapatır (eski ayarlar korunur) |
 | **Hyprland** | `set_hypr_profile` | `{"category": "monitor/...", "name": "..."}` | `hypr_state_update` | Monitör, tema veya ortam profilini günceller ve Hyprland'i yeniler |
 | **Hyprland** | `save_custom_curve` | `{"name": "...", "points": [[x1,y1],[x2,y2]]}` | `hypr_state_update` | Özel Cubic Bézier eğrisini `custom_curves.lua` dosyasına kaydeder |
+| **Hyprland Kuralları** | `get_window_rules` | `{}` | `window_rules_update` | Kayıtlı pencere kurallarını, hazır şablonları, bekleyen uygulama durumunu ve üretilen Lua çıktısını döner |
+| **Hyprland Kuralları** | `save_window_rule` | `{"rule": {...}, "auto_apply": true}` | `window_rules_update` / `window_rules_error` | Kuralı doğrular, `window_rules.json` + `generated_window_rules.lua` yazar (`auto_apply` ise `hyprctl reload`) |
+| **Hyprland Kuralları** | `delete_window_rule` | `{"id": "wr_...", "auto_apply": true}` | `window_rules_update` / `window_rules_error` | Belirtilen pencere kuralını siler |
+| **Hyprland Kuralları** | `toggle_window_rule` | `{"id": "wr_...", "enabled": bool, "auto_apply": true}` | `window_rules_update` / `window_rules_error` | Kuralı açar/kapatır (`auto_apply` iken 0ms `hyprctl eval` ile `:set_enabled()` çağırır) |
+| **Hyprland Kuralları** | `reorder_window_rules` | `{"ids": ["wr_1", ...], "auto_apply": true}` | `window_rules_update` / `window_rules_error` | Kuralların Hyprland değerlendirme öncelik sırasını günceller |
+| **Hyprland Kuralları** | `duplicate_window_rule` | `{"id": "wr_...", "auto_apply": true}` | `window_rules_update` / `window_rules_error` | Mevcut kuralı kopyalar |
+| **Hyprland Kuralları** | `apply_window_rules` | `{}` | `window_rules_update` / `window_rules_error` | `generated_window_rules.lua` dosyasını yeniler ve `hyprctl reload` ile bekleyen kuralları uygular |
+| **Hyprland Kuralları** | `get_active_windows` | `{}` | `active_windows_data` | `hyprctl clients -j` üzerinden açık pencerelerin class, title, workspace ve boyut listesini döner |
+| **Pencere Seçici** | `start_window_pick` | `{}` | `window_pick_started` | `WindowInspectorOverlay` bileşenini ekrandan pencere yakalama (`pick`) modunda açar |
+| **Pencere Seçici** | `window_picked` | `{"class": "...", "initial_class": "...", "title": "...", "width": 0, "height": 0, "cancelled": false}` | `window_picked` | Ekrandan seçilen pencere bilgisini (veya iptal durumunu) Ayarlar uygulamasına iletir |
 
 ---
 
@@ -208,6 +218,11 @@ Bu doküman, `ogsShell-qs` Go daemon arka plan servisi (`core/`) ile Quickshell 
 | `recording_finished` | Kayıt durdurulduğunda (`stop_recording`) veya sonlandığında | `RecordFinishedPayload` | Tamamlanan kaydın MP4 yolu, toplam süresi ve başarı durumu |
 | `keyring_prompt_requested` | GCR D-Bus arayüzü tetiklendiğinde | `PromptRequestedPayload` | Yeni parola / kimlik doğrulama istemi detayları |
 | `keyring_prompt_dismissed` | Prompt yanıtlandığında veya kapandığında | `PromptDismissedPayload` | Kapanan prompt ID bilgisi |
+| `window_rules_update` | Pencere kuralı sorgusu / CRUD / uygula işlemlerinde | `WindowRulesState` | Kurallar listesi, şablonlar, `pending_apply` ve üretilen Lua çıktısı |
+| `window_rules_error` | Kural doğrulama veya reload hatasında | `{"message": "..."}` | Regex/doğrulama veya Hyprland hata mesajı |
+| `active_windows_data` | `get_active_windows` RPC yanıtı | `[]ActiveWindowInfo` | Açık Hyprland pencerelerinin sıralı listesi |
+| `window_pick_started` | `start_window_pick` RPC tetiklendiğinde | `{}` | Shell katmanındaki `WindowInspectorOverlay`'i seçim modunda açar |
+| `window_picked` | Overlay üzerinde pencere seçildiğinde veya iptal edildiğinde | `WindowPickedPayload` | Yakalanan pencerenin `class`, `initial_class`, `title`, `width`, `height` veya `cancelled` bilgisi |
 
 ---
 
