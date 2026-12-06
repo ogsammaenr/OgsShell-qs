@@ -180,7 +180,8 @@ Item {
     "show_status_card": true,
     "show_subtitles": true,
     "remember_last_page": true,
-    "last_page": "appearance"
+    "last_page": "appearance",
+    "window_rules_apply_mode": "auto"
   })
 
   property var controlCenter: CCCatalog.getDefaultConfig()
@@ -422,6 +423,8 @@ Item {
   readonly property bool settingsAppShowSubtitles: (settingsApp && settingsApp.show_subtitles !== undefined) ? !!settingsApp.show_subtitles : true
   readonly property bool settingsAppRememberLastPage: (settingsApp && settingsApp.remember_last_page !== undefined) ? !!settingsApp.remember_last_page : true
   readonly property string settingsAppLastPage: (settingsApp && settingsApp.last_page) ? ("" + settingsApp.last_page) : "appearance"
+  readonly property string settingsAppWindowRulesApplyMode: (settingsApp && settingsApp.window_rules_apply_mode === "manual") ? "manual" : "auto"
+  readonly property bool settingsAppWindowRulesAutoApply: settingsAppWindowRulesApplyMode === "auto"
 
   function appFontSize(basePx) {
     return Math.max(8, Math.round(basePx * settingsAppFontScale))
