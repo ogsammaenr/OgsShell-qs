@@ -306,41 +306,44 @@ Flickable {
               color: ruleSearchInput.activeFocus ? Style.accent : Style.textMuted
             }
 
-            TextInput {
-              id: ruleSearchInput
-              Layout.fillWidth: true
-              Layout.fillHeight: true
-              verticalAlignment: TextInput.AlignVCenter
-              color: Style.textPrimary
-              font.family: Style.fontText
-              font.pixelSize: Config.appFontSize(12)
-              clip: true
-              selectByMouse: true
-              text: root.searchQuery
-              onTextChanged: root.searchQuery = text
-
-              Text {
-                anchors.fill: parent
-                verticalAlignment: Text.AlignVCenter
-                text: "Kural, sınıf veya başlık ara..."
+              TextInput {
+                id: ruleSearchInput
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                verticalAlignment: TextInput.AlignVCenter
+                color: Style.textPrimary
                 font.family: Style.fontText
                 font.pixelSize: Config.appFontSize(12)
-                color: Style.textMuted
-                visible: ruleSearchInput.text.length === 0
-              }
-            }
+                clip: true
+                selectByMouse: true
+                Component.onCompleted: text = root.searchQuery
+                onTextEdited: root.searchQuery = text
 
-            Text {
-              visible: root.searchQuery.length > 0
-              text: "󰅖"
-              font.pixelSize: Config.appFontSize(11)
-              color: Style.textMuted
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.searchQuery = ""
+                Text {
+                  anchors.fill: parent
+                  verticalAlignment: Text.AlignVCenter
+                  text: "Kural, sınıf veya başlık ara..."
+                  font.family: Style.fontText
+                  font.pixelSize: Config.appFontSize(12)
+                  color: Style.textMuted
+                  visible: ruleSearchInput.text.length === 0
+                }
               }
-            }
+
+              Text {
+                visible: root.searchQuery.length > 0
+                text: "󰅖"
+                font.pixelSize: Config.appFontSize(11)
+                color: Style.textMuted
+                MouseArea {
+                  anchors.fill: parent
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    root.searchQuery = ""
+                    ruleSearchInput.text = ""
+                  }
+                }
+              }
           }
         }
 

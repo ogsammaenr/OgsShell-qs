@@ -277,7 +277,7 @@ Item {
 
   function applyPickedWindow(winInfo) {
     if (!winInfo) return
-    let cls = (winInfo.class || "").trim()
+    let cls = (winInfo["class"] || winInfo.initial_class || "").trim()
     if (cls.length > 0) {
       root.matchClassMode = "exact"
       root.matchClassRaw = cls
@@ -508,6 +508,13 @@ Item {
     property bool monospace: false
     signal edited(string newText)
 
+    // Keep TextInput synchronized with external property bindings without breaking them
+    onTextChanged: {
+      if (tfInput.text !== text) {
+        tfInput.text = text
+      }
+    }
+
     Layout.fillWidth: true
     implicitHeight: Math.max(34, Config.appRowHeight(34))
     radius: 8
@@ -528,12 +535,9 @@ Item {
       font.pixelSize: Config.appFontSize(12)
       clip: true
       selectByMouse: true
-      text: tfWrap.text
-      onTextChanged: {
-        if (text !== tfWrap.text) {
-          tfWrap.text = text
-          tfWrap.edited(text)
-        }
+      Component.onCompleted: text = tfWrap.text
+      onTextEdited: {
+        tfWrap.edited(text)
       }
 
       Text {
