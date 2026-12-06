@@ -448,14 +448,18 @@ func (m *Manager) GetActiveWindows() ([]ActiveWindowInfo, error) {
 			ID   int    `json:"id"`
 			Name string `json:"name"`
 		} `json:"workspace"`
-		At         [2]int `json:"at"`
-		Size       [2]int `json:"size"`
-		Floating   bool   `json:"floating"`
-		Fullscreen int    `json:"fullscreen"`
-		Pinned     bool   `json:"pinned"`
-		XWayland   bool   `json:"xwayland"`
-		PID        int    `json:"pid"`
-		Mapped     bool   `json:"mapped"`
+		Monitor        int    `json:"monitor"`
+		At             [2]int `json:"at"`
+		Size           [2]int `json:"size"`
+		Floating       bool   `json:"floating"`
+		Fullscreen     int    `json:"fullscreen"`
+		Pinned         bool   `json:"pinned"`
+		XWayland       bool   `json:"xwayland"`
+		Hidden         bool   `json:"hidden"`
+		Visible        *bool  `json:"visible"`
+		FocusHistoryID int    `json:"focusHistoryID"`
+		PID            int    `json:"pid"`
+		Mapped         bool   `json:"mapped"`
 	}
 
 	var clients []rawClient
@@ -468,21 +472,29 @@ func (m *Manager) GetActiveWindows() ([]ActiveWindowInfo, error) {
 		if !c.Mapped && c.Class == "" && c.Title == "" {
 			continue
 		}
+		isVisible := !c.Hidden
+		if c.Visible != nil {
+			isVisible = *c.Visible
+		}
 		res = append(res, ActiveWindowInfo{
-			Address:       c.Address,
-			Class:         c.Class,
-			InitialClass:  c.InitialClass,
-			Title:         c.Title,
-			InitialTitle:  c.InitialTitle,
-			WorkspaceID:   c.Workspace.ID,
-			WorkspaceName: c.Workspace.Name,
-			At:            c.At,
-			Size:          c.Size,
-			Floating:      c.Floating,
-			Fullscreen:    c.Fullscreen > 0,
-			Pinned:        c.Pinned,
-			XWayland:      c.XWayland,
-			PID:           c.PID,
+			Address:        c.Address,
+			Class:          c.Class,
+			InitialClass:   c.InitialClass,
+			Title:          c.Title,
+			InitialTitle:   c.InitialTitle,
+			WorkspaceID:    c.Workspace.ID,
+			WorkspaceName:  c.Workspace.Name,
+			Monitor:        c.Monitor,
+			At:             c.At,
+			Size:           c.Size,
+			Floating:       c.Floating,
+			Fullscreen:     c.Fullscreen > 0,
+			Pinned:         c.Pinned,
+			XWayland:       c.XWayland,
+			Hidden:         c.Hidden,
+			Visible:        isVisible,
+			FocusHistoryID: c.FocusHistoryID,
+			PID:            c.PID,
 		})
 	}
 

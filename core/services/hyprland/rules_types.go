@@ -116,20 +116,24 @@ type WindowRulesState struct {
 
 // ActiveWindowInfo represents a currently open Hyprland client from `hyprctl clients -j`.
 type ActiveWindowInfo struct {
-	Address       string `json:"address"`
-	Class         string `json:"class"`
-	InitialClass  string `json:"initial_class"`
-	Title         string `json:"title"`
-	InitialTitle  string `json:"initial_title"`
-	WorkspaceID   int    `json:"workspace_id"`
-	WorkspaceName string `json:"workspace_name"`
-	At            [2]int `json:"at"`
-	Size          [2]int `json:"size"`
-	Floating      bool   `json:"floating"`
-	Fullscreen    bool   `json:"fullscreen"`
-	Pinned        bool   `json:"pinned"`
-	XWayland      bool   `json:"xwayland"`
-	PID           int    `json:"pid"`
+	Address        string `json:"address"`
+	Class          string `json:"class"`
+	InitialClass   string `json:"initial_class"`
+	Title          string `json:"title"`
+	InitialTitle   string `json:"initial_title"`
+	WorkspaceID    int    `json:"workspace_id"`
+	WorkspaceName  string `json:"workspace_name"`
+	Monitor        int    `json:"monitor"`
+	At             [2]int `json:"at"`
+	Size           [2]int `json:"size"`
+	Floating       bool   `json:"floating"`
+	Fullscreen     bool   `json:"fullscreen"`
+	Pinned         bool   `json:"pinned"`
+	XWayland       bool   `json:"xwayland"`
+	Hidden         bool   `json:"hidden"`
+	Visible        bool   `json:"visible"`
+	FocusHistoryID int    `json:"focus_history_id"`
+	PID            int    `json:"pid"`
 }
 
 // =========================================================================

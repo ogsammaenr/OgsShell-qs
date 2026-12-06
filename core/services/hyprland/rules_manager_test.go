@@ -180,8 +180,8 @@ func TestWindowRules_ReorderDuplicateDeleteAndActiveWindows(t *testing.T) {
 	mgr.SetHyprctlRunner(func(args ...string) (string, error) {
 		if len(args) >= 2 && args[0] == "clients" && args[1] == "-j" {
 			return `[
-				{"address":"0x2","class":"zed","initialClass":"zed","title":"main.go","initialTitle":"Zed","workspace":{"id":2,"name":"2"},"at":[0,0],"size":[1200,800],"floating":false,"fullscreen":0,"pinned":false,"xwayland":false,"pid":200,"mapped":true},
-				{"address":"0x1","class":"firefox","initialClass":"firefox","title":"Docs","initialTitle":"Firefox","workspace":{"id":1,"name":"1"},"at":[10,20],"size":[1400,900],"floating":false,"fullscreen":0,"pinned":false,"xwayland":false,"pid":100,"mapped":true}
+				{"address":"0x2","class":"zed","initialClass":"zed","title":"main.go","initialTitle":"Zed","workspace":{"id":2,"name":"2"},"monitor":0,"at":[0,0],"size":[1200,800],"floating":false,"fullscreen":0,"pinned":false,"xwayland":false,"hidden":false,"visible":true,"focusHistoryID":1,"pid":200,"mapped":true},
+				{"address":"0x1","class":"firefox","initialClass":"firefox","title":"Docs","initialTitle":"Firefox","workspace":{"id":1,"name":"1"},"monitor":0,"at":[10,20],"size":[1400,900],"floating":true,"fullscreen":0,"pinned":false,"xwayland":false,"hidden":false,"visible":true,"focusHistoryID":0,"pid":100,"mapped":true}
 			]`, nil
 		}
 		return "ok", nil
