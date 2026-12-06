@@ -86,11 +86,19 @@ FloatingWindow {
     },
     {
       "id": "hyprland",
-      "group": "Kabuk ve Görünüm",
-      "title": "Hyprland",
-      "subtitle": "Pencere profilleri, kenarlık geometrisi ve Bézier animasyonları",
+      "group": "Hyprland",
+      "title": "Görünüm ve Animasyon",
+      "subtitle": "Pencere profilleri, kenarlık geometrisi, 0.57 blur ve Bézier animasyonları",
       "icon": "󰖯",
-      "keywords": "hyprland pencere kenarlik border gaps bosluk golge opaklik animasyon bezier profil"
+      "keywords": "hyprland pencere kenarlik border gaps bosluk golge opaklik blur animasyon bezier profil oyun"
+    },
+    {
+      "id": "window_rules",
+      "group": "Hyprland",
+      "title": "Pencere Kuralları",
+      "subtitle": "Uygulama bazlı float, boyut, konum, workspace ve görünüm kuralları",
+      "icon": "󰖲",
+      "keywords": "hyprland window rule pencere kural kurallar float pin center size boyut move konum workspace opaklik pip regex class title"
     },
     {
       "id": "network",
@@ -588,6 +596,7 @@ FloatingWindow {
                 if (rootWindow.activeCategory === "control_center") return "pages/ControlCenterPage.qml"
                 if (rootWindow.activeCategory === "lockscreen") return "pages/LockScreenPage.qml"
                 if (rootWindow.activeCategory === "hyprland") return "pages/HyprlandPage.qml"
+                if (rootWindow.activeCategory === "window_rules") return "pages/WindowRulesPage.qml"
                 if (rootWindow.activeCategory === "network") return "pages/NetworkPage.qml"
                 if (rootWindow.activeCategory === "bluetooth") return "pages/BluetoothPage.qml"
                 if (rootWindow.activeCategory === "sound") return "pages/SoundPage.qml"

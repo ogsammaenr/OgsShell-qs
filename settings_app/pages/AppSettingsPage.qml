@@ -27,6 +27,11 @@ Flickable {
     { "id": "spacious", "label": "Geniş", "icon": "󰘕" }
   ]
 
+  readonly property var rulesApplyModeTabs: [
+    { "id": "auto", "label": "Anında Uygula", "icon": "󱐋" },
+    { "id": "manual", "label": "Manuel Uygula", "icon": "󰑓" }
+  ]
+
   readonly property var windowSizePresets: [
     { "label": "Kompakt", "w": 900, "h": 620 },
     { "label": "Standart", "w": 980, "h": 680 },
@@ -50,7 +55,8 @@ Flickable {
         "show_status_card": true,
         "show_subtitles": true,
         "remember_last_page": true,
-        "last_page": "app_settings"
+        "last_page": "app_settings",
+        "window_rules_apply_mode": "auto"
       }
     })
     root.notifyToast("Uygulama ayarları varsayılana sıfırlandı.", false)
@@ -581,6 +587,88 @@ Flickable {
             checked: Config.settingsAppRememberLastPage
             onToggled: isChecked => {
               root.saveAppPref({ "remember_last_page": isChecked })
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4.5. Hyprland Window Rules Apply Mode
+    // =========================================================================
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: 8
+
+      SettingsSectionHeader {
+        titleText: "Hyprland Kural Uygulama Davranışı"
+      }
+
+      SettingsCard {
+        Item {
+          Layout.fillWidth: true
+          implicitHeight: rulesApplyCol.implicitHeight + (Config.appSpace(12) * 2)
+
+          ColumnLayout {
+            id: rulesApplyCol
+            anchors.fill: parent
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.topMargin: Config.appSpace(12)
+            anchors.bottomMargin: Config.appSpace(12)
+            spacing: Config.appSpace(10)
+
+            RowLayout {
+              Layout.fillWidth: true
+              spacing: 10
+
+              Text {
+                text: Config.settingsAppWindowRulesAutoApply ? "󱐋" : "󰑓"
+                font.pixelSize: Config.appFontSize(15)
+                color: Style.accent
+                Layout.preferredWidth: Math.max(18, Config.appFontSize(18))
+                horizontalAlignment: Text.AlignHCenter
+              }
+
+              ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+
+                Text {
+                  text: "Pencere Kuralları Uygulama Modu"
+                  font.family: Style.fontText
+                  font.pixelSize: Config.appFontSize(13)
+                  font.weight: Font.Medium
+                  color: Style.textPrimary
+                  Layout.fillWidth: true
+                }
+
+                Text {
+                  visible: Config.settingsAppShowSubtitles
+                  text: Config.settingsAppWindowRulesAutoApply
+                    ? "Anında: Aç/Kapa 0ms canlı uygulanır; kaydet/sil/sırala işlemleri Hyprland'i otomatik yeniler."
+                    : "Manuel: Değişiklikler diske kaydedilir, üstteki 'Hyprland'e Uygula' düğmesine basınca tek seferde uygulanır."
+                  font.family: Style.fontText
+                  font.pixelSize: Config.appFontSize(11)
+                  color: Style.textMuted
+                  wrapMode: Text.WordWrap
+                  Layout.fillWidth: true
+                }
+              }
+            }
+
+            SettingsSegmentedTabs {
+              tabs: root.rulesApplyModeTabs
+              activeId: Config.settingsAppWindowRulesApplyMode
+              onTabSelected: tabId => {
+                root.saveAppPref({ "window_rules_apply_mode": tabId })
+                root.notifyToast(
+                  tabId === "auto"
+                    ? "Pencere kuralları artık anında uygulanacak."
+                    : "Pencere kuralları artık manuel 'Uygula' düğmesiyle uygulanacak.",
+                  false
+                )
+              }
             }
           }
         }

@@ -1,10 +1,10 @@
 {
   "form_factor": "notch",
-  "theme": "gruvbox",
+  "theme": "monochrome",
   "show_pinned_system_metrics": true,
   "focus_mode": false,
   "typography": {
-    "font_display": "Noto Sans Display",
+    "font_display": "Noto Sans Adlam",
     "font_weight_display": "Bold",
     "font_text": "Noto Sans Display",
     "clock_idle_size": 18,
@@ -132,17 +132,18 @@
     "pam_config": "login"
   },
   "settings_app": {
-    "font_scale": 1,
-    "density": "comfortable",
+    "font_scale": 1.15,
+    "density": "compact",
     "sidebar_width": 244,
     "window_radius": 12,
-    "window_width": 980,
-    "window_height": 680,
+    "window_width": 1140,
+    "window_height": 760,
     "show_search": true,
     "show_status_card": true,
     "show_subtitles": true,
     "remember_last_page": true,
-    "last_page": "system"
+    "last_page": "appearance",
+    "window_rules_apply_mode": "auto"
   },
   "control_center": {
     "preset": "custom",
@@ -153,7 +154,7 @@
     "cell_height": 64,
     "gap": 8,
     "radius": 16,
-    "show_edit_button": true,
+    "show_edit_button": false,
     "widgets": [
       {
         "id": "connectivity_duo",
@@ -193,7 +194,7 @@
       {
         "id": "clipboard",
         "x": 3,
-        "y": 2,
+        "y": 3,
         "w": 1,
         "h": 1
       },
@@ -235,7 +236,7 @@
       {
         "id": "notifications",
         "x": 3,
-        "y": 3,
+        "y": 2,
         "w": 1,
         "h": 1
       },

@@ -86,6 +86,9 @@ Scope {
     function onScreenFrozen(payload) {
       SnippingService.openWithPayload(payload);
     }
+    function onWindowPickStarted() {
+      WindowInspectorService.openPickMode();
+    }
   }
 
   // Global Audio Feedback Service (Volume Change Sound Pop)

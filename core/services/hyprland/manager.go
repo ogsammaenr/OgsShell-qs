@@ -26,25 +26,33 @@ var (
 
 type StateChangeCallback func(state *HyprState)
 
+type WindowRulesChangeCallback func(state *WindowRulesState)
+
 type ThemeColorsProvider func() (accentHex string, surfaceHex string)
 
 type Manager struct {
-	mu            sync.RWMutex
-	hyprDir       string
-	stateFile     string
-	configFile    string
-	log           *slog.Logger
-	onStateChange StateChangeCallback
-	themeColorsFn ThemeColorsProvider
+	mu                  sync.RWMutex
+	hyprDir             string
+	stateFile           string
+	configFile          string
+	rulesFile           string
+	pendingRulesApply   bool
+	log                 *slog.Logger
+	onStateChange       StateChangeCallback
+	onWindowRulesChange WindowRulesChangeCallback
+	themeColorsFn       ThemeColorsProvider
+	hyprctlRunner       func(args ...string) (string, error)
 }
 
 // NewManager initializes the Hyprland profile & unified config manager.
 func NewManager(customHyprDir ...string) *Manager {
 	dir := ""
 	cfgFile := ""
+	rulesFile := ""
 	if len(customHyprDir) > 0 && customHyprDir[0] != "" {
 		dir = customHyprDir[0]
 		cfgFile = filepath.Join(dir, "hyprland_config.json")
+		rulesFile = filepath.Join(dir, "window_rules.json")
 	} else {
 		home, _ := os.UserHomeDir()
 		dir = filepath.Join(home, ".config", "hypr")
@@ -53,18 +61,28 @@ func NewManager(customHyprDir ...string) *Manager {
 			xdg = filepath.Join(home, ".config")
 		}
 		cfgFile = filepath.Join(xdg, "ogsShell", "hyprland_config.json")
+		rulesFile = filepath.Join(xdg, "ogsShell", "window_rules.json")
 	}
 
 	m := &Manager{
 		hyprDir:    dir,
 		stateFile:  filepath.Join(dir, "lua", "active_state.lua"),
 		configFile: cfgFile,
+		rulesFile:  rulesFile,
 		log:        logger.Module("HYPRLAND"),
 	}
+	m.hyprctlRunner = defaultHyprctlRunner
 
 	// Ensure initial config & generated Lua files exist cleanly on disk
 	m.ensureUnifiedFilesExist()
+	m.ensureWindowRulesFilesExist()
 	return m
+}
+
+func defaultHyprctlRunner(args ...string) (string, error) {
+	cmd := exec.Command("hyprctl", args...)
+	out, err := cmd.CombinedOutput()
+	return strings.TrimSpace(string(out)), err
 }
 
 func (m *Manager) ensureUnifiedFilesExist() {

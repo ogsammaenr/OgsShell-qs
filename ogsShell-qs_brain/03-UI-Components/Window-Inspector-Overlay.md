@@ -23,7 +23,7 @@ Bileşen, [[Shell-Root-PanelWindow]] kök koordinatörünün her monitör için 
 * **LayerShell Katmanı:** `WlrLayershell.layer: WlrLayer.Overlay`
 * **Klavye Odağı:** `WlrLayershell.keyboardFocus: WlrKeyboardFocus.None` (Klavye odağını çalmaz; bu sayede Hyprland `bindr` tuş bırakma olaylarını kesintisiz algılar).
 * **Ekran Dışlama Modu:** `exclusionMode: ExclusionMode.Ignore` (Pencereleri itmez, ekranın üzerinde süzülen şeffaf bir katmandır).
-* **Hızlı Pencere Tespiti:** İmleç koordinatları (`localX, localY`) monitör global ofsetiyle toplanarak `Quickshell.Hyprland` modülünün sağladığı `Hyprland.toplevels.values` listesinde ters sırada (en üstteki pencereler önce gelecek şekilde) taranır.
+* **Z-Order Duyarlı Canlı Pencere Tespiti:** Overlay açıldığında `ipc.getActiveWindows()` (`hyprctl clients -j`) ve `Hyprland.refreshToplevels()` çağrılarak taşınmış, yeniden boyutlandırılmış veya yeni açılmış pencerelerin güncel koordinatları alınır (`Hyprland.toplevels` anlık fallback olarak korunur). İmleç altındaki tüm adaylar gerçek Hyprland görsel katman sırasına göre sıralanır: **`specialWorkspace` > `pinned` > `floating` > `fullscreen` > `tiled`**; aynı katmanda en düşük `focus_history_id` (en son odaklanan) kazanır. `class` boşsa `initial_class` (ve `pick` modunda `title`) fallback'i uygulanır.
 
 ```mermaid
 graph TD
@@ -78,6 +78,10 @@ Bileşen, hem tek seferlik aç/kapa (toggle) hem de basılı tutma (hold & relea
 | `ogsshell.sh inspect --start` | `open_app {"app":"inspector"}` | `WindowInspectorService.open()` |
 | `ogsshell.sh inspect --stop` | `close_app {"app":"inspector"}` | `WindowInspectorService.close()` |
 | `ogsshell.sh inspect --toggle` | `toggle_app {"app":"inspector"}` | `WindowInspectorService.toggle()` |
+| Ayarlar Uygulaması ("Ekrandan Tıkla Seç") | `start_window_pick` $\to$ `window_pick_started` | `WindowInspectorService.openPickMode()` $\to$ tıklanan pencere `window_picked` ile döner (`class`, `initial_class`, `title`, `width`, `height`) |
+
+> [!TIP]
+> **Seçim Modu (`mode: "pick"`):** `[[Window-Rules-Page-Component]]` içerisinden tetiklendiğinde klavye odağı geçici olarak `WlrKeyboardFocus.OnDemand` alınarak `ESC` ile iptal garanti edilir, üstte yönlendirici bir hap belirir ve tıklanan pencere panoya kopyalanmak yerine doğrudan `window_picked` IPC olayıyla Ayarlar uygulamasına gönderilir.
 
 ### Hyprland Yapılandırma Örneği
 

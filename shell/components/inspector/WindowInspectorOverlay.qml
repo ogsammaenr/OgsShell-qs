@@ -20,15 +20,21 @@ PanelWindow {
   readonly property real monitorGlobalX: hyprMonitor ? hyprMonitor.x : 0
   readonly property real monitorGlobalY: hyprMonitor ? hyprMonitor.y : 0
 
-  // Tracked Hovered Window
+  // Tracked Hovered Window & Fresh Snapshot State
   property var hoveredWindow: null
   property bool isCopiedFeedback: false
+  readonly property bool isPickMode: WindowInspectorService.mode === "pick"
+  property var liveClientsSnapshot: []
+  property bool hasLastMousePos: false
+  property real lastLocalX: 0
+  property real lastLocalY: 0
 
   visible: WindowInspectorService.isOpen
   color: "transparent"
   WlrLayershell.layer: WlrLayer.Overlay
-  // Keep keyboard focus None so Super+Alt release (bindr) is reliably caught by Hyprland
-  WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+  // Keep keyboard focus None in inspect mode so Super+Alt bindr is caught by Hyprland;
+  // use OnDemand in pick mode so Escape cancels reliably.
+  WlrLayershell.keyboardFocus: isPickMode ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   anchors {
     top: true
@@ -39,10 +45,46 @@ PanelWindow {
 
   exclusionMode: ExclusionMode.Ignore
 
+  function refreshWindowSnapshot() {
+    if (typeof Hyprland.refreshToplevels === "function") {
+      Hyprland.refreshToplevels();
+    }
+    if (typeof Hyprland.refreshMonitors === "function") {
+      Hyprland.refreshMonitors();
+    }
+    if (root.ipc && typeof root.ipc.getActiveWindows === "function") {
+      root.ipc.getActiveWindows();
+    }
+  }
+
+  Component.onCompleted: {
+    if (visible) {
+      refreshWindowSnapshot();
+    }
+  }
+
   onVisibleChanged: {
-    if (!visible) {
+    if (visible) {
       hoveredWindow = null;
       isCopiedFeedback = false;
+      hasLastMousePos = false;
+      refreshWindowSnapshot();
+    } else {
+      hoveredWindow = null;
+      isCopiedFeedback = false;
+      hasLastMousePos = false;
+      liveClientsSnapshot = [];
+    }
+  }
+
+  Connections {
+    target: root.ipc
+    function onActiveWindowsReceived(list) {
+      if (!WindowInspectorService.isOpen) return;
+      root.liveClientsSnapshot = Array.isArray(list) ? list : [];
+      if (root.hasLastMousePos && !root.isCopiedFeedback) {
+        root.updateHoveredWindow(root.lastLocalX, root.lastLocalY);
+      }
     }
   }
 
@@ -57,11 +99,18 @@ PanelWindow {
     }
   }
 
+  function cancelOverlay() {
+    if (root.isPickMode && root.ipc && typeof root.ipc.submitWindowPick === "function") {
+      root.ipc.submitWindowPick({ "cancelled": true });
+    }
+    WindowInspectorService.close();
+  }
+
   // Dismiss on Escape key
   Shortcut {
     sequence: "Escape"
     enabled: WindowInspectorService.isOpen
-    onActivated: WindowInspectorService.close()
+    onActivated: root.cancelOverlay()
   }
 
   // 1. Fullscreen Hover & Click Detection Area
@@ -70,26 +119,90 @@ PanelWindow {
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    cursorShape: (root.hoveredWindow !== null) ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: (root.hoveredWindow !== null) ? Qt.PointingHandCursor : (root.isPickMode ? Qt.CrossCursor : Qt.ArrowCursor)
 
     onPositionChanged: mouse => {
       if (!WindowInspectorService.isOpen || root.isCopiedFeedback) return;
+      root.hasLastMousePos = true;
+      root.lastLocalX = mouse.x;
+      root.lastLocalY = mouse.y;
       root.updateHoveredWindow(mouse.x, mouse.y);
     }
 
     onClicked: mouse => {
       if (mouse.button === Qt.RightButton) {
-        WindowInspectorService.close();
+        root.cancelOverlay();
         return;
       }
-      if (root.hoveredWindow && root.hoveredWindow.className && !root.isCopiedFeedback) {
-        let cls = root.hoveredWindow.className;
-        if (root.ipc && typeof root.ipc.copyClipboardItem === "function") {
-          root.ipc.copyClipboardItem("", cls);
+      if (!root.isCopiedFeedback) {
+        root.updateHoveredWindow(mouse.x, mouse.y);
+      }
+      let target = root.hoveredWindow;
+      let hasIdentity = target && ((target.className || "").length > 0 || (root.isPickMode && (target.title || "").length > 0));
+      if (hasIdentity && !root.isCopiedFeedback) {
+        let cls = target.className || "";
+        if (root.isPickMode) {
+          if (root.ipc && typeof root.ipc.submitWindowPick === "function") {
+            root.ipc.submitWindowPick({
+              "class": cls,
+              "initial_class": target.initialClass || cls,
+              "title": target.title || "",
+              "width": Math.round(target.width || 0),
+              "height": Math.round(target.height || 0),
+              "cancelled": false
+            });
+          }
+        } else {
+          if (root.ipc && typeof root.ipc.copyClipboardItem === "function") {
+            root.ipc.copyClipboardItem("", cls);
+          }
         }
-        WindowInspectorService.notifyCopied(cls);
+        WindowInspectorService.notifyCopied(cls || target.title || "");
         root.isCopiedFeedback = true;
         dismissTimer.restart();
+      }
+    }
+  }
+
+  // 1.5. Subtle Pick-Mode Top Guide Banner
+  Rectangle {
+    visible: root.isPickMode && root.isFocusedScreen
+    anchors.top: parent.top
+    anchors.topMargin: 54
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: pickGuideRow.implicitWidth + 28
+    height: 34
+    radius: 17
+    color: "#e60d0f17"
+    border.width: 1
+    border.color: Qt.rgba(137/255, 180/255, 250/255, 0.45)
+    z: 5
+
+    RowLayout {
+      id: pickGuideRow
+      anchors.centerIn: parent
+      spacing: 8
+
+      Rectangle {
+        width: 7
+        height: 7
+        radius: 3.5
+        color: "#89b4fa"
+      }
+
+      Text {
+        text: "Kural için bir pencereye tıklayın"
+        font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
+        font.pixelSize: 12
+        font.weight: Font.DemiBold
+        color: "#cdd6f4"
+      }
+
+      Text {
+        text: "•  ESC / Sağ Tık iptal"
+        font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
+        font.pixelSize: 11
+        color: "#a6adc8"
       }
     }
   }
@@ -118,7 +231,10 @@ PanelWindow {
   // 3. Apple HIG Style Floating Capsule Badge (Positioned directly ABOVE window top-left)
   Item {
     id: badgeContainer
-    visible: root.hoveredWindow !== null && (root.hoveredWindow.className || "").length > 0
+    readonly property string badgeLabel: root.hoveredWindow
+      ? ((root.hoveredWindow.className || "").length > 0 ? root.hoveredWindow.className : (root.hoveredWindow.title || ""))
+      : ""
+    visible: root.hoveredWindow !== null && badgeLabel.length > 0
 
     readonly property real badgeHeight: 30
     readonly property real gap: 8
@@ -208,8 +324,9 @@ PanelWindow {
 
         // App Class Text
         Text {
-          text: root.isCopiedFeedback ? ("Kopyalandı: " + (root.hoveredWindow ? root.hoveredWindow.className : ""))
-                                      : (root.hoveredWindow ? root.hoveredWindow.className : "")
+          text: root.isCopiedFeedback
+            ? ((root.isPickMode ? "Seçildi: " : "Kopyalandı: ") + badgeContainer.badgeLabel)
+            : badgeContainer.badgeLabel
           font.family: "Noto Sans Display, Plus Jakarta Sans, Inter, Sans-Serif"
           font.pixelSize: 11
           font.weight: Font.DemiBold
@@ -221,66 +338,166 @@ PanelWindow {
           }
         }
 
-        // Mini Copy Hint Indicator
+        // Mini Copy / Pick Hint Indicator
         Text {
           visible: !root.isCopiedFeedback
-          text: "📋"
+          text: root.isPickMode ? "◎" : "📋"
           font.pixelSize: 10
-          opacity: 0.65
+          color: "#89b4fa"
+          opacity: 0.85
         }
       }
     }
   }
 
-  // 4. Window Detection Logic via Hyprland.toplevels
+  // 4. Z-Order Aware Window Detection (Live hyprctl clients -j + Hyprland.toplevels fallback)
+  function _rankCandidate(win, isSpecialWs) {
+    // True Hyprland visual stacking tiers (higher tier = closer to user):
+    // Special Workspace (500) > Pinned (400) > Floating (300) > Fullscreen (200) > Tiled (100)
+    let tier = 100;
+    if (isSpecialWs) {
+      tier = 500 + (win.floating ? 50 : 0);
+    } else if (win.pinned) {
+      tier = 400;
+    } else if (win.floating) {
+      tier = 300;
+    } else if (win.fullscreen) {
+      tier = 200;
+    }
+    // Within the same tier, lower focusHistoryID means more recently focused (visually on top)
+    let fhid = (win.focusHistoryID !== undefined && win.focusHistoryID !== null && !isNaN(win.focusHistoryID))
+      ? Number(win.focusHistoryID)
+      : 999999;
+    return { "tier": tier, "fhid": fhid };
+  }
+
+  function _normalizeClients() {
+    let out = [];
+    // Prefer fresh live `hyprctl clients -j` snapshot (accurate for moved/resized/floating/new apps)
+    if (root.liveClientsSnapshot && root.liveClientsSnapshot.length > 0) {
+      for (let i = 0; i < root.liveClientsSnapshot.length; i++) {
+        let c = root.liveClientsSnapshot[i];
+        if (!c || !c.at || !c.size) continue;
+        let cls = (c["class"] || c.initial_class || "").trim();
+        let initCls = (c.initial_class || cls).trim();
+        out.push({
+          wx: Number(c.at[0]),
+          wy: Number(c.at[1]),
+          ww: Number(c.size[0]),
+          wh: Number(c.size[1]),
+          wsId: (c.workspace_id !== undefined && c.workspace_id !== null) ? Number(c.workspace_id) : null,
+          hidden: !!c.hidden,
+          visible: (c.visible !== undefined) ? !!c.visible : !c.hidden,
+          floating: !!c.floating,
+          pinned: !!c.pinned,
+          fullscreen: !!c.fullscreen,
+          focusHistoryID: (c.focus_history_id !== undefined && c.focus_history_id !== null) ? Number(c.focus_history_id) : 999999,
+          className: cls,
+          initialClass: initCls,
+          title: (c.title || c.initial_title || "").trim()
+        });
+      }
+      return out;
+    }
+
+    // Fallback to Quickshell Hyprland.toplevels while live snapshot is in flight
+    let toplevels = (Hyprland.toplevels && Hyprland.toplevels.values) ? Hyprland.toplevels.values : [];
+    for (let j = 0; j < toplevels.length; j++) {
+      let win = toplevels[j];
+      if (!win) continue;
+      let ipcObj = win.lastIpcObject || null;
+      let at = (ipcObj && ipcObj.at) ? ipcObj.at : (win.at || null);
+      let size = (ipcObj && ipcObj.size) ? ipcObj.size : (win.size || null);
+      if (!at || !size || at[0] === undefined || size[0] === undefined) continue;
+
+      let wsId = win.workspace ? win.workspace.id : (ipcObj && ipcObj.workspace ? ipcObj.workspace.id : null);
+      let rawCls = (ipcObj && ipcObj["class"]) ? ipcObj["class"] : (win["class"] || "");
+      let rawInit = (ipcObj && ipcObj.initialClass) ? ipcObj.initialClass : (win.initialClass || rawCls);
+      let cls = (rawCls || rawInit || "").trim();
+      let isHidden = (win.hidden === true) || (ipcObj && ipcObj.hidden === true);
+      let isVisible = (ipcObj && ipcObj.visible !== undefined) ? !!ipcObj.visible : !isHidden;
+
+      out.push({
+        wx: Number(at[0]),
+        wy: Number(at[1]),
+        ww: Number(size[0]),
+        wh: Number(size[1]),
+        wsId: wsId !== null ? Number(wsId) : null,
+        hidden: isHidden,
+        visible: isVisible,
+        floating: !!(ipcObj && ipcObj.floating),
+        pinned: !!(ipcObj && ipcObj.pinned),
+        fullscreen: !!(ipcObj && ipcObj.fullscreen && ipcObj.fullscreen > 0),
+        focusHistoryID: (ipcObj && ipcObj.focusHistoryID !== undefined) ? Number(ipcObj.focusHistoryID) : (toplevels.length - j),
+        className: cls,
+        initialClass: (rawInit || cls).trim(),
+        title: ((ipcObj && ipcObj.title) ? ipcObj.title : (win.title || "")).trim()
+      });
+    }
+    return out;
+  }
+
   function updateHoveredWindow(localX, localY) {
     let globalX = Math.round(root.monitorGlobalX + localX);
     let globalY = Math.round(root.monitorGlobalY + localY);
 
-    let currentWsId = (root.hyprMonitor && root.hyprMonitor.activeWorkspace) ? root.hyprMonitor.activeWorkspace.id : null;
-    let toplevels = (Hyprland.toplevels && Hyprland.toplevels.values) ? Hyprland.toplevels.values : [];
-    let found = null;
+    let monIpc = (root.hyprMonitor && root.hyprMonitor.lastIpcObject) ? root.hyprMonitor.lastIpcObject : null;
+    let currentWsId = (root.hyprMonitor && root.hyprMonitor.activeWorkspace)
+      ? Number(root.hyprMonitor.activeWorkspace.id)
+      : (monIpc && monIpc.activeWorkspace ? Number(monIpc.activeWorkspace.id) : null);
 
-    // Search from topmost (reverse order)
-    for (let i = toplevels.length - 1; i >= 0; i--) {
-      let win = toplevels[i];
-      if (!win) continue;
+    let specialWsId = (monIpc && monIpc.specialWorkspace && monIpc.specialWorkspace.id)
+      ? Number(monIpc.specialWorkspace.id)
+      : 0;
 
-      let isHidden = (win.hidden === true) || (win.lastIpcObject && win.lastIpcObject.hidden === true);
-      if (isHidden) continue;
+    let clients = _normalizeClients();
+    let best = null;
+    let bestRank = null;
 
-      // Filter by active workspace only if both currentWsId and winWsId are known
-      let winWsId = win.workspace ? win.workspace.id : (win.lastIpcObject && win.lastIpcObject.workspace ? win.lastIpcObject.workspace.id : null);
-      if (currentWsId !== null && winWsId !== null && winWsId !== currentWsId) {
+    for (let i = 0; i < clients.length; i++) {
+      let c = clients[i];
+      if (c.hidden || !c.visible) continue;
+      if (c.ww <= 0 || c.wh <= 0) continue;
+
+      let isSpecialWs = (specialWsId !== 0 && c.wsId !== null && c.wsId === specialWsId);
+      let isOnActiveWs = (currentWsId === null || c.wsId === null || c.wsId === currentWsId);
+
+      // Include active workspace, pinned floating windows, and open special workspace windows
+      if (!isOnActiveWs && !c.pinned && !isSpecialWs) {
         continue;
       }
 
-      let at = (win.lastIpcObject && win.lastIpcObject.at) ? win.lastIpcObject.at : (win.at || [win.x, win.y]);
-      let size = (win.lastIpcObject && win.lastIpcObject.size) ? win.lastIpcObject.size : (win.size || [win.width, win.height]);
-      if (!at || !size) continue;
+      if (globalX >= c.wx && globalX <= c.wx + c.ww && globalY >= c.wy && globalY <= c.wy + c.wh) {
+        let hasId = c.className.length > 0 || (root.isPickMode && c.title.length > 0);
+        if (!hasId) continue;
 
-      let wx = at[0];
-      let wy = at[1];
-      let ww = size[0];
-      let wh = size[1];
+        let rank = _rankCandidate(c, isSpecialWs);
+        let isBetter = false;
+        if (!bestRank) {
+          isBetter = true;
+        } else if (rank.tier > bestRank.tier) {
+          isBetter = true;
+        } else if (rank.tier === bestRank.tier && rank.fhid < bestRank.fhid) {
+          isBetter = true;
+        }
 
-      if (globalX >= wx && globalX <= wx + ww && globalY >= wy && globalY <= wy + wh) {
-        let cls = (win.lastIpcObject && win.lastIpcObject.class) ? win.lastIpcObject.class : (win.initialClass || win.class || "");
-        if (cls.length > 0) {
-          found = {
-            globalX: wx,
-            globalY: wy,
-            width: ww,
-            height: wh,
-            localX: wx - root.monitorGlobalX,
-            localY: wy - root.monitorGlobalY,
-            className: cls
+        if (isBetter) {
+          bestRank = rank;
+          best = {
+            globalX: c.wx,
+            globalY: c.wy,
+            width: c.ww,
+            height: c.wh,
+            localX: c.wx - root.monitorGlobalX,
+            localY: c.wy - root.monitorGlobalY,
+            className: c.className,
+            initialClass: c.initialClass,
+            title: c.title
           };
-          break;
         }
       }
     }
 
-    root.hoveredWindow = found;
+    root.hoveredWindow = best;
   }
 }

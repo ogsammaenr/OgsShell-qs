@@ -90,9 +90,11 @@ Item {
   property string lastOcrText: ""
   property string frozenScreenPath: ""
 
-  // Hyprland Subsystem (Profiles, Borders & Bezier Physics)
+  // Hyprland Subsystem (Profiles, Borders, Bezier Physics & Window Rules)
   property var hyprState: null
   property string hyprPreviewOutput: ""
+  property var windowRulesState: null
+  property var activeWindows: []
 
   // Keyring Subsystem (Prompt requests & security modals)
   property var activeKeyringPrompt: null
@@ -129,6 +131,11 @@ Item {
   signal recordingFinished(var payload)
   signal hyprStateReceived(var payload)
   signal hyprPreviewResult(var payload)
+  signal windowRulesUpdated(var payload)
+  signal windowRulesError(string message)
+  signal activeWindowsReceived(var payload)
+  signal windowPickStarted()
+  signal windowPicked(var payload)
   signal keyringPromptRequested(var payload)
   signal keyringPromptDismissed(var payload)
 
@@ -231,6 +238,63 @@ Item {
     sendAction("set_hypr_gamemode", {
       "enabled": !!enabled
     });
+  }
+
+  // Hyprland Window Rules Helpers
+  function getWindowRules() {
+    sendAction("get_window_rules", {});
+  }
+
+  function saveWindowRule(ruleObj, autoApply) {
+    sendAction("save_window_rule", {
+      "rule": ruleObj || {},
+      "auto_apply": autoApply !== undefined ? !!autoApply : true
+    });
+  }
+
+  function deleteWindowRule(id, autoApply) {
+    sendAction("delete_window_rule", {
+      "id": id || "",
+      "auto_apply": autoApply !== undefined ? !!autoApply : true
+    });
+  }
+
+  function toggleWindowRule(id, enabled, autoApply) {
+    sendAction("toggle_window_rule", {
+      "id": id || "",
+      "enabled": !!enabled,
+      "auto_apply": autoApply !== undefined ? !!autoApply : true
+    });
+  }
+
+  function reorderWindowRules(ids, autoApply) {
+    sendAction("reorder_window_rules", {
+      "ids": ids || [],
+      "auto_apply": autoApply !== undefined ? !!autoApply : true
+    });
+  }
+
+  function duplicateWindowRule(id, autoApply) {
+    sendAction("duplicate_window_rule", {
+      "id": id || "",
+      "auto_apply": autoApply !== undefined ? !!autoApply : true
+    });
+  }
+
+  function applyWindowRules() {
+    sendAction("apply_window_rules", {});
+  }
+
+  function getActiveWindows() {
+    sendAction("get_active_windows", {});
+  }
+
+  function startWindowPick() {
+    sendAction("start_window_pick", {});
+  }
+
+  function submitWindowPick(payload) {
+    sendAction("window_picked", payload || {});
   }
 
   // Keyring Prompt Helpers
@@ -912,6 +976,19 @@ Item {
           } else if (msg.type === "hypr_preview_result") {
             root.hyprPreviewOutput = (msg.payload && msg.payload.output) ? msg.payload.output : "";
             root.hyprPreviewResult(msg.payload || {});
+          } else if (msg.type === "window_rules_update") {
+            root.windowRulesState = msg.payload || null;
+            root.windowRulesUpdated(msg.payload || {});
+          } else if (msg.type === "window_rules_error") {
+            let errMsg = (msg.payload && msg.payload.message) ? msg.payload.message : "Pencere kuralı hatası";
+            root.windowRulesError(errMsg);
+          } else if (msg.type === "active_windows_data") {
+            root.activeWindows = Array.isArray(msg.payload) ? msg.payload : [];
+            root.activeWindowsReceived(root.activeWindows);
+          } else if (msg.type === "window_pick_started") {
+            root.windowPickStarted();
+          } else if (msg.type === "window_picked") {
+            root.windowPicked(msg.payload || {});
           } else if (msg.type === "keyring_prompt_requested") {
             root.activeKeyringPrompt = msg.payload || null;
             root.keyringPromptRequested(msg.payload || {});
