@@ -275,6 +275,181 @@ QtObject {
 
   readonly property string currentUtcOffsetStr: "UTC" + (root.selectedUtcOffsetHours >= 0 ? "+" + root.selectedUtcOffsetHours : "" + root.selectedUtcOffsetHours)
 
+  // Day progress (0.0 -> 1.0) in active timezone for Bento hero progress bar
+  readonly property real currentDayProgress: {
+    let utc = root.currentDateTime.getTime() + (root.currentDateTime.getTimezoneOffset() * 60000)
+    let cityDate = new Date(utc + (3600000 * root.selectedUtcOffsetHours))
+    let secOfDay = cityDate.getHours() * 3600 + cityDate.getMinutes() * 60 + cityDate.getSeconds()
+    return Math.max(0.0, Math.min(1.0, secOfDay / 86400.0))
+  }
+
+  // Curated World Cities catalog for live Bento world clock strip & settings
+  readonly property var worldCitiesCatalog: [
+    { "city": "İstanbul", "country": "Türkiye", "offset": 3 },
+    { "city": "Londra", "country": "İngiltere", "offset": 0 },
+    { "city": "New York", "country": "ABD", "offset": -5 },
+    { "city": "Tokyo", "country": "Japonya", "offset": 9 },
+    { "city": "Berlin", "country": "Almanya", "offset": 1 },
+    { "city": "Dubai", "country": "BAE", "offset": 4 }
+  ]
+
+  // 3 live secondary cities (always excludes currently selected primary city)
+  readonly property var secondaryWorldClocks: {
+    let _tick = root.currentDateTime
+    let utcMs = _tick.getTime() + (_tick.getTimezoneOffset() * 60000)
+    let primaryDate = new Date(utcMs + (3600000 * root.selectedUtcOffsetHours))
+    let primaryDayKey = primaryDate.getFullYear() * 10000 + (primaryDate.getMonth() + 1) * 100 + primaryDate.getDate()
+
+    let out = []
+    for (let i = 0; i < worldCitiesCatalog.length && out.length < 3; i++) {
+      let item = worldCitiesCatalog[i]
+      if (item.city === root.selectedCity) continue
+
+      let cDate = new Date(utcMs + (3600000 * item.offset))
+      let hh = cDate.getHours()
+      let mm = cDate.getMinutes()
+      let isDay = hh >= 6 && hh < 19
+
+      let displayH = hh
+      let ampm = ""
+      if (!root.is24HourFormat) {
+        ampm = displayH >= 12 ? " PM" : " AM"
+        displayH = displayH % 12
+        if (displayH === 0) displayH = 12
+      }
+      let timeStr = (displayH < 10 ? "0" + displayH : "" + displayH) + ":" + (mm < 10 ? "0" + mm : "" + mm) + ampm
+
+      let diffH = item.offset - root.selectedUtcOffsetHours
+      let diffStr = diffH === 0 ? "Aynı saat" : ((diffH > 0 ? "+" : "") + diffH + " sa")
+
+      let cityDayKey = cDate.getFullYear() * 10000 + (cDate.getMonth() + 1) * 100 + cDate.getDate()
+      let dayRel = "Bugün"
+      if (cityDayKey > primaryDayKey) dayRel = "Yarın"
+      else if (cityDayKey < primaryDayKey) dayRel = "Dün"
+
+      out.push({
+        "city": item.city,
+        "country": item.country,
+        "offset": item.offset,
+        "timeStr": timeStr,
+        "metaStr": diffStr + " · " + dayRel,
+        "isDay": isDay
+      })
+    }
+    return out
+  }
+
+  // Computed Stopwatch Lap Statistics (Fastest, Average, Slowest)
+  readonly property var stopwatchStats: {
+    let laps = root.stopwatchLaps
+    if (!laps || laps.length === 0) {
+      return { "count": 0, "fastestMs": -1, "slowestMs": -1, "avgMs": -1, "fastestLap": -1, "slowestLap": -1 }
+    }
+    let minMs = laps[0].lapMs
+    let maxMs = laps[0].lapMs
+    let minLap = laps[0].lapNumber
+    let maxLap = laps[0].lapNumber
+    let sum = 0
+    for (let i = 0; i < laps.length; i++) {
+      let ms = laps[i].lapMs
+      sum += ms
+      if (ms < minMs) { minMs = ms; minLap = laps[i].lapNumber }
+      if (ms > maxMs) { maxMs = ms; maxLap = laps[i].lapNumber }
+    }
+    return {
+      "count": laps.length,
+      "fastestMs": minMs,
+      "slowestMs": maxMs,
+      "avgMs": Math.round(sum / laps.length),
+      "fastestLap": laps.length >= 2 ? minLap : -1,
+      "slowestLap": laps.length >= 2 ? maxLap : -1
+    }
+  }
+
+  // Theme contrast helper: returns crisp dark/light ink for any theme accent color
+  function contrastTextOn(c) {
+    if (!c) return "#000000"
+    let lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+    return lum > 0.52 ? "#000000" : "#ffffff"
+  }
+
+  // Computes minutes until a given alarm (respecting weekday schedule)
+  function minutesUntilAlarm(alarm, nowDate) {
+    if (!alarm || !alarm.time) return -1
+    let parts = ("" + alarm.time).split(":")
+    if (parts.length < 2) return -1
+    let targetH = parseInt(parts[0], 10)
+    let targetM = parseInt(parts[1], 10)
+    if (isNaN(targetH) || isNaN(targetM)) return -1
+
+    let now = nowDate || root.currentDateTime
+    let days = alarm.days || []
+
+    for (let addDay = 0; addDay <= 7; addDay++) {
+      let cand = new Date(now.getTime() + addDay * 86400000)
+      cand.setHours(targetH, targetM, 0, 0)
+      if (cand.getTime() <= now.getTime()) continue
+      // JS getDay(): 0=Sun..6=Sat -> Alarm days: 1=Mon..7=Sun
+      let isoDay = cand.getDay() === 0 ? 7 : cand.getDay()
+      if (days.length === 0 || days.indexOf(isoDay) !== -1) {
+        return Math.max(1, Math.round((cand.getTime() - now.getTime()) / 60000))
+      }
+    }
+    return -1
+  }
+
+  function formatCountdownMinutes(totalMins) {
+    if (totalMins < 0) return ""
+    let d = Math.floor(totalMins / 1440)
+    let rem = totalMins % 1440
+    let h = Math.floor(rem / 60)
+    let m = rem % 60
+    if (d > 0) return d + " gün " + h + " sa sonra"
+    if (h > 0 && m > 0) return h + " sa " + m + " dk sonra"
+    if (h > 0) return h + " sa sonra"
+    return m + " dk sonra"
+  }
+
+  function findNextActiveAlarm(alarmsList, nowDate) {
+    if (!alarmsList || alarmsList.length === 0) return null
+    let best = null
+    let bestMins = 999999
+    let activeCount = 0
+    for (let i = 0; i < alarmsList.length; i++) {
+      let a = alarmsList[i]
+      if (!a || !a.enabled) continue
+      activeCount++
+      let mins = minutesUntilAlarm(a, nowDate)
+      if (mins >= 0 && mins < bestMins) {
+        bestMins = mins
+        best = a
+      }
+    }
+    if (!best) return { "alarm": null, "minutes": -1, "countdown": "", "activeCount": activeCount }
+    return {
+      "alarm": best,
+      "minutes": bestMins,
+      "countdown": formatCountdownMinutes(bestMins),
+      "activeCount": activeCount
+    }
+  }
+
+  function formatDaysSummary(days) {
+    if (!days || days.length === 0) return "Tek Sefer"
+    if (days.length === 7) return "Her Gün"
+    if (days.length === 5 && days[0] === 1 && days[4] === 5) return "Hafta İçi"
+    if (days.length === 2 && days[0] === 6 && days[1] === 7) return "Hafta Sonu"
+    let dayNames = ["", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    return days.map(d => dayNames[d] || "").join(", ")
+  }
+
+  function applyPomodoroPreset(workMins, breakMins) {
+    pomodoroRunning = false
+    pomodoroWorkMinutes = workMins
+    pomodoroBreakMinutes = breakMins
+    setPomodoroPhase("work")
+  }
+
   function setLocation(city, country, utcOffsetHours) {
     selectedCity = city
     selectedCountry = country

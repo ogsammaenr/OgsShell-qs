@@ -827,6 +827,9 @@ Item {
         if (expandedActiveTab === "CONTROL_CENTER") {
           return (controlCenterLoader.item && controlCenterLoader.item.preferredIslandWidth) ? controlCenterLoader.item.preferredIslandWidth : (Config.isNotch ? Config.notchExpandedWidth : Config.islandExpandedWidth)
         }
+        if (expandedActiveTab === "CLOCK") {
+          return Math.max(520, Config.isNotch ? Config.notchExpandedWidth : Config.islandExpandedWidth)
+        }
         if (expandedActiveTab === "LAUNCHER") {
           return 520
         }
@@ -849,6 +852,9 @@ Item {
       case "EXPANDED":
         if (expandedActiveTab === "CONTROL_CENTER") {
           return (controlCenterLoader.item && controlCenterLoader.item.preferredIslandHeight) ? controlCenterLoader.item.preferredIslandHeight : (Config.isNotch ? Config.notchExpandedHeight : Config.islandExpandedHeight)
+        }
+        if (expandedActiveTab === "CLOCK") {
+          return Math.max(356, Config.isNotch ? Config.notchExpandedHeight : Config.islandExpandedHeight)
         }
         if (expandedActiveTab === "LAUNCHER") {
           return 440
