@@ -1,0 +1,381 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860">
+  <defs>
+    <!-- Deep OLED Atmospheric Backdrop -->
+    <linearGradient id="bgH1" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#090b10"/>
+      <stop offset="50%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#080a0f"/>
+    </linearGradient>
+
+    <radialGradient id="glowCyan1" cx="32%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#64d2ff" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#3a86ff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#080a0f" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowOrange1" cx="72%" cy="68%" r="40%">
+      <stop offset="0%" stop-color="#ff9f0a" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#080a0f" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="dialBg1" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1c222e"/>
+      <stop offset="100%" stop-color="#0b0d12"/>
+    </radialGradient>
+
+    <linearGradient id="pomoRing1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffbe4f"/>
+      <stop offset="100%" stop-color="#ff7b00"/>
+    </linearGradient>
+
+    <linearGradient id="glassCard1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.075"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03"/>
+    </linearGradient>
+
+    <filter id="notchShadow1" x="-12%" y="-10%" width="124%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.78"/>
+    </filter>
+
+    <filter id="cardShadow1" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+
+    <filter id="softGlowCyan1" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="softGlowOrange1" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Desktop Backdrop -->
+  <rect width="1280" height="860" fill="url(#bgH1)"/>
+  <rect width="1280" height="860" fill="url(#glowCyan1)"/>
+  <rect width="1280" height="860" fill="url(#glowOrange1)"/>
+
+  <!-- Concept Title Badge (Top Left) -->
+  <g transform="translate(36, 30)">
+    <rect width="268" height="30" rx="15" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+    <circle cx="16" cy="15" r="4.5" fill="#64d2ff"/>
+    <text x="30" y="19" fill="#ffffff" font-family="Inter, Noto Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.4">KONSEPT 01 · APPLE HOROLOGY</text>
+  </g>
+  <text x="36" y="78" fill="#ffffff" fill-opacity="0.55" font-family="Inter, Noto Sans, sans-serif" font-size="12">Canlı analog kadran, dairesel halkalar</text>
+  <text x="36" y="96" fill="#ffffff" fill-opacity="0.55" font-family="Inter, Noto Sans, sans-serif" font-size="12">ve tek akıcı OLED yüzey</text>
+
+  <!-- ====================================================================== -->
+  <!-- HERO DYNAMIC NOTCH (SAAT SEKMESİ — 520 × 336)                          -->
+  <!-- ====================================================================== -->
+  <g transform="translate(380, 0)" filter="url(#notchShadow1)">
+    <!-- Concave Notch Silhouette -->
+    <path d="M -22 0 Q 0 0 0 22 L 0 308 Q 0 336 28 336 L 492 336 Q 520 336 520 308 L 520 22 Q 520 0 542 0 Z"
+          fill="#050608" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- Subtle inner top ambient light -->
+    <ellipse cx="260" cy="40" rx="220" ry="60" fill="#64d2ff" fill-opacity="0.035"/>
+
+    <!-- Top Sliding Segmented Control -->
+    <g transform="translate(22, 18)">
+      <rect width="476" height="34" rx="17" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+      <!-- Active Thumb (Saat) -->
+      <rect x="4" y="4" width="115" height="26" rx="13" fill="#ffffff" fill-opacity="0.15"/>
+      <!-- Tab Labels -->
+      <text x="61" y="21" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Saat</text>
+      <!-- Pomodoro tab with live dot -->
+      <circle cx="144" cy="17" r="3" fill="#ff9f0a"/>
+      <text x="184" y="21" text-anchor="middle" fill="#ffffff" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Pomodoro</text>
+      <text x="298" y="21" text-anchor="middle" fill="#ffffff" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Kronometre</text>
+      <text x="415" y="21" text-anchor="middle" fill="#ffffff" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Alarmlar</text>
+    </g>
+
+    <!-- Main Two-Column Content Area -->
+    <!-- LEFT: Minimalist Live Analog Dial -->
+    <g transform="translate(116, 154)">
+      <!-- Outer Bezel -->
+      <circle r="76" fill="url(#dialBg1)" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+      <circle r="68" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="2 8.7"/>
+      <!-- Cardinal Hour Ticks (12, 3, 6, 9) -->
+      <line x1="0" y1="-67" x2="0" y2="-56" stroke="#ffffff" stroke-opacity="0.92" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="67" y1="0" x2="56" y2="0" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+      <line x1="0" y1="67" x2="0" y2="56" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+      <line x1="-67" y1="0" x2="-56" y2="0" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+      <!-- Intermediate Hour Ticks -->
+      <line x1="33.5" y1="-58" x2="29" y2="-50" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="58" y1="-33.5" x2="50" y2="-29" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="58" y1="33.5" x2="50" y2="29" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="33.5" y1="58" x2="29" y2="50" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="-33.5" y1="58" x2="-29" y2="50" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="-58" y1="33.5" x2="-50" y2="29" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="-58" y1="-33.5" x2="-50" y2="-29" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="-33.5" y1="-58" x2="-29" y2="-50" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Micro UTC label inside dial -->
+      <text x="0" y="-26" text-anchor="middle" fill="#64d2ff" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.2">IST</text>
+
+      <!-- Hour Hand (18:54 -> ~6.9h) -->
+      <line x1="0" y1="8" x2="-20" y2="33" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- Minute Hand (54m) -->
+      <line x1="0" y1="10" x2="-31" y2="-45" stroke="#ffffff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Sweeping Cyan Second Hand (22s) -->
+      <line x1="-10" y1="-10" x2="43" y2="39" stroke="#64d2ff" stroke-width="1.6" stroke-linecap="round" filter="url(#softGlowCyan1)"/>
+      <!-- Center Cap -->
+      <circle r="4.2" fill="#64d2ff"/>
+      <circle r="1.8" fill="#050608"/>
+    </g>
+
+    <!-- RIGHT: Hero Digital Time & Location -->
+    <g transform="translate(222, 84)">
+      <!-- Location & Settings Row -->
+      <rect x="0" y="0" width="132" height="22" rx="11" fill="#64d2ff" fill-opacity="0.12" stroke="#64d2ff" stroke-opacity="0.25"/>
+      <circle cx="12" cy="11" r="3" fill="#64d2ff"/>
+      <text x="22" y="15" fill="#9ee4ff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">İstanbul · UTC+3</text>
+
+      <!-- Subtle Settings Gear Button (Top Right) -->
+      <rect x="242" y="-2" width="28" height="26" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.10"/>
+      <circle cx="256" cy="11" r="4.5" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5"/>
+      <circle cx="256" cy="11" r="1.5" fill="#ffffff" fill-opacity="0.65"/>
+
+      <!-- Giant Tabular Time -->
+      <text x="0" y="88" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5">18:54</text>
+      <text x="155" y="88" fill="#64d2ff" font-family="Noto Sans Display, Inter, sans-serif" font-size="25" font-weight="500">:22</text>
+
+      <!-- Full Date -->
+      <text x="2" y="114" fill="#ffffff" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="13" font-weight="500">7 Aralık 2026 · Pazartesi</text>
+
+      <!-- Day/Night & Next Alarm Micro-status -->
+      <g transform="translate(2, 128)">
+        <circle cx="5" cy="7" r="3.5" fill="#ff9f0a" fill-opacity="0.85"/>
+        <text x="15" y="11" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Sıradaki alarm: 07:30 (12 sa 35 dk)</text>
+      </g>
+    </g>
+
+    <!-- Hairline Separator -->
+    <line x1="24" y1="252" x2="496" y2="252" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+
+    <!-- Bottom Live World Clock Strip (3 Cities) -->
+    <g transform="translate(24, 265)">
+      <!-- City 1: Londra -->
+      <rect x="0" y="0" width="150" height="52" rx="12" fill="url(#glassCard1)" stroke="#ffffff" stroke-opacity="0.08"/>
+      <circle cx="16" cy="18" r="3" fill="#ffd60a"/>
+      <text x="25" y="22" fill="#ffffff" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" font-weight="600">Londra</text>
+      <text x="16" y="40" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5">Bugün · -3 sa</text>
+      <text x="138" y="34" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="17" font-weight="600">15:54</text>
+
+      <!-- City 2: New York -->
+      <rect x="161" y="0" width="150" height="52" rx="12" fill="url(#glassCard1)" stroke="#ffffff" stroke-opacity="0.08"/>
+      <circle cx="177" cy="18" r="3" fill="#ffd60a"/>
+      <text x="186" y="22" fill="#ffffff" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" font-weight="600">New York</text>
+      <text x="177" y="40" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5">Bugün · -8 sa</text>
+      <text x="299" y="34" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="17" font-weight="600">10:54</text>
+
+      <!-- City 3: Tokyo -->
+      <rect x="322" y="0" width="150" height="52" rx="12" fill="url(#glassCard1)" stroke="#ffffff" stroke-opacity="0.08"/>
+      <circle cx="338" cy="18" r="3" fill="#64d2ff"/>
+      <text x="347" y="22" fill="#ffffff" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" font-weight="600">Tokyo</text>
+      <text x="338" y="40" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5">Yarın · +6 sa</text>
+      <text x="460" y="34" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="17" font-weight="600">00:54</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION LABEL FOR OTHER 3 TABS                                         -->
+  <!-- ====================================================================== -->
+  <text x="44" y="406" fill="#ffffff" fill-opacity="0.45" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">DİĞER SEKMELER (AYNI TASARIM DİLİ)</text>
+  <line x1="305" y1="402" x2="1236" y2="402" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- ====================================================================== -->
+  <!-- BOTTOM ROW: 3 MINI TAB PREVIEWS (384 × 380 each)                       -->
+  <!-- ====================================================================== -->
+
+  <!-- CARD 1: POMODORO TAB -->
+  <g transform="translate(44, 428)" filter="url(#cardShadow1)">
+    <rect width="380" height="390" rx="24" fill="#06070a" stroke="#ffffff" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="90" y="3" width="84" height="24" rx="12" fill="#ffffff" fill-opacity="0.15"/>
+      <text x="46" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Kronometre</text>
+      <text x="304" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Alarmlar</text>
+    </g>
+
+    <!-- Phase Toggle Capsule -->
+    <g transform="translate(96, 60)">
+      <rect width="188" height="26" rx="13" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="3" y="3" width="96" height="20" rx="10" fill="#ff9f0a" fill-opacity="0.22" stroke="#ff9f0a" stroke-opacity="0.45"/>
+      <text x="51" y="16.5" text-anchor="middle" fill="#ffbe55" font-family="Inter, sans-serif" font-size="10" font-weight="600">Çalışma 25dk</text>
+      <text x="142" y="16.5" text-anchor="middle" fill="#ffffff" fill-opacity="0.52" font-family="Inter, sans-serif" font-size="10">Mola 5dk</text>
+    </g>
+
+    <!-- Luminous Circular Progress Ring -->
+    <g transform="translate(190, 186)">
+      <circle r="76" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="8"/>
+      <!-- 72% Progress Arc -->
+      <circle r="76" fill="none" stroke="url(#pomoRing1)" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="344 478" transform="rotate(-90)" filter="url(#softGlowOrange1)"/>
+      <!-- Glowing Endpoint Dot -->
+      <circle cx="-74" cy="17" r="5" fill="#fff2d6"/>
+      <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="38" font-weight="700" letter-spacing="-1">18:42</text>
+      <text x="0" y="28" text-anchor="middle" fill="#ff9f0a" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.8">ODAKLANMA</text>
+    </g>
+
+    <!-- Session Progress Dots -->
+    <g transform="translate(115, 286)">
+      <text x="75" y="0" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10">Seans 2 / 4</text>
+      <g transform="translate(14, 12)">
+        <rect x="0" y="0" width="26" height="6" rx="3" fill="#ff9f0a"/>
+        <rect x="32" y="0" width="26" height="6" rx="3" fill="#ff9f0a"/>
+        <rect x="64" y="0" width="26" height="6" rx="3" fill="#ff9f0a" fill-opacity="0.3" stroke="#ff9f0a" stroke-opacity="0.7"/>
+        <rect x="96" y="0" width="26" height="6" rx="3" fill="#ffffff" fill-opacity="0.12"/>
+      </g>
+    </g>
+
+    <!-- Bottom Controls -->
+    <g transform="translate(24, 326)">
+      <rect x="0" y="0" width="84" height="40" rx="20" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.10"/>
+      <text x="42" y="24" text-anchor="middle" fill="#ffffff" fill-opacity="0.8" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Sıfırla</text>
+
+      <rect x="94" y="0" width="180" height="40" rx="20" fill="#ff9f0a" fill-opacity="0.22" stroke="#ff9f0a" stroke-opacity="0.55"/>
+      <text x="184" y="24" text-anchor="middle" fill="#ffc466" font-family="Inter, sans-serif" font-size="12" font-weight="700">Duraklat</text>
+
+      <rect x="284" y="0" width="48" height="40" rx="20" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.10"/>
+      <circle cx="308" cy="20" r="5" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- CARD 2: STOPWATCH TAB -->
+  <g transform="translate(450, 428)" filter="url(#cardShadow1)">
+    <rect width="380" height="390" rx="24" fill="#06070a" stroke="#ffffff" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="175" y="3" width="86" height="24" rx="12" fill="#ffffff" fill-opacity="0.15"/>
+      <text x="46" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Kronometre</text>
+      <text x="304" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Alarmlar</text>
+    </g>
+
+    <!-- Big Tabular Stopwatch Display -->
+    <g transform="translate(190, 118)">
+      <text x="0" y="0" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="48" font-weight="600" letter-spacing="-1">01:24<tspan fill="#30d158">.68</tspan></text>
+      <circle cx="-38" cy="18" r="3" fill="#30d158"/>
+      <text x="4" y="22" text-anchor="middle" fill="#30d158" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">ÇALIŞIYOR</text>
+    </g>
+
+    <!-- Dual iOS Circular Action Buttons -->
+    <g transform="translate(24, 154)">
+      <circle cx="38" cy="28" r="28" fill="#ffffff" fill-opacity="0.09" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="38" y="32" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Tur</text>
+
+      <!-- Divider Line -->
+      <line x1="84" y1="28" x2="248" y2="28" stroke="#ffffff" stroke-opacity="0.08" stroke-dasharray="3 4"/>
+
+      <circle cx="294" cy="28" r="28" fill="#ff453a" fill-opacity="0.22" stroke="#ff453a" stroke-opacity="0.6"/>
+      <text x="294" y="32" text-anchor="middle" fill="#ff6961" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Durdur</text>
+    </g>
+
+    <!-- Clean Hairline Lap List with Best/Worst Highlight -->
+    <g transform="translate(24, 232)">
+      <text x="4" y="0" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">TUR</text>
+      <text x="150" y="0" text-anchor="middle" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">ARALIK</text>
+      <text x="328" y="0" text-anchor="end" fill="#ffffff" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">TOPLAM</text>
+      <line x1="0" y1="8" x2="332" y2="8" stroke="#ffffff" stroke-opacity="0.10"/>
+
+      <!-- Lap 4 -->
+      <text x="4" y="32" fill="#ffffff" fill-opacity="0.88" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Tur 4</text>
+      <text x="150" y="32" text-anchor="middle" fill="#ffffff" fill-opacity="0.72" font-family="Inter, sans-serif" font-size="11.5">+00:21.11</text>
+      <text x="328" y="32" text-anchor="end" fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">01:24.68</text>
+      <line x1="0" y1="43" x2="332" y2="43" stroke="#ffffff" stroke-opacity="0.06"/>
+
+      <!-- Lap 3 (Fastest - Green) -->
+      <rect x="-4" y="47" width="340" height="30" rx="8" fill="#30d158" fill-opacity="0.09"/>
+      <text x="4" y="66" fill="#30d158" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Tur 3 · En Hızlı</text>
+      <text x="150" y="66" text-anchor="middle" fill="#30d158" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">+00:18.42</text>
+      <text x="328" y="66" text-anchor="end" fill="#30d158" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">01:03.57</text>
+
+      <!-- Lap 2 (Slowest - Red) -->
+      <rect x="-4" y="81" width="340" height="30" rx="8" fill="#ff453a" fill-opacity="0.08"/>
+      <text x="4" y="100" fill="#ff6961" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Tur 2 · En Yavaş</text>
+      <text x="150" y="100" text-anchor="middle" fill="#ff6961" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">+00:25.90</text>
+      <text x="328" y="100" text-anchor="end" fill="#ff6961" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">00:45.15</text>
+
+      <!-- Lap 1 -->
+      <text x="4" y="133" fill="#ffffff" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="11.5">Tur 1</text>
+      <text x="150" y="133" text-anchor="middle" fill="#ffffff" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11.5">+00:19.25</text>
+      <text x="328" y="133" text-anchor="end" fill="#ffffff" fill-opacity="0.72" font-family="Inter, sans-serif" font-size="11.5">00:19.25</text>
+    </g>
+  </g>
+
+  <!-- CARD 3: ALARMS TAB -->
+  <g transform="translate(856, 428)" filter="url(#cardShadow1)">
+    <rect width="380" height="390" rx="24" fill="#06070a" stroke="#ffffff" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="261" y="3" width="84" height="24" rx="12" fill="#ffffff" fill-opacity="0.15"/>
+      <text x="46" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#ffffff" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Kronometre</text>
+      <text x="303" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Alarmlar</text>
+    </g>
+
+    <!-- Next Alarm Countdown Banner -->
+    <g transform="translate(20, 60)">
+      <rect width="340" height="36" rx="12" fill="#30d158" fill-opacity="0.10" stroke="#30d158" stroke-opacity="0.25"/>
+      <circle cx="16" cy="18" r="3.5" fill="#30d158"/>
+      <text x="28" y="22" fill="#9bf2b0" font-family="Inter, sans-serif" font-size="11" font-weight="600">Sıradaki alarm: 12 sa 35 dk sonra</text>
+    </g>
+
+    <!-- Alarm Row 1 (Active) -->
+    <g transform="translate(20, 110)">
+      <rect width="340" height="66" rx="14" fill="url(#glassCard1)" stroke="#ffffff" stroke-opacity="0.10"/>
+      <text x="16" y="34" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="24" font-weight="700">07:30</text>
+      <rect x="92" y="18" width="60" height="17" rx="8.5" fill="#64d2ff" fill-opacity="0.15"/>
+      <text x="122" y="30" text-anchor="middle" fill="#8ce0ff" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Hafta İçi</text>
+      <text x="16" y="53" fill="#ffffff" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="11">Sabah Uyanma</text>
+      <!-- iOS Toggle ON -->
+      <rect x="280" y="21" width="44" height="24" rx="12" fill="#30d158"/>
+      <circle cx="312" cy="33" r="9.5" fill="#ffffff"/>
+    </g>
+
+    <!-- Alarm Row 2 (Active) -->
+    <g transform="translate(20, 186)">
+      <rect width="340" height="66" rx="14" fill="url(#glassCard1)" stroke="#ffffff" stroke-opacity="0.10"/>
+      <text x="16" y="34" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="24" font-weight="700">09:45</text>
+      <rect x="92" y="18" width="54" height="17" rx="8.5" fill="#ff9f0a" fill-opacity="0.15"/>
+      <text x="119" y="30" text-anchor="middle" fill="#ffc466" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Her Gün</text>
+      <text x="16" y="53" fill="#ffffff" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="11">Daily Standup</text>
+      <!-- iOS Toggle ON -->
+      <rect x="280" y="21" width="44" height="24" rx="12" fill="#30d158"/>
+      <circle cx="312" cy="33" r="9.5" fill="#ffffff"/>
+    </g>
+
+    <!-- Alarm Row 3 (Disabled) -->
+    <g transform="translate(20, 262)">
+      <rect width="340" height="58" rx="14" fill="#ffffff" fill-opacity="0.025" stroke="#ffffff" stroke-opacity="0.06"/>
+      <text x="16" y="30" fill="#ffffff" fill-opacity="0.38" font-family="Noto Sans Display, Inter, sans-serif" font-size="22" font-weight="600">23:00</text>
+      <text x="86" y="29" fill="#ffffff" fill-opacity="0.32" font-family="Inter, sans-serif" font-size="10">Tek Sefer</text>
+      <text x="16" y="47" fill="#ffffff" fill-opacity="0.35" font-family="Inter, sans-serif" font-size="10.5">Uyku Hatırlatıcı</text>
+      <!-- iOS Toggle OFF -->
+      <rect x="280" y="17" width="44" height="24" rx="12" fill="#ffffff" fill-opacity="0.14"/>
+      <circle cx="292" cy="29" r="9.5" fill="#ffffff" fill-opacity="0.8"/>
+    </g>
+
+    <!-- Add Alarm Button -->
+    <g transform="translate(20, 334)">
+      <rect width="340" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="170" y="23" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">+ Yeni Alarm Kur</text>
+    </g>
+  </g>
+</svg>

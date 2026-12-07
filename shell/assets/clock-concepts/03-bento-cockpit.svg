@@ -1,0 +1,344 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860">
+  <defs>
+    <!-- Everforest / Glass Cockpit Backdrop matching ControlCenter & WeatherView -->
+    <linearGradient id="bgB3" x1="0" y1="0" x2="0.45" y2="1">
+      <stop offset="0%" stop-color="#0b1014"/>
+      <stop offset="50%" stop-color="#131c21"/>
+      <stop offset="100%" stop-color="#090d10"/>
+    </linearGradient>
+
+    <radialGradient id="auroraMint3" cx="26%" cy="24%" r="44%">
+      <stop offset="0%" stop-color="#83c092" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#7fbbb3" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#090d10" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="auroraAmber3" cx="78%" cy="62%" r="42%">
+      <stop offset="0%" stop-color="#dbbc7f" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#090d10" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bentoTile3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef5f0" stop-opacity="0.085"/>
+      <stop offset="100%" stop-color="#eef5f0" stop-opacity="0.035"/>
+    </linearGradient>
+
+    <linearGradient id="bentoAccent3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#83c092" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#7fbbb3" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <linearGradient id="bentoWarm3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e69875" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#dbbc7f" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <filter id="notchShadow3" x="-12%" y="-10%" width="124%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.76"/>
+    </filter>
+
+    <filter id="cardShadow3" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.54"/>
+    </filter>
+  </defs>
+
+  <!-- Desktop Backdrop -->
+  <rect width="1280" height="860" fill="url(#bgB3)"/>
+  <rect width="1280" height="860" fill="url(#auroraMint3)"/>
+  <rect width="1280" height="860" fill="url(#auroraAmber3)"/>
+
+  <!-- Concept Title Badge -->
+  <g transform="translate(36, 30)">
+    <rect width="272" height="30" rx="15" fill="#83c092" fill-opacity="0.12" stroke="#83c092" stroke-opacity="0.30"/>
+    <circle cx="16" cy="15" r="4.5" fill="#83c092"/>
+    <text x="30" y="19" fill="#eef5f0" font-family="Inter, Noto Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.4">KONSEPT 03 · BENTO COCKPIT</text>
+  </g>
+  <text x="36" y="78" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="12">Control Center ile birebir cam bento dili,</text>
+  <text x="36" y="96" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="12">tek bakışta zaman dashboard'u</text>
+
+  <!-- ====================================================================== -->
+  <!-- HERO DYNAMIC NOTCH (SAAT BENTO DASHBOARD — 520 × 336)                  -->
+  <!-- ====================================================================== -->
+  <g transform="translate(380, 0)" filter="url(#notchShadow3)">
+    <path d="M -22 0 Q 0 0 0 22 L 0 308 Q 0 336 28 336 L 492 336 Q 520 336 520 308 L 520 22 Q 520 0 542 0 Z"
+          fill="#07090b" stroke="#eef5f0" stroke-opacity="0.11" stroke-width="1"/>
+
+    <!-- Top Segmented Pill Bar -->
+    <g transform="translate(20, 16)">
+      <rect width="480" height="34" rx="17" fill="#eef5f0" fill-opacity="0.055" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <rect x="4" y="4" width="116" height="26" rx="13" fill="url(#bentoAccent3)" stroke="#83c092" stroke-opacity="0.35"/>
+      <text x="62" y="21" text-anchor="middle" fill="#eef5f0" font-family="Inter, sans-serif" font-size="12" font-weight="600">Saat</text>
+      <circle cx="145" cy="17" r="3" fill="#e69875"/>
+      <text x="184" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Pomodoro</text>
+      <text x="300" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Kronometre</text>
+      <text x="418" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58" font-family="Inter, sans-serif" font-size="12" font-weight="500">Alarmlar</text>
+    </g>
+
+    <!-- BENTO ROW 1: Main Clock Hero Tile (Left) + World Clocks Tile (Right) -->
+    <!-- Left Hero Clock Bento Tile (286 × 154) -->
+    <g transform="translate(20, 62)">
+      <rect width="286" height="154" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.11"/>
+
+      <!-- Top Pill & Day Progress Arc -->
+      <rect x="14" y="14" width="118" height="22" rx="11" fill="#83c092" fill-opacity="0.16"/>
+      <text x="73" y="28.5" text-anchor="middle" fill="#a7dcB4" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">İstanbul · UTC+3</text>
+
+      <!-- Settings mini button -->
+      <rect x="246" y="14" width="26" height="22" rx="8" fill="#eef5f0" fill-opacity="0.07"/>
+      <circle cx="259" cy="25" r="3.8" fill="none" stroke="#eef5f0" stroke-opacity="0.7" stroke-width="1.3"/>
+
+      <!-- Big Tabular Time -->
+      <text x="14" y="102" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5">18:54</text>
+      <text x="170" y="102" fill="#83c092" font-family="Noto Sans Display, Inter, sans-serif" font-size="24" font-weight="600">:22</text>
+
+      <!-- Full Date + Day Progress Bar -->
+      <text x="16" y="128" fill="#eef5f0" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="12" font-weight="500">7 Aralık 2026 · Pazartesi</text>
+      <rect x="16" y="138" width="254" height="4" rx="2" fill="#eef5f0" fill-opacity="0.08"/>
+      <rect x="16" y="138" width="198" height="4" rx="2" fill="#83c092" fill-opacity="0.75"/>
+    </g>
+
+    <!-- Right World Clock Stack Tile (184 × 154) -->
+    <g transform="translate(316, 62)">
+      <rect width="184" height="154" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <text x="14" y="26" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1">DÜNYA SAATLERİ</text>
+
+      <!-- City 1 -->
+      <g transform="translate(14, 40)">
+        <circle cx="4" cy="8" r="2.8" fill="#dbbc7f"/>
+        <text x="14" y="11" fill="#eef5f0" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Londra</text>
+        <text x="14" y="24" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9">-3 sa · Bugün</text>
+        <text x="156" y="16" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="15" font-weight="700">15:54</text>
+      </g>
+      <line x1="14" y1="73" x2="170" y2="73" stroke="#eef5f0" stroke-opacity="0.07"/>
+
+      <!-- City 2 -->
+      <g transform="translate(14, 80)">
+        <circle cx="4" cy="8" r="2.8" fill="#dbbc7f"/>
+        <text x="14" y="11" fill="#eef5f0" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">New York</text>
+        <text x="14" y="24" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9">-8 sa · Bugün</text>
+        <text x="156" y="16" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="15" font-weight="700">10:54</text>
+      </g>
+      <line x1="14" y1="113" x2="170" y2="113" stroke="#eef5f0" stroke-opacity="0.07"/>
+
+      <!-- City 3 -->
+      <g transform="translate(14, 120)">
+        <circle cx="4" cy="8" r="2.8" fill="#7fbbb3"/>
+        <text x="14" y="11" fill="#eef5f0" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Tokyo</text>
+        <text x="14" y="24" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9">+6 sa · Yarın</text>
+        <text x="156" y="16" text-anchor="end" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="15" font-weight="700">00:54</text>
+      </g>
+    </g>
+
+    <!-- BENTO ROW 2: Next Alarm Tile + Quick Pomodoro Launcher Tile -->
+    <!-- Bottom Left: Next Alarm Bento Tile -->
+    <g transform="translate(20, 226)">
+      <rect width="235" height="92" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <text x="16" y="24" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">SIRADAKİ ALARM</text>
+      <text x="16" y="58" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="28" font-weight="700">07:30</text>
+      <text x="16" y="77" fill="#83c092" font-family="Inter, sans-serif" font-size="10.5" font-weight="500">Hafta İçi · 12 sa 35 dk</text>
+      <!-- Mini Toggle -->
+      <rect x="180" y="34" width="40" height="22" rx="11" fill="#83c092"/>
+      <circle cx="209" cy="45" r="8.5" fill="#07090b"/>
+    </g>
+
+    <!-- Bottom Right: Quick Pomodoro Bento Tile -->
+    <g transform="translate(265, 226)">
+      <rect width="235" height="92" rx="18" fill="url(#bentoWarm3)" stroke="#e69875" stroke-opacity="0.32"/>
+      <text x="16" y="24" fill="#f3bfa8" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">HIZLI ODAK · POMODORO</text>
+      <text x="16" y="56" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="24" font-weight="700">25:00</text>
+      <text x="16" y="77" fill="#eef5f0" fill-opacity="0.68" font-family="Inter, sans-serif" font-size="10.5">Seans 2/4 · Tek tık başlat</text>
+      <!-- Play Pill -->
+      <circle cx="198" cy="48" r="21" fill="#e69875"/>
+      <polygon points="193,40 193,56 207,48" fill="#07090b"/>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION LABEL FOR OTHER 3 TABS                                         -->
+  <!-- ====================================================================== -->
+  <text x="44" y="406" fill="#eef5f0" fill-opacity="0.45" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">DİĞER SEKMELER (BENTO COCKPIT)</text>
+  <line x1="292" y1="402" x2="1236" y2="402" stroke="#eef5f0" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- ====================================================================== -->
+  <!-- BOTTOM ROW: 3 MINI TAB PREVIEWS                                        -->
+  <!-- ====================================================================== -->
+
+  <!-- CARD 1: POMODORO BENTO -->
+  <g transform="translate(44, 428)" filter="url(#cardShadow3)">
+    <rect width="380" height="390" rx="24" fill="#07090b" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#eef5f0" fill-opacity="0.05" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="90" y="3" width="84" height="24" rx="12" fill="url(#bentoWarm3)" stroke="#e69875" stroke-opacity="0.38"/>
+      <text x="46" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Kronometre</text>
+      <text x="304" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Alarmlar</text>
+    </g>
+
+    <!-- Bento Top Hero Timer Card -->
+    <g transform="translate(18, 58)">
+      <rect width="344" height="152" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <!-- Left Mini Progress Ring -->
+      <g transform="translate(74, 76)">
+        <circle r="48" fill="none" stroke="#eef5f0" stroke-opacity="0.08" stroke-width="7"/>
+        <circle r="48" fill="none" stroke="#e69875" stroke-width="7" stroke-linecap="round" stroke-dasharray="216 302" transform="rotate(-90)"/>
+        <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="16" font-weight="700">72%</text>
+      </g>
+      <!-- Right Countdown + Phase -->
+      <rect x="148" y="24" width="96" height="22" rx="11" fill="#e69875" fill-opacity="0.18"/>
+      <text x="196" y="39" text-anchor="middle" fill="#f3bfa8" font-family="Inter, sans-serif" font-size="10" font-weight="700">ODAKLANMA</text>
+      <text x="148" y="92" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="44" font-weight="700" letter-spacing="-1">18:42</text>
+      <text x="148" y="118" fill="#eef5f0" fill-opacity="0.52" font-family="Inter, sans-serif" font-size="11">Sonraki: 5 dk Mola</text>
+    </g>
+
+    <!-- Bento Middle Row: Presets Tile + Session Stack Tile -->
+    <g transform="translate(18, 220)">
+      <rect x="0" y="0" width="166" height="90" rx="16" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <text x="14" y="24" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">HAZIR ŞABLON</text>
+      <rect x="14" y="34" width="66" height="22" rx="7" fill="#e69875" fill-opacity="0.22" stroke="#e69875" stroke-opacity="0.45"/>
+      <text x="47" y="48.5" text-anchor="middle" fill="#f3bfa8" font-family="Inter, sans-serif" font-size="10" font-weight="600">25 / 5</text>
+      <rect x="86" y="34" width="66" height="22" rx="7" fill="#eef5f0" fill-opacity="0.06"/>
+      <text x="119" y="48.5" text-anchor="middle" fill="#eef5f0" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="10">50 / 10</text>
+      <text x="14" y="75" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="9.5">Özel süre ayarla →</text>
+
+      <rect x="178" y="0" width="166" height="90" rx="16" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <text x="192" y="24" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">GÜNLÜK HEDEF</text>
+      <text x="192" y="54" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="22" font-weight="700">2 / 4 <tspan fill="#eef5f0" fill-opacity="0.45" font-size="12">seans</tspan></text>
+      <rect x="192" y="66" width="30" height="8" rx="4" fill="#83c092"/>
+      <rect x="228" y="66" width="30" height="8" rx="4" fill="#83c092"/>
+      <rect x="264" y="66" width="30" height="8" rx="4" fill="#e69875" fill-opacity="0.4"/>
+      <rect x="300" y="66" width="30" height="8" rx="4" fill="#eef5f0" fill-opacity="0.10"/>
+    </g>
+
+    <!-- Bottom Action Dock -->
+    <g transform="translate(18, 322)">
+      <rect x="0" y="0" width="106" height="46" rx="14" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <text x="53" y="27" text-anchor="middle" fill="#eef5f0" fill-opacity="0.78" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Sıfırla</text>
+      <rect x="116" y="0" width="228" height="46" rx="14" fill="#e69875"/>
+      <text x="230" y="27" text-anchor="middle" fill="#07090b" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Duraklat</text>
+    </g>
+  </g>
+
+  <!-- CARD 2: STOPWATCH BENTO -->
+  <g transform="translate(450, 428)" filter="url(#cardShadow3)">
+    <rect width="380" height="390" rx="24" fill="#07090b" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#eef5f0" fill-opacity="0.05" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="175" y="3" width="86" height="24" rx="12" fill="url(#bentoAccent3)" stroke="#83c092" stroke-opacity="0.38"/>
+      <text x="46" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Kronometre</text>
+      <text x="304" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Alarmlar</text>
+    </g>
+
+    <!-- Top Wide Glass Counter Bento -->
+    <g transform="translate(18, 58)">
+      <rect width="344" height="94" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <text x="172" y="58" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="44" font-weight="700" letter-spacing="-1">01:24<tspan fill="#83c092">.68</tspan></text>
+      <text x="172" y="79" text-anchor="middle" fill="#83c092" font-family="Inter, sans-serif" font-size="10" font-weight="600">● AKTİF · 4 TUR</text>
+    </g>
+
+    <!-- Middle Split Bento: Stats Tile (Left) + Laps Feed (Right) -->
+    <g transform="translate(18, 162)">
+      <!-- Left Stats Bento -->
+      <rect x="0" y="0" width="114" height="148" rx="16" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <text x="12" y="24" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9" font-weight="700">EN HIZLI</text>
+      <text x="12" y="44" fill="#83c092" font-family="Noto Sans Display, Inter, sans-serif" font-size="16" font-weight="700">00:18.42</text>
+      <line x1="12" y1="58" x2="102" y2="58" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <text x="12" y="76" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9" font-weight="700">ORTALAMA</text>
+      <text x="12" y="96" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="16" font-weight="700">00:21.17</text>
+      <line x1="12" y1="110" x2="102" y2="110" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <text x="12" y="128" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9" font-weight="700">EN YAVAŞ</text>
+      <text x="12" y="143" fill="#e67e80" font-family="Inter, sans-serif" font-size="12" font-weight="600">00:25.90</text>
+
+      <!-- Right Laps Bento -->
+      <rect x="124" y="0" width="220" height="148" rx="16" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <text x="138" y="24" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9" font-weight="700">TUR GEÇMİŞİ</text>
+
+      <text x="138" y="48" fill="#eef5f0" font-family="Inter, sans-serif" font-size="11" font-weight="600">Tur 4</text>
+      <text x="206" y="48" fill="#eef5f0" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="11">+21.11</text>
+      <text x="330" y="48" text-anchor="end" fill="#ffffff" font-family="Inter, sans-serif" font-size="11">01:24.68</text>
+      <line x1="138" y1="57" x2="330" y2="57" stroke="#eef5f0" stroke-opacity="0.06"/>
+
+      <text x="138" y="76" fill="#83c092" font-family="Inter, sans-serif" font-size="11" font-weight="700">Tur 3</text>
+      <text x="206" y="76" fill="#83c092" font-family="Inter, sans-serif" font-size="11" font-weight="700">+18.42</text>
+      <text x="330" y="76" text-anchor="end" fill="#83c092" font-family="Inter, sans-serif" font-size="11">01:03.57</text>
+      <line x1="138" y1="85" x2="330" y2="85" stroke="#eef5f0" stroke-opacity="0.06"/>
+
+      <text x="138" y="104" fill="#e67e80" font-family="Inter, sans-serif" font-size="11" font-weight="600">Tur 2</text>
+      <text x="206" y="104" fill="#e67e80" font-family="Inter, sans-serif" font-size="11">+25.90</text>
+      <text x="330" y="104" text-anchor="end" fill="#e67e80" font-family="Inter, sans-serif" font-size="11">00:45.15</text>
+      <line x1="138" y1="113" x2="330" y2="113" stroke="#eef5f0" stroke-opacity="0.06"/>
+
+      <text x="138" y="132" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11">Tur 1</text>
+      <text x="206" y="132" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="11">+19.25</text>
+      <text x="330" y="132" text-anchor="end" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11">00:19.25</text>
+    </g>
+
+    <!-- Bottom Controls -->
+    <g transform="translate(18, 322)">
+      <rect x="0" y="0" width="124" height="46" rx="14" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.11"/>
+      <text x="62" y="27" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Tur Al</text>
+      <rect x="134" y="0" width="210" height="46" rx="14" fill="#e67e80" fill-opacity="0.22" stroke="#e67e80" stroke-opacity="0.55"/>
+      <text x="239" y="27" text-anchor="middle" fill="#f3a6a8" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Durdur</text>
+    </g>
+  </g>
+
+  <!-- CARD 3: ALARMS 2x2 BENTO GRID -->
+  <g transform="translate(856, 428)" filter="url(#cardShadow3)">
+    <rect width="380" height="390" rx="24" fill="#07090b" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <!-- Tab header -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#eef5f0" fill-opacity="0.05" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="261" y="3" width="84" height="24" rx="12" fill="url(#bentoAccent3)" stroke="#83c092" stroke-opacity="0.38"/>
+      <text x="46" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Saat</text>
+      <text x="132" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Pomodoro</text>
+      <text x="218" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10.5">Kronometre</text>
+      <text x="303" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Alarmlar</text>
+    </g>
+
+    <!-- 2x2 Tactile Alarm Bento Cards -->
+    <g transform="translate(18, 58)">
+      <!-- Tile 1 (Active) -->
+      <rect x="0" y="0" width="166" height="122" rx="18" fill="url(#bentoAccent3)" stroke="#83c092" stroke-opacity="0.35"/>
+      <text x="14" y="34" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="28" font-weight="700">07:30</text>
+      <rect x="116" y="16" width="36" height="20" rx="10" fill="#83c092"/>
+      <circle cx="142" cy="26" r="7.5" fill="#07090b"/>
+      <text x="14" y="64" fill="#eef5f0" font-family="Inter, sans-serif" font-size="12" font-weight="600">Sabah Uyanma</text>
+      <text x="14" y="84" fill="#a7dcb4" font-family="Inter, sans-serif" font-size="10">Hafta İçi</text>
+      <text x="14" y="106" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="9.5">12 sa 35 dk sonra</text>
+
+      <!-- Tile 2 (Active) -->
+      <rect x="178" y="0" width="166" height="122" rx="18" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.12"/>
+      <text x="192" y="34" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="28" font-weight="700">09:45</text>
+      <rect x="294" y="16" width="36" height="20" rx="10" fill="#83c092"/>
+      <circle cx="320" cy="26" r="7.5" fill="#07090b"/>
+      <text x="192" y="64" fill="#eef5f0" font-family="Inter, sans-serif" font-size="12" font-weight="600">Daily Standup</text>
+      <text x="192" y="84" fill="#dbbc7f" font-family="Inter, sans-serif" font-size="10">Her Gün</text>
+      <text x="192" y="106" fill="#eef5f0" fill-opacity="0.45" font-family="Inter, sans-serif" font-size="9.5">14 sa 50 dk sonra</text>
+
+      <!-- Tile 3 (Off) -->
+      <rect x="0" y="132" width="166" height="120" rx="18" fill="#eef5f0" fill-opacity="0.025" stroke="#eef5f0" stroke-opacity="0.06"/>
+      <text x="14" y="166" fill="#eef5f0" fill-opacity="0.38" font-family="Noto Sans Display, Inter, sans-serif" font-size="28" font-weight="600">23:00</text>
+      <rect x="116" y="148" width="36" height="20" rx="10" fill="#eef5f0" fill-opacity="0.14"/>
+      <circle cx="126" cy="158" r="7.5" fill="#eef5f0" fill-opacity="0.7"/>
+      <text x="14" y="196" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="12" font-weight="500">Uyku Vakti</text>
+      <text x="14" y="216" fill="#eef5f0" fill-opacity="0.30" font-family="Inter, sans-serif" font-size="10">Tek Sefer · Kapalı</text>
+
+      <!-- Tile 4 (Quick Add Tile) -->
+      <rect x="178" y="132" width="166" height="120" rx="18" fill="#eef5f0" fill-opacity="0.03" stroke="#eef5f0" stroke-opacity="0.16" stroke-dasharray="5 5"/>
+      <circle cx="261" cy="178" r="18" fill="#eef5f0" fill-opacity="0.08"/>
+      <text x="261" y="184" text-anchor="middle" fill="#eef5f0" font-family="Inter, sans-serif" font-size="20" font-weight="400">+</text>
+      <text x="261" y="218" text-anchor="middle" fill="#eef5f0" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="11" font-weight="600">Yeni Alarm</text>
+    </g>
+
+    <!-- Bottom Summary Bar -->
+    <g transform="translate(18, 324)">
+      <rect width="344" height="44" rx="14" fill="url(#bentoTile3)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <circle cx="18" cy="22" r="3.5" fill="#83c092"/>
+      <text x="30" y="26" fill="#eef5f0" fill-opacity="0.75" font-family="Inter, sans-serif" font-size="11">2 aktif alarm · Sıradaki 07:30 (12 sa 35 dk)</text>
+    </g>
+  </g>
+</svg>
