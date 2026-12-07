@@ -14,6 +14,7 @@ FloatingWindow {
   title: "ogsShell Ayarlar"
   implicitWidth: Config.settingsAppWindowWidth
   implicitHeight: Config.settingsAppWindowHeight
+  minimumSize: Qt.size(Math.max(780, Config.settingsAppSidebarWidth + 520), 540)
   visible: true
   color: "transparent"
 
