@@ -14,12 +14,13 @@ status: active
 # Settings Application & Unified Configuration Hub (`settings_app/`)
 
 > [!NOTE]
-> `[[Apple-HIG-Minimal-Design-System]]` ve `[[Style-Design-Tokens]]` rehberliğinde tamamen yenilenen bağımsız **Sistem Ayarları** uygulaması (varsayılan `980×680`, dinamik boyutlandırılabilir, `app-id: ogs-settings`): gruplu sol menü, anlık Türkçe arama, canlı yazı boyutu/yoğunluk ölçeklemesi, kaymayan yüzer toast bildirimleri, `Loader` tabanlı hızlı sayfa geçişleri ve **boş yer tutucu içermeyen 10 eksiksiz ayar sayfası**.
+> `[[Apple-HIG-Minimal-Design-System]]` ve `[[Style-Design-Tokens]]` rehberliğinde tamamen yenilenen bağımsız **Sistem Ayarları** uygulaması (varsayılan `980×680`, minimum `780×540` veya `sidebar_width + 520`, dinamik boyutlandırılabilir, `app-id: ogs-settings`): gruplu sol menü, anlık Türkçe arama, canlı yazı boyutu/yoğunluk ölçeklemesi, kaymayan yüzer toast bildirimleri, `Loader` tabanlı hızlı sayfa geçişleri ve **boş yer tutucu içermeyen 12 eksiksiz ayar sayfası**.
 
 ---
 
 ## 1. Pencere Mimarisi & Gezinme (`settings_app/shell.qml`)
 
+* **Pencere Alt Sınırı (`FloatingWindow.minimumSize`):** `Qt.size(Math.max(780, Config.settingsAppSidebarWidth + 520), 540)` ile Wayland `xdg_toplevel.set_min_size` üzerinden dinamik minimum pencere boyutu uygulanır; kenar çubuğu genişlediğinde (`200–320px`) sağ içerik panelinin sıkışması engellenir.
 * **Gruplu Sol Kenar Çubuğu (`244px`):**
   * Üstte anlık anahtar kelime araması (`"Ayar ara..."` — başlık, alt başlık ve Türkçe etiketlerde canlı filtreleme).
   * Alt kısımda aktif tema rengi ve sunum formatı (`Dynamic Notch` / `Dynamic Island`) özet kartı.
