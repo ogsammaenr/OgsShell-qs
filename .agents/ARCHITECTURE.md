@@ -80,7 +80,8 @@
 * **Turkish Holiday Engine:** Computes static national and Islamic religious holidays (Ramazan/Kurban + Arefeler) for accurate monthly matrix badges.
 * **Persistent Event Storage:** Stores reminders/events in `$XDG_CONFIG_HOME/ogsShell/calendar_events.json` with atomic disk commits.
 * **Low-Overhead Event Scheduling:** Calculates earliest upcoming reminder time and triggers PipeWire alert and `calendar_reminder_triggered` event.
-* **IPC Endpoints:** `get_calendar_month`, `add_calendar_event`, `update_calendar_event`, `delete_calendar_event`, `toggle_calendar_event`, `get_holidays`.
+* **Hybrid Cockpit Switcher Calendar Suite (Frontend — `shell/components/widgets/calendar/`):** Theme-reactive (`Style.*` + luminance contrast ink `CalendarHelper.contrastTextOn`) expanded `DynamicIsland` (`568×372`) split Bento Cockpit pairing a permanent left interactive month matrix (`MonthGridView.qml`, with inline 3×4 quick month/year jump popover, mouse-wheel month switching, multi-color category dots, weekend tinting, and national/religious/half-day Arefe holiday banners) with a dynamic spring-animated right switcher (`DayDetailView.qml`: **Gün** live agenda + quick-add bar, **Yaklaşan** chronological upcoming feed across all months via `$XDG_CONFIG_HOME/ogsShell/calendar_events.json` + IPC merge, **Tatiller** filterable annual holiday countdown list with live `sync_holidays` sync and click-to-jump navigation, and inline `EventEditorPane.qml` for create/edit with description, all-day toggle, scroll/click time steppers, theme-reactive semantic color tokens, and flexible reminder pills, while keeping the left month grid live for one-click date selection). Includes full keyboard navigation (`←↑↓→`, `PageUp/Dn`, `T`, `N`, `1/2/3`, `Esc`).
+* **IPC Endpoints:** `get_calendar_month`, `add_calendar_event`, `update_calendar_event`, `delete_calendar_event`, `toggle_calendar_event`, `get_holidays`, `sync_holidays`.
 
 ---
 
