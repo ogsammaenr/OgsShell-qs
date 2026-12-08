@@ -1,0 +1,415 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860">
+  <defs>
+    <linearGradient id="bgC2" x1="0" y1="0" x2="0.45" y2="1">
+      <stop offset="0%" stop-color="#0b1014"/>
+      <stop offset="50%" stop-color="#131c21"/>
+      <stop offset="100%" stop-color="#090d10"/>
+    </linearGradient>
+
+    <radialGradient id="auroraCyan2" cx="26%" cy="22%" r="44%">
+      <stop offset="0%" stop-color="#83c092" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#a7c080" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#090d10" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="auroraMauve2" cx="76%" cy="62%" r="42%">
+      <stop offset="0%" stop-color="#d699b6" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#090d10" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bentoTile2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef5f0" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#eef5f0" stop-opacity="0.03"/>
+    </linearGradient>
+
+    <linearGradient id="bentoAccent2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a7c080" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#83c092" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <filter id="notchShadow2" x="-12%" y="-10%" width="124%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.78"/>
+    </filter>
+
+    <filter id="cardShadow2" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.54"/>
+    </filter>
+  </defs>
+
+  <!-- Desktop Backdrop -->
+  <rect width="1280" height="860" fill="url(#bgC2)"/>
+  <rect width="1280" height="860" fill="url(#auroraCyan2)"/>
+  <rect width="1280" height="860" fill="url(#auroraMauve2)"/>
+
+  <!-- Concept Title Badge -->
+  <g transform="translate(36, 30)">
+    <rect width="302" height="30" rx="15" fill="#83c092" fill-opacity="0.14" stroke="#83c092" stroke-opacity="0.35"/>
+    <circle cx="16" cy="15" r="4.5" fill="#83c092"/>
+    <text x="30" y="19" fill="#eef5f0" font-family="Inter, Noto Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.4">KONSEPT 02 · SEKMELİ BENTO SUITE</text>
+  </g>
+  <text x="36" y="78" fill="#83c092" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Saat Suite ile Aynı Boyut · 520 × 356 px</text>
+  <text x="36" y="98" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11.5">Üstte yaylı sekme çubuğu (Takvim · Ajanda · Tatiller),</text>
+  <text x="36" y="114" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11.5">geniş ay ızgarası ve özel yıllık tatil sayfası</text>
+
+  <!-- Feature Pills on Right Margin -->
+  <g transform="translate(966, 34)">
+    <text x="0" y="12" fill="#eef5f0" fill-opacity="0.45" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1">ÖNE ÇIKAN KARARLAR</text>
+    <g transform="translate(0, 24)">
+      <circle cx="5" cy="6" r="3" fill="#a7c080"/>
+      <text x="15" y="10" fill="#eef5f0" fill-opacity="0.78" font-family="Inter, sans-serif" font-size="11">ClockSuiteView ile birebir 520×356 ölçü</text>
+    </g>
+    <g transform="translate(0, 46)">
+      <circle cx="5" cy="6" r="3" fill="#83c092"/>
+      <text x="15" y="10" fill="#eef5f0" fill-opacity="0.78" font-family="Inter, sans-serif" font-size="11">Geniş gün hücrelerinde etkinlik özetleri</text>
+    </g>
+    <g transform="translate(0, 68)">
+      <circle cx="5" cy="6" r="3" fill="#dbbc7f"/>
+      <text x="15" y="10" fill="#eef5f0" fill-opacity="0.78" font-family="Inter, sans-serif" font-size="11">Ayrı Ajanda sekmesi: yaklaşan tüm günler</text>
+    </g>
+    <g transform="translate(0, 90)">
+      <circle cx="5" cy="6" r="3" fill="#e67e80"/>
+      <text x="15" y="10" fill="#eef5f0" fill-opacity="0.78" font-family="Inter, sans-serif" font-size="11">Ayrı Tatiller sekmesi + çevrimiçi eşitleme</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- HERO DYNAMIC NOTCH: TABBED BENTO SUITE (520 × 356)                     -->
+  <!-- ====================================================================== -->
+  <g transform="translate(380, 0)" filter="url(#notchShadow2)">
+    <path d="M -22 0 Q 0 0 0 22 L 0 328 Q 0 356 28 356 L 492 356 Q 520 356 520 328 L 520 22 Q 520 0 542 0 Z"
+          fill="#050708" stroke="#eef5f0" stroke-opacity="0.11" stroke-width="1"/>
+
+    <!-- Top Segmented Pill Bar (Identical to ClockSuiteView) -->
+    <g transform="translate(18, 14)">
+      <rect width="484" height="34" rx="17" fill="#eef5f0" fill-opacity="0.055" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <rect x="4" y="4" width="156" height="26" rx="13" fill="url(#bentoAccent2)" stroke="#a7c080" stroke-opacity="0.42"/>
+      <text x="82" y="21" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Takvim</text>
+
+      <!-- Live count badge on Ajanda -->
+      <text x="236" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.60" font-family="Inter, sans-serif" font-size="12" font-weight="500">Ajanda</text>
+      <rect x="266" y="9" width="18" height="16" rx="8" fill="#83c092" fill-opacity="0.22"/>
+      <text x="275" y="20" text-anchor="middle" fill="#83c092" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">4</text>
+
+      <text x="404" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.60" font-family="Inter, sans-serif" font-size="12" font-weight="500">Tatiller</text>
+    </g>
+
+    <!-- Full-Width Month Bento Card (484 × 238) -->
+    <g transform="translate(18, 56)">
+      <rect width="484" height="238" rx="18" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.10"/>
+
+      <!-- Month Navigation Row -->
+      <g transform="translate(14, 10)">
+        <rect width="126" height="26" rx="10" fill="#eef5f0" fill-opacity="0.06"/>
+        <text x="12" y="17.5" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="13.5" font-weight="700">Aralık 2026</text>
+        <text x="110" y="17" fill="#a7c080" font-size="10">▾</text>
+
+        <rect x="330" y="1" width="54" height="24" rx="12" fill="#a7c080" fill-opacity="0.16" stroke="#a7c080" stroke-opacity="0.35"/>
+        <text x="357" y="16.5" text-anchor="middle" fill="#a7c080" font-family="Inter, sans-serif" font-size="10" font-weight="600">Bugün</text>
+
+        <circle cx="404" cy="13" r="12" fill="#eef5f0" fill-opacity="0.06"/>
+        <text x="404" y="17.5" text-anchor="middle" fill="#eef5f0" font-size="14">‹</text>
+        <circle cx="434" cy="13" r="12" fill="#eef5f0" fill-opacity="0.06"/>
+        <text x="434" y="17.5" text-anchor="middle" fill="#eef5f0" font-size="14">›</text>
+      </g>
+
+      <!-- Weekday Headers -->
+      <g transform="translate(14, 46)" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">
+        <text x="32" y="9" text-anchor="middle" fill="#eef5f0" fill-opacity="0.46">Pazartesi</text>
+        <text x="97" y="9" text-anchor="middle" fill="#eef5f0" fill-opacity="0.46">Salı</text>
+        <text x="162" y="9" text-anchor="middle" fill="#eef5f0" fill-opacity="0.46">Çarşamba</text>
+        <text x="227" y="9" text-anchor="middle" fill="#eef5f0" fill-opacity="0.46">Perşembe</text>
+        <text x="292" y="9" text-anchor="middle" fill="#eef5f0" fill-opacity="0.46">Cuma</text>
+        <text x="357" y="9" text-anchor="middle" fill="#dbbc7f" fill-opacity="0.72">Cumartesi</text>
+        <text x="422" y="9" text-anchor="middle" fill="#dbbc7f" fill-opacity="0.72">Pazar</text>
+      </g>
+
+      <line x1="14" y1="60" x2="470" y2="60" stroke="#eef5f0" stroke-opacity="0.07"/>
+
+      <!-- 5 Spacious Rows -->
+      <!-- Row 1 -->
+      <g transform="translate(14, 64)" font-family="Inter, sans-serif" font-size="12">
+        <text x="32" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.26">30</text>
+        <text x="97" y="21" text-anchor="middle" fill="#eef5f0">1</text>
+        <text x="162" y="21" text-anchor="middle" fill="#eef5f0">2</text>
+        <text x="227" y="21" text-anchor="middle" fill="#eef5f0">3</text>
+        <rect x="206" y="25" width="42" height="3" rx="1.5" fill="#83c092"/>
+        <text x="292" y="21" text-anchor="middle" fill="#eef5f0">4</text>
+        <text x="357" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">5</text>
+        <text x="422" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">6</text>
+      </g>
+
+      <!-- Row 2 (8 Aralık Selected) -->
+      <g transform="translate(14, 98)" font-family="Inter, sans-serif" font-size="12">
+        <text x="32" y="21" text-anchor="middle" fill="#eef5f0">7</text>
+
+        <rect x="68" y="2" width="58" height="30" rx="10" fill="#a7c080"/>
+        <text x="97" y="20" text-anchor="middle" fill="#0b1014" font-weight="700">8</text>
+        <circle cx="91" cy="27" r="1.8" fill="#0b1014"/>
+        <circle cx="97" cy="27" r="1.8" fill="#0b1014" fill-opacity="0.7"/>
+        <circle cx="103" cy="27" r="1.8" fill="#0b1014" fill-opacity="0.45"/>
+
+        <text x="162" y="21" text-anchor="middle" fill="#eef5f0">9</text>
+        <rect x="144" y="25" width="36" height="3" rx="1.5" fill="#e69875"/>
+        <text x="227" y="21" text-anchor="middle" fill="#eef5f0">10</text>
+        <text x="292" y="21" text-anchor="middle" fill="#eef5f0">11</text>
+        <circle cx="288" cy="27" r="2" fill="#a7c080"/>
+        <circle cx="296" cy="27" r="2" fill="#d699b6"/>
+        <text x="357" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">12</text>
+        <text x="422" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">13</text>
+      </g>
+
+      <!-- Row 3 -->
+      <g transform="translate(14, 132)" font-family="Inter, sans-serif" font-size="12">
+        <text x="32" y="21" text-anchor="middle" fill="#eef5f0">14</text>
+        <rect x="14" y="25" width="36" height="3" rx="1.5" fill="#83c092"/>
+        <text x="97" y="21" text-anchor="middle" fill="#eef5f0">15</text>
+        <text x="162" y="21" text-anchor="middle" fill="#eef5f0">16</text>
+        <text x="227" y="21" text-anchor="middle" fill="#eef5f0">17</text>
+        <text x="292" y="21" text-anchor="middle" fill="#eef5f0">18</text>
+        <circle cx="292" cy="27" r="2" fill="#dbbc7f"/>
+        <text x="357" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">19</text>
+        <text x="422" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">20</text>
+      </g>
+
+      <!-- Row 4 -->
+      <g transform="translate(14, 166)" font-family="Inter, sans-serif" font-size="12">
+        <text x="32" y="21" text-anchor="middle" fill="#eef5f0">21</text>
+        <text x="97" y="21" text-anchor="middle" fill="#eef5f0">22</text>
+        <text x="162" y="21" text-anchor="middle" fill="#eef5f0">23</text>
+        <text x="227" y="21" text-anchor="middle" fill="#eef5f0">24</text>
+        <text x="292" y="21" text-anchor="middle" fill="#eef5f0">25</text>
+        <text x="357" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">26</text>
+        <text x="422" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">27</text>
+      </g>
+
+      <!-- Row 5 -->
+      <g transform="translate(14, 200)" font-family="Inter, sans-serif" font-size="12">
+        <text x="32" y="21" text-anchor="middle" fill="#eef5f0">28</text>
+        <text x="97" y="21" text-anchor="middle" fill="#eef5f0">29</text>
+        <text x="162" y="21" text-anchor="middle" fill="#eef5f0">30</text>
+        <text x="227" y="21" text-anchor="middle" fill="#eef5f0">31</text>
+        <text x="292" y="21" text-anchor="middle" fill="#e67e80" fill-opacity="0.7" font-weight="600">1</text>
+        <text x="357" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.26">2</text>
+        <text x="422" y="21" text-anchor="middle" fill="#eef5f0" fill-opacity="0.26">3</text>
+      </g>
+    </g>
+
+    <!-- Bottom Selected Day Quick Dock (484 × 42) -->
+    <g transform="translate(18, 302)">
+      <rect width="484" height="40" rx="14" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <circle cx="18" cy="20" r="4" fill="#a7c080"/>
+      <text x="30" y="24" fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">8 Aralık Salı</text>
+      <text x="114" y="24" fill="#eef5f0" fill-opacity="0.55" font-family="Inter, sans-serif" font-size="11">· 09:30 Sprint Planlama (+2)</text>
+
+      <!-- Detay & + Buttons -->
+      <rect x="348" y="7" width="66" height="26" rx="10" fill="#eef5f0" fill-opacity="0.08"/>
+      <text x="381" y="23.5" text-anchor="middle" fill="#eef5f0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Detay ›</text>
+
+      <rect x="422" y="7" width="54" height="26" rx="10" fill="#a7c080"/>
+      <text x="449" y="23.5" text-anchor="middle" fill="#0b1014" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">+ Ekle</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION DIVIDER                                                        -->
+  <!-- ====================================================================== -->
+  <text x="44" y="408" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">DİĞER SEKMELER &amp; SAYFALAR (KONSEPT 02)</text>
+  <line x1="344" y1="404" x2="1236" y2="404" stroke="#eef5f0" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- ====================================================================== -->
+  <!-- CARD 1: AJANDA TAB                                                     -->
+  <!-- ====================================================================== -->
+  <g transform="translate(44, 428)" filter="url(#cardShadow2)">
+    <rect width="380" height="392" rx="24" fill="#050708" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <!-- Tab Bar with Ajanda active -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#eef5f0" fill-opacity="0.05" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="120" y="3" width="108" height="24" rx="12" fill="url(#bentoAccent2)" stroke="#a7c080" stroke-opacity="0.42"/>
+      <text x="60" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="10.5">Takvim</text>
+      <text x="174" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Ajanda</text>
+      <text x="288" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="10.5">Tatiller</text>
+    </g>
+
+    <!-- Group 1: Today -->
+    <g transform="translate(18, 60)">
+      <text x="4" y="12" fill="#a7c080" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">BUGÜN · 8 ARALIK SALI</text>
+
+      <rect y="20" width="344" height="52" rx="13" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <rect x="0" y="28" width="3.5" height="36" rx="1.75" fill="#83c092"/>
+      <rect x="14" y="39" width="14" height="14" rx="4.5" fill="none" stroke="#eef5f0" stroke-opacity="0.4" stroke-width="1.3"/>
+      <text x="38" y="42" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Sprint Planlama</text>
+      <text x="38" y="58" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="10">Takvim UI revizyonu · 15 dk önce</text>
+      <text x="330" y="49" text-anchor="end" fill="#83c092" font-family="Noto Sans Display, Inter, sans-serif" font-size="12" font-weight="700">09:30</text>
+
+      <rect y="80" width="344" height="44" rx="13" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <rect x="0" y="88" width="3.5" height="28" rx="1.75" fill="#e69875"/>
+      <rect x="14" y="95" width="14" height="14" rx="4.5" fill="none" stroke="#eef5f0" stroke-opacity="0.4" stroke-width="1.3"/>
+      <text x="38" y="106" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Sürüm v2.4 Yayını</text>
+      <rect x="274" y="94" width="56" height="18" rx="9" fill="#e69875" fill-opacity="0.20"/>
+      <text x="302" y="106" text-anchor="middle" fill="#e69875" font-family="Inter, sans-serif" font-size="9" font-weight="600">Tüm Gün</text>
+    </g>
+
+    <!-- Group 2: Tomorrow -->
+    <g transform="translate(18, 198)">
+      <text x="4" y="12" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">YARIN · 9 ARALIK ÇARŞAMBA</text>
+
+      <rect y="20" width="344" height="48" rx="13" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.09"/>
+      <rect x="0" y="28" width="3.5" height="32" rx="1.75" fill="#d699b6"/>
+      <rect x="14" y="37" width="14" height="14" rx="4.5" fill="none" stroke="#eef5f0" stroke-opacity="0.4" stroke-width="1.3"/>
+      <text x="38" y="42" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Diş Hekimi Randevusu</text>
+      <text x="38" y="56" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="10">Hatırlatma: 30 dk önce</text>
+      <text x="330" y="48" text-anchor="end" fill="#d699b6" font-family="Noto Sans Display, Inter, sans-serif" font-size="12" font-weight="700">16:00</text>
+    </g>
+
+    <!-- Group 3: Next Week -->
+    <g transform="translate(18, 280)">
+      <text x="4" y="12" fill="#eef5f0" fill-opacity="0.48" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">11 ARALIK CUMA</text>
+      <rect y="20" width="344" height="42" rx="13" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="0" y="27" width="3.5" height="28" rx="1.75" fill="#dbbc7f"/>
+      <text x="18" y="45" fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Haftalık Demo &amp; Retrospektif</text>
+      <text x="330" y="45" text-anchor="end" fill="#dbbc7f" font-family="Noto Sans Display, Inter, sans-serif" font-size="12" font-weight="700">15:00</text>
+    </g>
+
+    <!-- Bottom Add Dock -->
+    <g transform="translate(18, 348)">
+      <rect width="344" height="30" rx="11" fill="#a7c080"/>
+      <text x="172" y="19" text-anchor="middle" fill="#0b1014" font-family="Inter, sans-serif" font-size="11" font-weight="700">+ Yeni Etkinlik Oluştur</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- CARD 2: TATİLLER TAB (ANNUAL HOLIDAYS + SYNC)                          -->
+  <!-- ====================================================================== -->
+  <g transform="translate(450, 428)" filter="url(#cardShadow2)">
+    <rect width="380" height="392" rx="24" fill="#050708" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <!-- Tab Bar with Tatiller active -->
+    <g transform="translate(16, 16)">
+      <rect width="348" height="30" rx="15" fill="#eef5f0" fill-opacity="0.05" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="234" y="3" width="110" height="24" rx="12" fill="#e67e80" fill-opacity="0.22" stroke="#e67e80" stroke-opacity="0.45"/>
+      <text x="60" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="10.5">Takvim</text>
+      <text x="174" y="19" text-anchor="middle" fill="#eef5f0" fill-opacity="0.50" font-family="Inter, sans-serif" font-size="10.5">Ajanda</text>
+      <text x="289" y="19" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Tatiller</text>
+    </g>
+
+    <!-- Next Holiday Hero Countdown Card -->
+    <g transform="translate(18, 56)">
+      <rect width="344" height="68" rx="16" fill="#e67e80" fill-opacity="0.16" stroke="#e67e80" stroke-opacity="0.34"/>
+      <text x="14" y="21" fill="#f3a8aa" font-family="Inter, sans-serif" font-size="9" font-weight="700" letter-spacing="0.8">SIRADAKİ RESMİ TATİL</text>
+      <text x="14" y="44" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="16" font-weight="700">Yılbaşı · 1 Ocak 2027</text>
+      <text x="14" y="59" fill="#eef5f0" fill-opacity="0.6" font-family="Inter, sans-serif" font-size="10">Cuma · 3 günlük hafta sonu fırsatı</text>
+      <rect x="272" y="18" width="58" height="32" rx="11" fill="#e67e80"/>
+      <text x="301" y="34" text-anchor="middle" fill="#0b1014" font-family="Noto Sans Display, Inter, sans-serif" font-size="13" font-weight="800">24</text>
+      <text x="301" y="45" text-anchor="middle" fill="#0b1014" font-family="Inter, sans-serif" font-size="8.5" font-weight="700">GÜN</text>
+    </g>
+
+    <!-- Filter Pills + Sync -->
+    <g transform="translate(18, 134)" font-family="Inter, sans-serif" font-size="10" font-weight="600">
+      <rect width="54" height="24" rx="12" fill="#eef5f0" fill-opacity="0.14"/>
+      <text x="27" y="15.5" text-anchor="middle" fill="#ffffff">Tümü</text>
+      <rect x="60" width="50" height="24" rx="12" fill="#eef5f0" fill-opacity="0.05"/>
+      <text x="85" y="15.5" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">Milli</text>
+      <rect x="116" width="50" height="24" rx="12" fill="#eef5f0" fill-opacity="0.05"/>
+      <text x="141" y="15.5" text-anchor="middle" fill="#eef5f0" fill-opacity="0.58">Dini</text>
+
+      <rect x="268" width="76" height="24" rx="12" fill="#83c092" fill-opacity="0.16" stroke="#83c092" stroke-opacity="0.35"/>
+      <text x="306" y="15.5" text-anchor="middle" fill="#83c092">↻ Eşitle</text>
+    </g>
+
+    <!-- Annual Holiday List -->
+    <g transform="translate(18, 168)" font-family="Inter, sans-serif">
+      <!-- Item 1 -->
+      <rect y="0" width="344" height="44" rx="12" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="10" y="9" width="38" height="26" rx="8" fill="#d699b6" fill-opacity="0.18"/>
+      <text x="29" y="21" text-anchor="middle" fill="#d699b6" font-size="11" font-weight="700">19</text>
+      <text x="29" y="31" text-anchor="middle" fill="#d699b6" font-size="7.5" font-weight="700">MAR</text>
+      <text x="58" y="21" fill="#ffffff" font-size="11.5" font-weight="600">Ramazan Bayramı Arefesi</text>
+      <text x="58" y="35" fill="#dbbc7f" font-size="9.5" font-weight="600">Yarım Gün · Dini Bayram</text>
+
+      <!-- Item 2 -->
+      <rect y="52" width="344" height="44" rx="12" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="10" y="61" width="38" height="26" rx="8" fill="#e67e80" fill-opacity="0.18"/>
+      <text x="29" y="73" text-anchor="middle" fill="#e67e80" font-size="11" font-weight="700">23</text>
+      <text x="29" y="83" text-anchor="middle" fill="#e67e80" font-size="7.5" font-weight="700">NİS</text>
+      <text x="58" y="73" fill="#ffffff" font-size="11.5" font-weight="600">Ulusal Egemenlik ve Çocuk B.</text>
+      <text x="58" y="87" fill="#eef5f0" fill-opacity="0.48" font-size="9.5">Tam Gün · Milli Bayram</text>
+
+      <!-- Item 3 -->
+      <rect y="104" width="344" height="44" rx="12" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="10" y="113" width="38" height="26" rx="8" fill="#d699b6" fill-opacity="0.18"/>
+      <text x="29" y="125" text-anchor="middle" fill="#d699b6" font-size="11" font-weight="700">27</text>
+      <text x="29" y="135" text-anchor="middle" fill="#d699b6" font-size="7.5" font-weight="700">MAY</text>
+      <text x="58" y="125" fill="#ffffff" font-size="11.5" font-weight="600">Kurban Bayramı (4 Gün)</text>
+      <text x="58" y="139" fill="#eef5f0" fill-opacity="0.48" font-size="9.5">26 Mayıs Arefe · Dini Bayram</text>
+
+      <!-- Item 4 -->
+      <rect y="156" width="344" height="44" rx="12" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.08"/>
+      <rect x="10" y="165" width="38" height="26" rx="8" fill="#e67e80" fill-opacity="0.18"/>
+      <text x="29" y="177" text-anchor="middle" fill="#e67e80" font-size="11" font-weight="700">29</text>
+      <text x="29" y="187" text-anchor="middle" fill="#e67e80" font-size="7.5" font-weight="700">EKİ</text>
+      <text x="58" y="177" fill="#ffffff" font-size="11.5" font-weight="600">Cumhuriyet Bayramı</text>
+      <text x="58" y="191" fill="#eef5f0" fill-opacity="0.48" font-size="9.5">28 Ekim Arefe · Milli Bayram</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- CARD 3: DAY DETAIL SHEET IN TABBED MODE                                -->
+  <!-- ====================================================================== -->
+  <g transform="translate(856, 428)" filter="url(#cardShadow2)">
+    <rect width="380" height="392" rx="24" fill="#050708" stroke="#eef5f0" stroke-opacity="0.11"/>
+    <text x="20" y="28" fill="#dbbc7f" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1">GÜN DETAYI &amp; HIZLI DÜZENLEME</text>
+
+    <!-- Back + Date Header -->
+    <g transform="translate(20, 44)">
+      <circle cx="14" cy="14" r="14" fill="#eef5f0" fill-opacity="0.08"/>
+      <text x="14" y="19" text-anchor="middle" fill="#eef5f0" font-size="16">‹</text>
+      <text x="38" y="13" fill="#ffffff" font-family="Noto Sans Display, Inter, sans-serif" font-size="14" font-weight="700">8 Aralık 2026 · Salı</text>
+      <text x="38" y="27" fill="#a7c080" font-family="Inter, sans-serif" font-size="10">3 etkinlik · 1 tamamlandı</text>
+    </g>
+
+    <!-- Events Scroll Container -->
+    <g transform="translate(20, 86)">
+      <rect width="340" height="232" rx="16" fill="url(#bentoTile2)" stroke="#eef5f0" stroke-opacity="0.09"/>
+
+      <!-- Item 1 -->
+      <g transform="translate(10, 10)">
+        <rect width="320" height="62" rx="12" fill="#eef5f0" fill-opacity="0.055" stroke="#eef5f0" stroke-opacity="0.08"/>
+        <rect x="0" y="10" width="3.5" height="42" rx="1.75" fill="#83c092"/>
+        <rect x="14" y="15" width="14" height="14" rx="4.5" fill="none" stroke="#eef5f0" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="36" y="25" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Sprint Planlama</text>
+        <text x="36" y="40" fill="#eef5f0" fill-opacity="0.52" font-family="Inter, sans-serif" font-size="10">Takvim UI revizyonu &amp; SVG onayı</text>
+        <text x="36" y="54" fill="#83c092" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">09:30 · 15 dk önce</text>
+        <rect x="274" y="18" width="36" height="24" rx="8" fill="#eef5f0" fill-opacity="0.07"/>
+        <text x="292" y="33.5" text-anchor="middle" fill="#eef5f0" fill-opacity="0.72" font-family="Inter, sans-serif" font-size="10">✎</text>
+      </g>
+
+      <!-- Item 2 -->
+      <g transform="translate(10, 80)">
+        <rect width="320" height="52" rx="12" fill="#eef5f0" fill-opacity="0.055" stroke="#eef5f0" stroke-opacity="0.08"/>
+        <rect x="0" y="8" width="3.5" height="36" rx="1.75" fill="#e69875"/>
+        <rect x="14" y="18" width="14" height="14" rx="4.5" fill="none" stroke="#eef5f0" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="36" y="25" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="600">Sürüm v2.4 Yayını</text>
+        <text x="36" y="40" fill="#e69875" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Tüm Gün · Etiket: Proje</text>
+        <rect x="274" y="14" width="36" height="24" rx="8" fill="#eef5f0" fill-opacity="0.07"/>
+        <text x="292" y="29.5" text-anchor="middle" fill="#eef5f0" fill-opacity="0.72" font-family="Inter, sans-serif" font-size="10">✎</text>
+      </g>
+
+      <!-- Item 3 -->
+      <g transform="translate(10, 140)">
+        <rect width="320" height="46" rx="12" fill="#eef5f0" fill-opacity="0.025" stroke="#eef5f0" stroke-opacity="0.05"/>
+        <rect x="14" y="16" width="14" height="14" rx="4.5" fill="#a7c080"/>
+        <text x="21" y="26.5" text-anchor="middle" fill="#0b1014" font-size="9.5" font-weight="800">✓</text>
+        <text x="36" y="27" fill="#eef5f0" fill-opacity="0.42" font-family="Inter, sans-serif" font-size="11.5" text-decoration="line-through">Fatura Ödemesi · 08:00</text>
+      </g>
+    </g>
+
+    <!-- Quick Add Bottom Bar -->
+    <g transform="translate(20, 332)">
+      <rect width="340" height="40" rx="12" fill="#eef5f0" fill-opacity="0.06" stroke="#eef5f0" stroke-opacity="0.10"/>
+      <text x="14" y="24" fill="#eef5f0" fill-opacity="0.45" font-family="Inter, sans-serif" font-size="11">Yeni etkinlik başlığı...</text>
+      <rect x="220" y="7" width="52" height="26" rx="8" fill="#eef5f0" fill-opacity="0.08"/>
+      <text x="246" y="23.5" text-anchor="middle" fill="#83c092" font-family="Noto Sans Display, Inter, sans-serif" font-size="11" font-weight="700">12:00</text>
+      <rect x="278" y="7" width="54" height="26" rx="8" fill="#a7c080"/>
+      <text x="305" y="23.5" text-anchor="middle" fill="#0b1014" font-family="Inter, sans-serif" font-size="11" font-weight="700">Ekle</text>
+    </g>
+  </g>
+</svg>
