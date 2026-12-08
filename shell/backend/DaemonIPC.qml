@@ -27,6 +27,34 @@ Item {
   property var calendarEvents: []
   property var currentMonthData: ({ "year": new Date().getFullYear(), "month": new Date().getMonth() + 1, "holidays": [], "events": [] })
   property var holidays: []
+  property bool isSyncingHolidays: false
+
+  readonly property string calendarEventsFilePath: {
+    let xdg = Quickshell.env("XDG_CONFIG_HOME");
+    if (xdg && xdg.trim().length > 0) return xdg.trim() + "/ogsShell/calendar_events.json";
+    let home = Quickshell.env("HOME") || "/home/excalibur";
+    return home + "/.config/ogsShell/calendar_events.json";
+  }
+
+  FileView {
+    id: calendarEventsFile
+    path: root.calendarEventsFilePath
+    preload: true
+    printErrors: false
+    onTextChanged: root.loadCalendarEventsFromDisk(text())
+  }
+
+  function loadCalendarEventsFromDisk(jsonStr) {
+    if (!jsonStr || jsonStr.trim().length === 0) return;
+    try {
+      let parsed = JSON.parse(jsonStr);
+      if (Array.isArray(parsed)) {
+        root.calendarEvents = parsed;
+      }
+    } catch (e) {
+      console.warn("[DaemonIPC] Failed to parse calendar_events.json:", e);
+    }
+  }
 
   // Notifications, DND & Rules
   property var notifications: []
@@ -503,13 +531,37 @@ Item {
     sendAction("get_calendar_month", { "year": year, "month": month });
   }
 
-  function addCalendarEvent(title, date, timeStr, notifyBefore) {
-    sendAction("add_calendar_event", {
+  function addCalendarEvent(title, date, timeStr, notifyBefore, description, allDay, color) {
+    let args = {
       "title": title,
       "date": date,
-      "time": timeStr || "",
-      "notify_before_minutes": notifyBefore || 0
-    });
+      "time": allDay ? "" : (timeStr || ""),
+      "all_day": !!allDay,
+      "notify_before_minutes": (notifyBefore !== undefined && notifyBefore !== null) ? notifyBefore : 15
+    };
+    if (description !== undefined && description !== null && ("" + description).trim().length > 0) {
+      args["description"] = ("" + description).trim();
+    }
+    if (color !== undefined && color !== null && ("" + color).trim().length > 0) {
+      args["color"] = ("" + color).trim();
+    }
+    sendAction("add_calendar_event", args);
+  }
+
+  function updateCalendarEvent(id, fields) {
+    if (!id) return;
+    let args = { "id": id };
+    if (fields) {
+      if (fields.title !== undefined) args["title"] = fields.title;
+      if (fields.description !== undefined) args["description"] = fields.description;
+      if (fields.date !== undefined) args["date"] = fields.date;
+      if (fields.time !== undefined) args["time"] = fields.time;
+      if (fields.all_day !== undefined) args["all_day"] = !!fields.all_day;
+      if (fields.color !== undefined) args["color"] = fields.color;
+      if (fields.completed !== undefined) args["completed"] = !!fields.completed;
+      if (fields.notify_before_minutes !== undefined) args["notify_before_minutes"] = fields.notify_before_minutes;
+    }
+    sendAction("update_calendar_event", args);
   }
 
   function deleteCalendarEvent(id) {
@@ -521,7 +573,12 @@ Item {
   }
 
   function requestHolidays(year) {
-    sendAction("get_holidays", { "year": year });
+    sendAction("get_holidays", { "year": year || new Date().getFullYear() });
+  }
+
+  function syncHolidays(year) {
+    root.isSyncingHolidays = true;
+    sendAction("sync_holidays", { "year": year || new Date().getFullYear() });
   }
 
   // Alarm Helpers
@@ -740,6 +797,10 @@ Item {
     console.log("[DaemonIPC] Triggering initial state sync from Go daemon...");
     let now = new Date();
     requestCalendarMonth(now.getFullYear(), now.getMonth() + 1);
+    requestHolidays(now.getFullYear());
+    if (calendarEventsFile && calendarEventsFile.text().length > 0) {
+      loadCalendarEventsFromDisk(calendarEventsFile.text());
+    }
     sendAction("get_alarms", {});
     requestNotifications();
     sendAction("get_dnd_state", {});
@@ -876,7 +937,8 @@ Item {
           } else if (msg.type === "calendar_reminder_triggered") {
             root.calendarReminderTriggered(msg.payload);
           } else if (msg.type === "holidays_data") {
-            root.holidays = msg.payload;
+            root.holidays = msg.payload || [];
+            root.isSyncingHolidays = false;
           } else if (msg.type === "notifications_update") {
             root.notifications = msg.payload || [];
             root.updateUnreadCount();
