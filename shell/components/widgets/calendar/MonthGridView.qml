@@ -1,166 +1,81 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../.."
+import "CalendarHelper.js" as Cal
 
-Item {
+Rectangle {
   id: root
 
   required property var ipc
   property int viewYear: new Date().getFullYear()
   property int viewMonth: new Date().getMonth() + 1 // 1-12
-  property string selectedDateStr: formatDate(new Date())
+  property string selectedDateStr: Cal.todayString()
+  property string todayStr: Cal.todayString()
+  property var allEvents: []
+  property bool showMonthPicker: false
+  property int pickerYear: viewYear
 
   signal dateSelected(string dateStr)
   signal dayDoubleClicked(string dateStr)
-  signal dayRightClicked(string dateStr)
+  signal prevMonthRequested()
+  signal nextMonthRequested()
+  signal jumpToTodayRequested()
+  signal monthYearPicked(int year, int month)
 
-  function formatDate(d) {
-    let y = d.getFullYear()
-    let m = String(d.getMonth() + 1).padStart(2, '0')
-    let day = String(d.getDate()).padStart(2, '0')
-    return `${y}-${m}-${day}`
+  radius: 18
+  color: Style.surface
+  border.color: Style.borderSubtle
+  border.width: 1
+  clip: true
+
+  onViewYearChanged: {
+    if (!showMonthPicker) pickerYear = viewYear
   }
 
-  function prevMonth() {
-    if (viewMonth === 1) {
-      viewMonth = 12
-      viewYear--
-    } else {
-      viewMonth--
+  // Debounce wheel navigation so trackpad scroll doesn't skip multiple months
+  property bool wheelCooldown: false
+  Timer {
+    id: wheelTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.wheelCooldown = false
+  }
+
+  // Precomputed holidays map for current month + neighboring boundary years
+  readonly property var holidayMap: {
+    let years = [root.viewYear]
+    if (root.viewMonth === 1) years.push(root.viewYear - 1)
+    if (root.viewMonth === 12) years.push(root.viewYear + 1)
+    let ipcH = (root.ipc && root.ipc.holidays) ? root.ipc.holidays : []
+    let mH = (root.ipc && root.ipc.currentMonthData && root.ipc.currentMonthData.holidays) ? root.ipc.currentMonthData.holidays : []
+    return Cal.buildHolidayMap(years, ipcH, mH)
+  }
+
+  // Events grouped by dateStr for O(1) dot rendering (with up to 3 semantic color tokens)
+  readonly property var eventsByDate: {
+    let map = {}
+    let list = root.allEvents || []
+    for (let i = 0; i < list.length; i++) {
+      let e = list[i]
+      if (!e || !e.date) continue
+      if (!map[e.date]) map[e.date] = []
+      map[e.date].push(e)
     }
-    if (ipc) ipc.requestCalendarMonth(viewYear, viewMonth)
+    return map
   }
 
-  function nextMonth() {
-    if (viewMonth === 12) {
-      viewMonth = 1
-      viewYear++
-    } else {
-      viewMonth++
-    }
-    if (ipc) ipc.requestCalendarMonth(viewYear, viewMonth)
-  }
-
-  function jumpToToday() {
-    let now = new Date()
-    viewYear = now.getFullYear()
-    viewMonth = now.getMonth() + 1
-    selectedDateStr = formatDate(now)
-    if (ipc) ipc.requestCalendarMonth(viewYear, viewMonth)
-    root.dateSelected(selectedDateStr)
-  }
-
-  Component.onCompleted: {
-    if (ipc) ipc.requestCalendarMonth(viewYear, viewMonth)
-  }
-
-  readonly property var monthNames: [
-    "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
-  ]
-
-  readonly property var dayHeaders: ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]
-
-  // =========================================================================
-  // Comprehensive Turkey Public Holidays Engine (National & Religious)
-  // Ensures holidays are ALWAYS available instantly offline & merged with IPC
-  // =========================================================================
-  function getHolidaysForYear(year) {
-    let holidays = []
-
-    // 1. Static National Holidays (Official)
-    let national = [
-      { m: 1, d: 1, name: "Yılbaşı", half: false },
-      { m: 4, d: 23, name: "Ulusal Egemenlik ve Çocuk Bayramı", half: false },
-      { m: 5, d: 1, name: "Emek ve Dayanışma Günü", half: false },
-      { m: 5, d: 19, name: "Atatürk'ü Anma, Gençlik ve Spor Bayramı", half: false },
-      { m: 7, d: 15, name: "15 Temmuz Demokrasi ve Milli Birlik Günü", half: false },
-      { m: 8, d: 30, name: "Zafer Bayramı", half: false },
-      { m: 10, d: 28, name: "Cumhuriyet Bayramı Arefesi", half: true },
-      { m: 10, d: 29, name: "Cumhuriyet Bayramı", half: false }
-    ]
-
-    for (let item of national) {
-      let mStr = String(item.m).padStart(2, '0')
-      let dStr = String(item.d).padStart(2, '0')
-      holidays.push({
-        date: `${year}-${mStr}-${dStr}`,
-        name: item.name,
-        is_half_day: item.half,
-        type: "national"
-      })
-    }
-
-    // 2. Accurate Islamic Religious Holidays (Diyanet Official Table 2024-2035)
-    let religiousEves = {
-      2024: { ramadan: "2024-04-09", eid: "2024-06-15" },
-      2025: { ramadan: "2025-03-29", eid: "2025-06-05" },
-      2026: { ramadan: "2026-03-19", eid: "2026-05-26" },
-      2027: { ramadan: "2027-03-09", eid: "2027-05-16" },
-      2028: { ramadan: "2028-02-26", eid: "2028-05-04" },
-      2029: { ramadan: "2029-02-14", eid: "2029-04-23" },
-      2030: { ramadan: "2030-02-04", eid: "2030-04-13" },
-      2031: { ramadan: "2031-01-24", eid: "2031-04-02" },
-      2032: { ramadan: "2032-01-13", eid: "2032-03-21" },
-      2033: { ramadan: "2033-01-02", eid: "2033-03-10" },
-      2034: { ramadan: "2034-12-12", eid: "2034-02-28" },
-      2035: { ramadan: "2035-12-01", eid: "2035-02-17" }
-    }
-
-    let entry = religiousEves[year]
-    if (entry) {
-      // Ramadan Feast (Arefe + 3 days)
-      let rEve = new Date(entry.ramadan + "T00:00:00")
-      holidays.push({ date: formatDate(rEve), name: "Ramazan Bayramı Arefesi", is_half_day: true, type: "religious" })
-      for (let day = 1; day <= 3; day++) {
-        let d = new Date(rEve.getTime() + (day * 86400000))
-        holidays.push({ date: formatDate(d), name: `Ramazan Bayramı ${day}. Gün`, is_half_day: false, type: "religious" })
-      }
-
-      // Eid al-Adha / Kurban Feast (Arefe + 4 days)
-      let kEve = new Date(entry.eid + "T00:00:00")
-      holidays.push({ date: formatDate(kEve), name: "Kurban Bayramı Arefesi", is_half_day: true, type: "religious" })
-      for (let day = 1; day <= 4; day++) {
-        let d = new Date(kEve.getTime() + (day * 86400000))
-        holidays.push({ date: formatDate(d), name: `Kurban Bayramı ${day}. Gün`, is_half_day: false, type: "religious" })
-      }
-    }
-
-    return holidays
-  }
-
-  // 42 cells matrix generation (6 weeks x 7 days)
+  // 42-day matrix (6 weeks x 7 days)
   readonly property var daysModel: {
-    let firstDayOfMonth = new Date(viewYear, viewMonth - 1, 1)
-    let startDayOfWeek = firstDayOfMonth.getDay() // 0 is Sunday
-    let offset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1 // 0 for Monday
+    let firstDayOfMonth = new Date(root.viewYear, root.viewMonth - 1, 1)
+    let startDayOfWeek = firstDayOfMonth.getDay() // 0 = Sunday
+    let offset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1 // 0 = Monday
 
-    let daysInCurrentMonth = new Date(viewYear, viewMonth, 0).getDate()
-    let daysInPrevMonth = new Date(viewYear, viewMonth - 1, 0).getDate()
+    let daysInCurrentMonth = new Date(root.viewYear, root.viewMonth, 0).getDate()
+    let daysInPrevMonth = new Date(root.viewYear, root.viewMonth - 1, 0).getDate()
 
     let list = []
-    let todayStr = formatDate(new Date())
-
-    // Map holidays: Built-in + IPC backend holidays
-    let holidayMap = {}
-    let builtInHolidays = getHolidaysForYear(viewYear)
-    for (let h of builtInHolidays) {
-      holidayMap[h.date] = h
-    }
-
-    if (ipc && ipc.currentMonthData && ipc.currentMonthData.holidays) {
-      for (let h of ipc.currentMonthData.holidays) {
-        holidayMap[h.date] = h
-      }
-    }
-
-    // Map events by dateStr for O(1) lookup
-    let eventCountMap = {}
-    if (ipc && ipc.currentMonthData && ipc.currentMonthData.events) {
-      for (let e of ipc.currentMonthData.events) {
-        eventCountMap[e.date] = (eventCountMap[e.date] || 0) + 1
-      }
-    }
+    let hMap = root.holidayMap
+    let eMap = root.eventsByDate
 
     for (let i = 0; i < 42; i++) {
       let dayNum = 0
@@ -169,284 +84,607 @@ Item {
 
       if (i < offset) {
         dayNum = daysInPrevMonth - (offset - i - 1)
-        let prevM = viewMonth === 1 ? 12 : viewMonth - 1
-        let prevY = viewMonth === 1 ? viewYear - 1 : viewYear
-        itemDateStr = `${prevY}-${String(prevM).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
+        let prevM = root.viewMonth === 1 ? 12 : root.viewMonth - 1
+        let prevY = root.viewMonth === 1 ? root.viewYear - 1 : root.viewYear
+        itemDateStr = prevY + "-" + Cal.pad2(prevM) + "-" + Cal.pad2(dayNum)
       } else if (i < offset + daysInCurrentMonth) {
         dayNum = i - offset + 1
         isCurMonth = true
-        itemDateStr = `${viewYear}-${String(viewMonth).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
+        itemDateStr = root.viewYear + "-" + Cal.pad2(root.viewMonth) + "-" + Cal.pad2(dayNum)
       } else {
         dayNum = i - (offset + daysInCurrentMonth) + 1
-        let nextM = viewMonth === 12 ? 1 : viewMonth + 1
-        let nextY = viewMonth === 12 ? viewYear + 1 : viewYear
-        itemDateStr = `${nextY}-${String(nextM).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
+        let nextM = root.viewMonth === 12 ? 1 : root.viewMonth + 1
+        let nextY = root.viewMonth === 12 ? root.viewYear + 1 : root.viewYear
+        itemDateStr = nextY + "-" + Cal.pad2(nextM) + "-" + Cal.pad2(dayNum)
+      }
+
+      let col = i % 7
+      let dayEvents = eMap[itemDateStr] || []
+      let dotTokens = []
+      for (let j = 0; j < dayEvents.length && dotTokens.length < 3; j++) {
+        dotTokens.push(dayEvents[j].color || "cyan")
       }
 
       list.push({
         "day": dayNum,
         "isCurrentMonth": isCurMonth,
         "dateStr": itemDateStr,
-        "isToday": itemDateStr === todayStr,
-        "holiday": holidayMap[itemDateStr] || null,
-        "eventCount": eventCountMap[itemDateStr] || 0
+        "isToday": itemDateStr === root.todayStr,
+        "isWeekend": col >= 5,
+        "holiday": hMap[itemDateStr] || null,
+        "eventCount": dayEvents.length,
+        "dotTokens": dotTokens
       })
     }
     return list
   }
 
-  // Selected date holiday details
-  readonly property var selectedHoliday: {
-    let builtInHolidays = getHolidaysForYear(viewYear)
-    for (let h of builtInHolidays) {
-      if (h.date === root.selectedDateStr) return h
+  // Month picker summary metadata for each of the 12 months in pickerYear
+  readonly property var monthPickerSummary: {
+    let y = root.pickerYear
+    let hList = Cal.getBuiltInHolidaysForYear(y)
+    let monthHasNational = {}
+    let monthHasReligious = {}
+    let monthHasEvents = {}
+
+    for (let i = 0; i < hList.length; i++) {
+      let m = parseInt(hList[i].date.substring(5, 7), 10)
+      if (hList[i].type === "religious" || hList[i].is_half_day) monthHasReligious[m] = true
+      else monthHasNational[m] = true
     }
-    if (ipc && ipc.currentMonthData && ipc.currentMonthData.holidays) {
-      for (let h of ipc.currentMonthData.holidays) {
-        if (h.date === root.selectedDateStr) return h
+
+    let evs = root.allEvents || []
+    let yPrefix = y + "-"
+    for (let j = 0; j < evs.length; j++) {
+      if (evs[j] && evs[j].date && evs[j].date.indexOf(yPrefix) === 0) {
+        let em = parseInt(evs[j].date.substring(5, 7), 10)
+        monthHasEvents[em] = true
       }
     }
-    return null
+
+    let res = []
+    let now = new Date()
+    let curY = now.getFullYear()
+    let curM = now.getMonth() + 1
+    for (let mIdx = 1; mIdx <= 12; mIdx++) {
+      res.push({
+        "month": mIdx,
+        "name": Cal.monthNames[mIdx - 1],
+        "isCurrent": (y === curY && mIdx === curM),
+        "isViewing": (y === root.viewYear && mIdx === root.viewMonth),
+        "hasNational": !!monthHasNational[mIdx],
+        "hasReligious": !!monthHasReligious[mIdx],
+        "hasEvents": !!monthHasEvents[mIdx]
+      })
+    }
+    return res
+  }
+
+  readonly property bool isOnTodayView: {
+    let t = Cal.parseDate(root.todayStr)
+    return root.selectedDateStr === root.todayStr && root.viewYear === t.getFullYear() && root.viewMonth === (t.getMonth() + 1)
+  }
+
+  readonly property var selectedHoliday: root.holidayMap[root.selectedDateStr] || null
+
+  function resolveHolidayAccent(hol) {
+    if (!hol) return Style.accentRed
+    if (hol.is_half_day) return Style.accentYellow
+    if (hol.type === "religious") return Style.accentMagenta
+    return Style.accentRed
   }
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: 6
+    anchors.margins: 12
+    spacing: 8
 
-    // ==========================================
-    // Top Month Navigation Header
-    // ==========================================
+    // =========================================================================
+    // Top Header: Month/Year Picker Pill + Today Pill + Prev/Next
+    // =========================================================================
     RowLayout {
       Layout.fillWidth: true
-      Layout.preferredHeight: 26
+      Layout.preferredHeight: 28
+      spacing: 6
 
-      Text {
-        text: `${root.monthNames[root.viewMonth - 1]} ${root.viewYear}`
-        color: Style.textPrimary
-        font.pixelSize: 14
-        font.weight: Font.Bold
-        Layout.fillWidth: true
-      }
-
-      // Prev Month
+      // Clickable Month & Year Selector Pill
       Rectangle {
-        width: 26
-        height: 26
-        radius: 13
-        color: prevMouse.containsMouse ? Style.surfaceVariant : "transparent"
+        Layout.preferredHeight: 28
+        Layout.preferredWidth: monthLabelRow.implicitWidth + 18
+        radius: 10
+        color: root.showMonthPicker
+          ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.20)
+          : (monthPillHover.hovered ? Style.surfaceHover : Style.surfaceVariant)
+        border.color: root.showMonthPicker
+          ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.45)
+          : Style.borderSubtle
+        border.width: 1
 
-        Text {
+        Behavior on color { ColorAnimation { duration: 140 } }
+
+        Row {
+          id: monthLabelRow
           anchors.centerIn: parent
-          text: "‹"
-          color: Style.textPrimary
-          font.pixelSize: 16
+          spacing: 5
+
+          Text {
+            text: Cal.monthNames[root.viewMonth - 1] + " " + root.viewYear
+            font.family: Style.fontDisplay
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            color: Style.textPrimary
+          }
+
+          Text {
+            text: root.showMonthPicker ? "▴" : "▾"
+            font.pixelSize: 10
+            font.weight: Font.Bold
+            color: Style.accent
+            anchors.verticalCenter: parent.verticalCenter
+          }
         }
 
-        MouseArea {
-          id: prevMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.prevMonth()
+        HoverHandler { id: monthPillHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+          onTapped: {
+            root.pickerYear = root.viewYear
+            root.showMonthPicker = !root.showMonthPicker
+          }
         }
       }
 
-      // Next Month
-      Rectangle {
-        width: 26
-        height: 26
-        radius: 13
-        color: nextMouse.containsMouse ? Style.surfaceVariant : "transparent"
-
-        Text {
-          anchors.centerIn: parent
-          text: "›"
-          color: Style.textPrimary
-          font.pixelSize: 16
-        }
-
-        MouseArea {
-          id: nextMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.nextMonth()
-        }
-      }
+      Item { Layout.fillWidth: true }
 
       // Today Pill Button
       Rectangle {
         Layout.preferredHeight: 24
-        Layout.preferredWidth: todayTxt.implicitWidth + 16
+        Layout.preferredWidth: todayTxt.implicitWidth + 14
         radius: 12
-        color: todayMouse.containsMouse ? Style.surfaceHover : Style.surface
-        border.color: Style.border
+        color: root.isOnTodayView
+          ? Style.surfaceVariant
+          : (todayHover.hovered
+              ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.28)
+              : Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16))
+        border.color: root.isOnTodayView
+          ? Style.borderSubtle
+          : Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.42)
         border.width: 1
 
         Text {
           id: todayTxt
           anchors.centerIn: parent
           text: "Bugün"
-          color: Style.accent
-          font.pixelSize: 11
+          font.family: Style.fontText
+          font.pixelSize: 10
           font.weight: Font.DemiBold
+          color: root.isOnTodayView ? Style.textSecondary : Style.accent
         }
 
-        MouseArea {
-          id: todayMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.jumpToToday()
+        HoverHandler { id: todayHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+          onTapped: {
+            root.showMonthPicker = false
+            root.jumpToTodayRequested()
+          }
         }
       }
-    }
 
-    // ==========================================
-    // Weekday Headers
-    // ==========================================
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: 2
+      // Prev Month / Year Circle
+      Rectangle {
+        width: 24
+        height: 24
+        radius: 12
+        color: prevHover.hovered ? Style.surfaceHover : Style.surfaceVariant
 
-      Repeater {
-        model: root.dayHeaders
         Text {
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          text: modelData
-          color: Style.textMuted
-          font.pixelSize: 11
-          font.weight: Font.Bold
+          anchors.centerIn: parent
+          text: "‹"
+          font.pixelSize: 15
+          color: Style.textPrimary
+        }
+
+        HoverHandler { id: prevHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+          onTapped: {
+            if (root.showMonthPicker) root.pickerYear--
+            else root.prevMonthRequested()
+          }
+        }
+      }
+
+      // Next Month / Year Circle
+      Rectangle {
+        width: 24
+        height: 24
+        radius: 12
+        color: nextHover.hovered ? Style.surfaceHover : Style.surfaceVariant
+
+        Text {
+          anchors.centerIn: parent
+          text: "›"
+          font.pixelSize: 15
+          color: Style.textPrimary
+        }
+
+        HoverHandler { id: nextHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+          onTapped: {
+            if (root.showMonthPicker) root.pickerYear++
+            else root.nextMonthRequested()
+          }
         }
       }
     }
 
-    // ==========================================
-    // 42-Day Matrix (6 rows x 7 cols)
-    // ==========================================
-    GridLayout {
+    // =========================================================================
+    // BODY: Either 42-Day Month Matrix OR Quick 3×4 Month/Year Picker
+    // =========================================================================
+    Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      columns: 7
-      rows: 6
-      rowSpacing: 2
-      columnSpacing: 2
 
-      Repeater {
-        model: root.daysModel
+      // -----------------------------------------------------------------------
+      // VIEW A: Interactive Month Grid
+      // -----------------------------------------------------------------------
+      ColumnLayout {
+        anchors.fill: parent
+        spacing: 5
+        visible: !root.showMonthPicker
 
+        // Weekday Headers
+        RowLayout {
+          Layout.fillWidth: true
+          spacing: 2
+
+          Repeater {
+            model: Cal.weekdayShort
+
+            delegate: Text {
+              required property string modelData
+              required property int index
+
+              Layout.fillWidth: true
+              horizontalAlignment: Text.AlignHCenter
+              text: modelData
+              font.family: Style.fontText
+              font.pixelSize: 10
+              font.weight: Font.Bold
+              color: index >= 5
+                ? Qt.rgba(Style.accentYellow.r, Style.accentYellow.g, Style.accentYellow.b, 0.80)
+                : Style.textMuted
+            }
+          }
+        }
+
+        // Subtle Hairline Divider
         Rectangle {
           Layout.fillWidth: true
+          Layout.preferredHeight: 1
+          color: Style.borderSubtle
+        }
+
+        // 6x7 Day Cells Grid + Wheel Month Switcher
+        Item {
+          Layout.fillWidth: true
           Layout.fillHeight: true
-          radius: 8
 
-          readonly property bool isSelected: modelData.dateStr === root.selectedDateStr
-          readonly property bool isHoliday: modelData.holiday !== null
-
-          color: {
-            if (isSelected) return Style.surfaceActive
-            if (cellMouse.containsMouse) return Style.surfaceVariant
-            return "transparent"
-          }
-
-          border.color: {
-            if (isSelected) return Style.accent
-            if (modelData.isToday) return Style.accentCyan
-            return "transparent"
-          }
-          border.width: (isSelected || modelData.isToday) ? 1 : 0
-
-          // Day Number Text
-          Text {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: (isHoliday || modelData.eventCount > 0) ? -2 : 0
-            text: modelData.day
-            font.pixelSize: 12
-            font.weight: (modelData.isToday || isSelected || isHoliday) ? Font.Bold : Font.Normal
-            color: {
-              if (isSelected) return Style.textPrimary
-              if (isHoliday && modelData.isCurrentMonth) return Style.accentRed
-              if (modelData.isCurrentMonth) return Style.textPrimary
-              return Style.textMuted
+          WheelHandler {
+            onWheel: event => {
+              if (root.wheelCooldown) return
+              if (Math.abs(event.angleDelta.y) < 15) return
+              root.wheelCooldown = true
+              wheelTimer.restart()
+              if (event.angleDelta.y > 0) root.prevMonthRequested()
+              else root.nextMonthRequested()
             }
           }
 
-          // Indicator Dots Row (Holiday / Event)
-          Row {
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 2
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 2
-
-            // Public Holiday Dot (Apple Red)
-            Rectangle {
-              visible: isHoliday
-              width: 3
-              height: 3
-              radius: 1.5
-              color: Style.accentRed
-            }
-
-            // Event Dot (Apple Cyan)
-            Rectangle {
-              visible: modelData.eventCount > 0
-              width: 3
-              height: 3
-              radius: 1.5
-              color: Style.accentCyan
-            }
-          }
-
-          MouseArea {
-            id: cellMouse
+          GridLayout {
             anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            cursorShape: Qt.PointingHandCursor
+            columns: 7
+            rows: 6
+            rowSpacing: 3
+            columnSpacing: 3
 
-            onClicked: mouse => {
-              root.selectedDateStr = modelData.dateStr
-              root.dateSelected(modelData.dateStr)
-              if (mouse.button === Qt.RightButton) {
-                root.dayRightClicked(modelData.dateStr)
-              }
-            }
+            Repeater {
+              model: root.daysModel
 
-            onDoubleClicked: mouse => {
-              if (mouse.button === Qt.LeftButton) {
-                root.selectedDateStr = modelData.dateStr
-                root.dayDoubleClicked(modelData.dateStr)
+              delegate: Rectangle {
+                id: dayCell
+                required property var modelData
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 9
+
+                readonly property bool isSelected: modelData.dateStr === root.selectedDateStr
+                readonly property bool isToday: modelData.isToday
+                readonly property var hol: modelData.holiday
+                readonly property bool isHoliday: hol !== null
+                readonly property color holColor: root.resolveHolidayAccent(hol)
+                readonly property color selectedInk: Cal.contrastTextOn(Style.accent)
+                readonly property bool hasDots: isHoliday || modelData.eventCount > 0
+
+                color: {
+                  if (isSelected) return Style.accent
+                  if (cellMouse.containsMouse) return Style.surfaceHover
+                  if (isToday) return Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16)
+                  if (isHoliday && modelData.isCurrentMonth) return Qt.rgba(holColor.r, holColor.g, holColor.b, 0.12)
+                  return "transparent"
+                }
+
+                border.color: {
+                  if (isSelected) return Style.accent
+                  if (isToday) return Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.65)
+                  if (isHoliday && modelData.isCurrentMonth) return Qt.rgba(holColor.r, holColor.g, holColor.b, 0.34)
+                  return "transparent"
+                }
+                border.width: (isToday && !isSelected) ? 1.2 : ((isHoliday && modelData.isCurrentMonth && !isSelected) ? 1 : 0)
+
+                Behavior on color { ColorAnimation { duration: 110 } }
+
+                Text {
+                  anchors.centerIn: parent
+                  anchors.verticalCenterOffset: dayCell.hasDots ? -2.5 : 0
+                  text: modelData.day
+                  font.family: Style.fontDisplay
+                  font.pixelSize: 12
+                  font.features: ({ "tnum": 1 })
+                  font.weight: (dayCell.isSelected || dayCell.isToday || dayCell.isHoliday) ? Font.Bold : Font.Medium
+                  color: {
+                    if (dayCell.isSelected) return dayCell.selectedInk
+                    if (dayCell.isToday) return Style.accent
+                    if (dayCell.isHoliday && modelData.isCurrentMonth) return dayCell.holColor
+                    if (dayCell.isHoliday && !modelData.isCurrentMonth) return Qt.rgba(dayCell.holColor.r, dayCell.holColor.g, dayCell.holColor.b, 0.55)
+                    if (!modelData.isCurrentMonth) return Qt.rgba(Style.textMuted.r, Style.textMuted.g, Style.textMuted.b, 0.65)
+                    if (modelData.isWeekend) return Style.textSecondary
+                    return Style.textPrimary
+                  }
+                }
+
+                // Multi-color category dots + holiday indicator dot
+                Row {
+                  anchors.bottom: parent.bottom
+                  anchors.bottomMargin: 3
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  spacing: 2.5
+                  visible: dayCell.hasDots
+
+                  // Holiday Dot
+                  Rectangle {
+                    visible: dayCell.isHoliday
+                    width: 3.5
+                    height: 3.5
+                    radius: 1.75
+                    color: dayCell.isSelected
+                      ? Qt.rgba(dayCell.selectedInk.r, dayCell.selectedInk.g, dayCell.selectedInk.b, 0.90)
+                      : dayCell.holColor
+                  }
+
+                  // Event Category Dots (up to 3)
+                  Repeater {
+                    model: modelData.dotTokens
+                    delegate: Rectangle {
+                      required property string modelData
+                      required property int index
+                      width: 3.5
+                      height: 3.5
+                      radius: 1.75
+                      color: {
+                        let _t = Style.activeThemeId
+                        if (dayCell.isSelected) {
+                          return Qt.rgba(dayCell.selectedInk.r, dayCell.selectedInk.g, dayCell.selectedInk.b, index === 0 ? 0.90 : 0.58)
+                        }
+                        return Cal.resolveEventColor(modelData, Style)
+                      }
+                    }
+                  }
+                }
+
+                MouseArea {
+                  id: cellMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.dateSelected(modelData.dateStr)
+                  onDoubleClicked: root.dayDoubleClicked(modelData.dateStr)
+                }
               }
             }
           }
         }
-      }
-    }
 
-    // ==========================================
-    // Selected Day Holiday Banner or Quick Hint
-    // ==========================================
-    Rectangle {
-      Layout.fillWidth: true
-      Layout.preferredHeight: 24
-      radius: 6
-      color: root.selectedHoliday ? Qt.rgba(1.0, 0.27, 0.23, 0.12) : Style.surface
-      border.color: root.selectedHoliday ? Style.accentRed : Style.border
-      border.width: 1
-
-      RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
-
-        Text {
-          text: root.selectedHoliday ? (root.selectedHoliday.name + " · Resmi Tatil (Etkinlikler için sağ tık)") : "Etkinlikler: Sağ tık  ·  Yeni Ekle: Çift tık"
-          color: root.selectedHoliday ? Style.accentRed : Style.textMuted
-          font.pixelSize: 10
-          font.weight: root.selectedHoliday ? Font.Bold : Font.Medium
-          elide: Text.ElideRight
+        // Bottom Contextual Strip (Selected Holiday Banner OR Keyboard Hint Bar)
+        Rectangle {
+          id: bottomContextStrip
           Layout.fillWidth: true
+          Layout.preferredHeight: 26
+          radius: 9
+          readonly property color stripAccent: root.selectedHoliday ? root.resolveHolidayAccent(root.selectedHoliday) : Style.textMuted
+
+          color: root.selectedHoliday
+            ? Qt.rgba(stripAccent.r, stripAccent.g, stripAccent.b, 0.14)
+            : Qt.rgba(Style.textPrimary.r, Style.textPrimary.g, Style.textPrimary.b, 0.04)
+          border.color: root.selectedHoliday
+            ? Qt.rgba(stripAccent.r, stripAccent.g, stripAccent.b, 0.34)
+            : "transparent"
+          border.width: root.selectedHoliday ? 1 : 0
+
+          RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            spacing: 6
+
+            Rectangle {
+              visible: root.selectedHoliday !== null
+              width: 5
+              height: 5
+              radius: 2.5
+              color: bottomContextStrip.stripAccent
+            }
+
+            Text {
+              Layout.fillWidth: true
+              horizontalAlignment: root.selectedHoliday ? Text.AlignLeft : Text.AlignHCenter
+              text: {
+                if (root.selectedHoliday) {
+                  let tag = root.selectedHoliday.is_half_day ? "Yarım Gün" : (root.selectedHoliday.type === "religious" ? "Dini" : "Resmi")
+                  return root.selectedHoliday.name + " · " + tag
+                }
+                return "Scroll: Ay  ·  ←↑↓→: Gün  ·  T: Bugün  ·  N: Yeni"
+              }
+              font.family: Style.fontText
+              font.pixelSize: 9
+              font.weight: root.selectedHoliday ? Font.DemiBold : Font.Normal
+              color: root.selectedHoliday ? bottomContextStrip.stripAccent : Style.textMuted
+              elide: Text.ElideRight
+            }
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // VIEW B: Quick 3×4 Month & Year Jump Picker
+      // -----------------------------------------------------------------------
+      ColumnLayout {
+        anchors.fill: parent
+        spacing: 8
+        visible: root.showMonthPicker
+
+        // Year Display Strip
+        Rectangle {
+          Layout.fillWidth: true
+          Layout.preferredHeight: 30
+          radius: 10
+          color: Style.surfaceVariant
+          border.color: Style.borderSubtle
+          border.width: 1
+
+          RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+
+            Text {
+              text: "‹ " + (root.pickerYear - 1)
+              font.family: Style.fontText
+              font.pixelSize: 10
+              color: Style.textMuted
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.pickerYear--
+              }
+            }
+
+            Text {
+              Layout.fillWidth: true
+              horizontalAlignment: Text.AlignHCenter
+              text: "" + root.pickerYear
+              font.family: Style.fontDisplay
+              font.pixelSize: 14
+              font.weight: Font.Bold
+              font.features: ({ "tnum": 1 })
+              color: Style.textPrimary
+            }
+
+            Text {
+              text: (root.pickerYear + 1) + " ›"
+              font.family: Style.fontText
+              font.pixelSize: 10
+              color: Style.textMuted
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.pickerYear++
+              }
+            }
+          }
+        }
+
+        // 3×4 Month Bento Grid
+        GridLayout {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          columns: 3
+          rows: 4
+          rowSpacing: 6
+          columnSpacing: 6
+
+          Repeater {
+            model: root.monthPickerSummary
+
+            delegate: Rectangle {
+              required property var modelData
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              radius: 11
+
+              color: modelData.isViewing
+                ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.22)
+                : (mHover.hovered ? Style.surfaceHover : Style.surfaceVariant)
+              border.color: modelData.isViewing
+                ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.58)
+                : (modelData.isCurrent ? Qt.rgba(Style.accentCyan.r, Style.accentCyan.g, Style.accentCyan.b, 0.42) : Style.borderSubtle)
+              border.width: 1
+
+              Column {
+                anchors.centerIn: parent
+                spacing: 3
+
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  text: modelData.name
+                  font.family: Style.fontText
+                  font.pixelSize: 11
+                  font.weight: (modelData.isViewing || modelData.isCurrent) ? Font.Bold : Font.Medium
+                  color: modelData.isViewing ? Style.textPrimary : (modelData.isCurrent ? Style.accentCyan : Style.textPrimary)
+                }
+
+                Row {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  spacing: 3
+                  visible: modelData.hasNational || modelData.hasReligious || modelData.hasEvents
+
+                  Rectangle { visible: modelData.hasNational; width: 3.5; height: 3.5; radius: 1.75; color: Style.accentRed }
+                  Rectangle { visible: modelData.hasReligious; width: 3.5; height: 3.5; radius: 1.75; color: Style.accentYellow }
+                  Rectangle { visible: modelData.hasEvents; width: 3.5; height: 3.5; radius: 1.75; color: Style.accentCyan }
+                }
+              }
+
+              HoverHandler { id: mHover; cursorShape: Qt.PointingHandCursor }
+              TapHandler {
+                onTapped: {
+                  root.showMonthPicker = false
+                  root.monthYearPicked(root.pickerYear, modelData.month)
+                }
+              }
+            }
+          }
+        }
+
+        // Compact Legend
+        RowLayout {
+          Layout.fillWidth: true
+          spacing: 10
+
+          Row {
+            spacing: 4
+            Rectangle { width: 5; height: 5; radius: 2.5; color: Style.accentRed; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Resmi"; font.pixelSize: 9; color: Style.textMuted }
+          }
+          Row {
+            spacing: 4
+            Rectangle { width: 5; height: 5; radius: 2.5; color: Style.accentYellow; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Dini/Arefe"; font.pixelSize: 9; color: Style.textMuted }
+          }
+          Row {
+            spacing: 4
+            Rectangle { width: 5; height: 5; radius: 2.5; color: Style.accentCyan; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Etkinlik"; font.pixelSize: 9; color: Style.textMuted }
+          }
+          Item { Layout.fillWidth: true }
         }
       }
     }

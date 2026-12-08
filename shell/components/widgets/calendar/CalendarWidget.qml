@@ -1,240 +1,228 @@
 import QtQuick
 import QtQuick.Layouts
-import ".."
 import "../../.."
+import "CalendarHelper.js" as Cal
 
 Item {
   id: root
 
   required property var ipc
-  property string selectedDateStr: {
-    let d = new Date()
-    let y = d.getFullYear()
-    let m = String(d.getMonth() + 1).padStart(2, '0')
-    let day = String(d.getDate()).padStart(2, '0')
-    return `${y}-${m}-${day}`
+
+  // Hybrid Cockpit Switcher expanded footprint inside Dynamic Island
+  readonly property int preferredIslandWidth: 568
+  readonly property int preferredIslandHeight: 372
+
+  property string todayStr: Cal.todayString()
+  property int viewYear: new Date().getFullYear()
+  property int viewMonth: new Date().getMonth() + 1 // 1-12
+  property string selectedDateStr: todayStr
+  property string rightMode: "DAY" // "DAY" | "UPCOMING" | "HOLIDAYS"
+  property bool editorOpen: false
+  property var editingEvent: null
+
+  focus: true
+
+  // Keep todayStr fresh across midnight when open
+  Timer {
+    interval: 60000
+    running: true
+    repeat: true
+    onTriggered: root.todayStr = Cal.todayString()
   }
 
-  property bool showDayDetailsModal: false
-  property bool showEventCreatorModal: false
-  property string newEventTitle: ""
-  property string newEventTime: "12:00"
-  property int newEventReminderMin: 15
+  // Unified merged events across calendar_events.json / calendar_events_update + currentMonthData
+  readonly property var allEvents: {
+    let allEv = (root.ipc && root.ipc.calendarEvents) ? root.ipc.calendarEvents : []
+    let monthEv = (root.ipc && root.ipc.currentMonthData && root.ipc.currentMonthData.events) ? root.ipc.currentMonthData.events : []
+    return Cal.mergeEvents(allEv, monthEv)
+  }
 
-  // ==========================================
-  // Main Content Area
-  // ==========================================
-  Item {
+  function requestMonth(year, month) {
+    root.viewYear = year
+    root.viewMonth = month
+    if (root.ipc) {
+      root.ipc.requestCalendarMonth(year, month)
+    }
+  }
+
+  function navigateToDate(dateStr, switchToDayMode) {
+    if (!dateStr || dateStr.length < 10) return
+    root.selectedDateStr = dateStr
+    let d = Cal.parseDate(dateStr)
+    let y = d.getFullYear()
+    let m = d.getMonth() + 1
+    if (y !== root.viewYear || m !== root.viewMonth) {
+      requestMonth(y, m)
+    }
+    if (switchToDayMode && !root.editorOpen) {
+      root.rightMode = "DAY"
+    }
+  }
+
+  function prevMonth() {
+    if (root.viewMonth === 1) requestMonth(root.viewYear - 1, 12)
+    else requestMonth(root.viewYear, root.viewMonth - 1)
+  }
+
+  function nextMonth() {
+    if (root.viewMonth === 12) requestMonth(root.viewYear + 1, 1)
+    else requestMonth(root.viewYear, root.viewMonth + 1)
+  }
+
+  function jumpToToday() {
+    root.todayStr = Cal.todayString()
+    navigateToDate(root.todayStr, !root.editorOpen)
+  }
+
+  function openNewEvent(dateStr) {
+    let target = dateStr || root.selectedDateStr
+    root.selectedDateStr = target
+    root.editingEvent = null
+    root.editorOpen = true
+    rightPane.openEditorForEvent(null, target)
+  }
+
+  function openEditEvent(evt) {
+    if (!evt) return
+    let target = evt.date || root.selectedDateStr
+    root.selectedDateStr = target
+    root.editingEvent = evt
+    root.editorOpen = true
+    rightPane.openEditorForEvent(evt, target)
+  }
+
+  function closeEditor() {
+    root.editorOpen = false
+    root.editingEvent = null
+    root.forceActiveFocus()
+  }
+
+  Component.onCompleted: {
+    if (root.ipc) {
+      root.ipc.requestCalendarMonth(root.viewYear, root.viewMonth)
+      root.ipc.requestHolidays(root.viewYear)
+    }
+    root.forceActiveFocus()
+  }
+
+  // ===========================================================================
+  // Keyboard Navigation (inactive while typing in inputs)
+  // ===========================================================================
+  Keys.onPressed: event => {
+    if (event.key === Qt.Key_Escape) {
+      if (root.editorOpen) {
+        root.closeEditor()
+        event.accepted = true
+        return
+      }
+      if (monthGrid.showMonthPicker) {
+        monthGrid.showMonthPicker = false
+        event.accepted = true
+        return
+      }
+      return
+    }
+
+    if (rightPane.textInputFocused) return
+
+    if (event.key === Qt.Key_Left) {
+      root.navigateToDate(Cal.shiftDate(root.selectedDateStr, -1), false)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Right) {
+      root.navigateToDate(Cal.shiftDate(root.selectedDateStr, 1), false)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Up) {
+      root.navigateToDate(Cal.shiftDate(root.selectedDateStr, -7), false)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Down) {
+      root.navigateToDate(Cal.shiftDate(root.selectedDateStr, 7), false)
+      event.accepted = true
+    } else if (event.key === Qt.Key_PageUp) {
+      if (event.modifiers & Qt.ShiftModifier) root.requestMonth(root.viewYear - 1, root.viewMonth)
+      else root.prevMonth()
+      event.accepted = true
+    } else if (event.key === Qt.Key_PageDown) {
+      if (event.modifiers & Qt.ShiftModifier) root.requestMonth(root.viewYear + 1, root.viewMonth)
+      else root.nextMonth()
+      event.accepted = true
+    } else if (event.key === Qt.Key_T) {
+      root.jumpToToday()
+      event.accepted = true
+    } else if (event.key === Qt.Key_N) {
+      root.openNewEvent(root.selectedDateStr)
+      event.accepted = true
+    } else if (event.key === Qt.Key_1) {
+      root.rightMode = "DAY"
+      event.accepted = true
+    } else if (event.key === Qt.Key_2) {
+      root.rightMode = "UPCOMING"
+      event.accepted = true
+    } else if (event.key === Qt.Key_3) {
+      root.rightMode = "HOLIDAYS"
+      event.accepted = true
+    }
+  }
+
+  // ===========================================================================
+  // Hybrid Split Cockpit Layout (Left Permanent Calendar + Right Mode Switcher)
+  // ===========================================================================
+  RowLayout {
     anchors.fill: parent
+    spacing: 10
 
-    // View 1: Month Grid View (Primary Full Calendar)
+    // Left Bento Card: Permanent Interactive Month Matrix + Quick Month/Year Picker
     MonthGridView {
       id: monthGrid
-      anchors.fill: parent
+      Layout.preferredWidth: 284
+      Layout.fillHeight: true
       ipc: root.ipc
-      visible: !root.showDayDetailsModal && !root.showEventCreatorModal
+      viewYear: root.viewYear
+      viewMonth: root.viewMonth
+      selectedDateStr: root.selectedDateStr
+      todayStr: root.todayStr
+      allEvents: root.allEvents
+
       onDateSelected: dateStr => {
-        root.selectedDateStr = dateStr
-      }
-      onDayRightClicked: dateStr => {
-        root.selectedDateStr = dateStr
-        root.showDayDetailsModal = true
+        root.navigateToDate(dateStr, !root.editorOpen)
       }
       onDayDoubleClicked: dateStr => {
-        root.selectedDateStr = dateStr
-        root.newEventTitle = ""
-        root.newEventTime = "12:00"
-        root.showEventCreatorModal = true
+        root.navigateToDate(dateStr, false)
+        root.openNewEvent(dateStr)
+      }
+      onPrevMonthRequested: root.prevMonth()
+      onNextMonthRequested: root.nextMonth()
+      onJumpToTodayRequested: root.jumpToToday()
+      onMonthYearPicked: (year, month) => {
+        root.requestMonth(year, month)
       }
     }
 
-    // View 2: Day Details Sheet (Lazy Loaded via Loader)
-    Loader {
-      id: dayDetailLoader
-      anchors.fill: parent
-      active: root.showDayDetailsModal && !root.showEventCreatorModal
-      visible: active
-      sourceComponent: DayDetailView {
-        ipc: root.ipc
-        selectedDateStr: root.selectedDateStr
-        onCloseRequested: root.showDayDetailsModal = false
-      }
-    }
+    // Right Bento Card: Switchable Gün | Yaklaşan | Tatiller + Inline Editor
+    DayDetailView {
+      id: rightPane
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      ipc: root.ipc
+      selectedDateStr: root.selectedDateStr
+      todayStr: root.todayStr
+      viewYear: root.viewYear
+      allEvents: root.allEvents
+      rightMode: root.rightMode
+      editorOpen: root.editorOpen
+      editingEvent: root.editingEvent
 
-    // ==========================================
-    // Modal Sheet: Double-Click Event Creator
-    // ==========================================
-    Rectangle {
-      id: eventCreatorModal
-      anchors.fill: parent
-      radius: 14
-      color: Style.surface
-      border.color: Style.border
-      border.width: 1
-      visible: root.showEventCreatorModal
-
-      ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 14
-        spacing: 8
-
-        // Header
-        RowLayout {
-          Layout.fillWidth: true
-          Text {
-            text: "Yeni Etkinlik Ekle"
-            color: Style.textPrimary
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-          }
-
-          Item { Layout.fillWidth: true }
-
-          Rectangle {
-            Layout.preferredHeight: 20
-            Layout.preferredWidth: dateBadgeTxt.implicitWidth + 12
-            radius: 10
-            color: Style.surfaceVariant
-
-            Text {
-              id: dateBadgeTxt
-              anchors.centerIn: parent
-              text: root.selectedDateStr
-              color: Style.accentCyan
-              font.pixelSize: 10
-              font.weight: Font.Medium
-            }
-          }
-        }
-
-        // Title Input Card
-        Rectangle {
-          Layout.fillWidth: true
-          Layout.preferredHeight: 32
-          radius: 8
-          color: Style.surfaceVariant
-
-          TextInput {
-            id: modalTitleInput
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            verticalAlignment: TextInput.AlignVCenter
-            color: Style.textPrimary
-            font.pixelSize: 11
-            selectByMouse: true
-            text: root.newEventTitle
-            onTextChanged: root.newEventTitle = text
-
-            Text {
-              anchors.fill: parent
-              verticalAlignment: Text.AlignVCenter
-              text: "Etkinlik başlığı girin..."
-              color: Style.textMuted
-              font.pixelSize: 11
-              visible: !modalTitleInput.text && !modalTitleInput.activeFocus
-            }
-          }
-        }
-
-        // Time Picker
-        TimePicker {
-          id: modalTimePicker
-          Layout.alignment: Qt.AlignHCenter
-          Layout.preferredWidth: 180
-          Layout.preferredHeight: 64
-          hour: 12
-          minute: 0
-          onTimeChanged: (h, m, str) => {
-            root.newEventTime = str
-          }
-        }
-
-        // Reminder Selector
-        Rectangle {
-          Layout.fillWidth: true
-          Layout.preferredHeight: 28
-          radius: 8
-          color: Style.surfaceVariant
-
-          RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-
-            Text { text: "Hatırlatma:"; color: Style.textSecondary; font.pixelSize: 10 }
-            Item { Layout.fillWidth: true }
-            Text {
-              text: root.newEventReminderMin + " dk önce"
-              color: Style.accentCyan
-              font.pixelSize: 10
-              font.weight: Font.Medium
-            }
-          }
-
-          TapHandler {
-            onTapped: {
-              if (root.newEventReminderMin === 15) root.newEventReminderMin = 30
-              else if (root.newEventReminderMin === 30) root.newEventReminderMin = 60
-              else root.newEventReminderMin = 15
-            }
-          }
-        }
-
-        Item { Layout.fillHeight: true }
-
-        // Action Buttons
-        RowLayout {
-          Layout.fillWidth: true
-          spacing: 8
-
-          // Cancel Button
-          Rectangle {
-            Layout.preferredWidth: 80
-            Layout.preferredHeight: 32
-            radius: 10
-            color: cancelHover.hovered ? Style.surfaceHover : Style.surfaceVariant
-
-            HoverHandler { id: cancelHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: root.showEventCreatorModal = false }
-
-            Text {
-              anchors.centerIn: parent
-              text: "İptal"
-              color: Style.textSecondary
-              font.pixelSize: 11
-              font.weight: Font.Medium
-            }
-          }
-
-          // Save / Add Button
-          Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 32
-            radius: 10
-            color: saveHover.hovered ? Style.accentHover : Style.accent
-
-            HoverHandler { id: saveHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler {
-              onTapped: {
-                let title = root.newEventTitle.trim()
-                if (title.length > 0 && root.ipc) {
-                  root.ipc.addCalendarEvent(title, root.selectedDateStr, root.newEventTime, root.newEventReminderMin)
-                }
-                root.showEventCreatorModal = false
-              }
-            }
-
-            Text {
-              anchors.centerIn: parent
-              text: "Etkinliği Kaydet"
-              color: "#ffffff"
-              font.pixelSize: 11
-              font.weight: Font.DemiBold
-            }
-          }
+      onModeChangedRequested: mode => {
+        root.rightMode = mode
+        if (mode === "HOLIDAYS" && root.ipc) {
+          root.ipc.requestHolidays(root.viewYear)
         }
       }
+      onJumpToDateRequested: dateStr => {
+        root.navigateToDate(dateStr, true)
+      }
+      onOpenNewEventRequested: root.openNewEvent(root.selectedDateStr)
+      onOpenEditEventRequested: evt => root.openEditEvent(evt)
+      onCloseEditorRequested: root.closeEditor()
     }
   }
 }

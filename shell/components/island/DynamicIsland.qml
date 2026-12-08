@@ -830,6 +830,9 @@ Item {
         if (expandedActiveTab === "CLOCK") {
           return Math.max(520, Config.isNotch ? Config.notchExpandedWidth : Config.islandExpandedWidth)
         }
+        if (expandedActiveTab === "CALENDAR") {
+          return Math.max(568, Config.isNotch ? Config.notchExpandedWidth : Config.islandExpandedWidth)
+        }
         if (expandedActiveTab === "LAUNCHER") {
           return 520
         }
@@ -855,6 +858,9 @@ Item {
         }
         if (expandedActiveTab === "CLOCK") {
           return Math.max(356, Config.isNotch ? Config.notchExpandedHeight : Config.islandExpandedHeight)
+        }
+        if (expandedActiveTab === "CALENDAR") {
+          return Math.max(372, Config.isNotch ? Config.notchExpandedHeight : Config.islandExpandedHeight)
         }
         if (expandedActiveTab === "LAUNCHER") {
           return 440
