@@ -892,6 +892,8 @@ cmd_help() {
   echo -e "  ${C_CYAN}lock${C_RESET} | ${C_CYAN}lockscreen${C_RESET}                ogsShell yerel kilit ekranı ile oturumu kilitler"
   echo -e "  ${C_CYAN}toggle_themes${C_RESET} | ${C_CYAN}themes${C_RESET} | ${C_CYAN}theme${C_RESET}     Tema seçici panelini açar/kapatır"
   echo -e "  ${C_CYAN}toggle_weather${C_RESET} | ${C_CYAN}weather${C_RESET} [refresh] Hava Durumu uygulamasını açar/kapatır (veya yeniler)"
+  echo -e "  ${C_CYAN}color${C_RESET} [hex|rgb|hsl|oklch|history] hyprpicker ile ekrandan renk seçer (veya geçmiş panelini açar)"
+  echo -e "  ${C_CYAN}colors${C_RESET} | ${C_CYAN}toggle_color_picker${C_RESET}     Renk Seçici geçmiş & favoriler panelini açar/kapatır"
   echo -e "  ${C_CYAN}toggle_dnd${C_RESET} | ${C_CYAN}dnd${C_RESET}                       Rahatsız Etme modunu (DND) açar/kapatır"
   echo -e "  ${C_CYAN}switch_layout${C_RESET}                    Klavye dilini bir sonrakine geçirir"
   echo -e "  ${C_CYAN}next_wallpaper${C_RESET}                   Aktif temanın sıradaki duvar kağıdına geçer"
@@ -943,6 +945,8 @@ if [ -z "${ACTION}" ]; then
     toggle_power_menu.sh) ACTION="toggle_power_menu" ;;
     toggle_themes.sh) ACTION="toggle_themes" ;;
     toggle_weather.sh|weather.sh) ACTION="toggle_weather" ;;
+    color.sh|color_picker.sh) ACTION="color" ;;
+    toggle_color_picker.sh|colors.sh) ACTION="colors" ;;
     toggle_wifi.sh) ACTION="toggle_wifi" ;;
     preview_starship.sh) ACTION="preview_starship" ;;
     open_shell_app.sh) ACTION="open_app" ;;
@@ -1039,6 +1043,23 @@ case "${ACTION}" in
     else
       send_ipc_action "toggle_weather" "{}"
     fi
+    ;;
+  color|pick_color|color_picker)
+    case "${ARGS[0]:-}" in
+      history|panel|view|--history|--panel)
+        send_ipc_action "toggle_color_picker" "{}"
+        ;;
+      hex|rgb|hsl|oklch|HEX|RGB|HSL|OKLCH)
+        FMT_LOWER="$(echo "${ARGS[0]}" | tr '[:upper:]' '[:lower:]')"
+        send_ipc_action "pick_color" "{\"format\":\"${FMT_LOWER}\"}"
+        ;;
+      *)
+        send_ipc_action "pick_color" "{}"
+        ;;
+    esac
+    ;;
+  colors|toggle_color_picker|color_history)
+    send_ipc_action "toggle_color_picker" "{}"
     ;;
   toggle_wifi|wifi)
     send_ipc_action "toggle_wifi_view" "{}"

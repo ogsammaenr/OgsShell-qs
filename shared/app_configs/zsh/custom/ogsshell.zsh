@@ -62,6 +62,9 @@ _ogsshell() {
     'themes:Tema seçici panelini açar/kapatır'
     'toggle_weather:Hava Durumu uygulamasını açar/kapatır'
     'weather:Hava Durumu uygulamasını açar/kapatır'
+    'color:hyprpicker ile ekrandan renk seçer (hex|rgb|hsl|oklch|history)'
+    'colors:Renk Seçici geçmiş ve favoriler panelini açar/kapatır'
+    'toggle_color_picker:Renk Seçici geçmiş ve favoriler panelini açar/kapatır'
     'theme:Tema seçici panelini açar/kapatır'
     'toggle_dnd:Rahatsız Etme modunu (DND) açar/kapatır'
     'dnd:Rahatsız Etme modunu (DND) açar/kapatır'
@@ -155,6 +158,7 @@ _ogsshell() {
           apps=(
             'themes:Tema Galerisi'
             'weather:Hava Durumu Uygulaması'
+            'color_picker:Renk Seçici Stüdyo & Geçmiş'
             'notifications:Bildirim Merkezi'
             'control_center:Kontrol Merkezi'
             'power:Güç ve Oturum Menüsü'
@@ -180,6 +184,17 @@ _ogsshell() {
             'get:Mevcut ses düzeyini ve aktif sınırı göster'
           )
           _describe -t vol_args 'Ses komutu' vol_args
+          ;;
+        color|pick_color|color_picker)
+          local -a color_args
+          color_args=(
+            'hex:HEX formatında kopyalayarak renk seç'
+            'rgb:RGB formatında kopyalayarak renk seç'
+            'hsl:HSL formatında kopyalayarak renk seç'
+            'oklch:OKLCH formatında kopyalayarak renk seç'
+            'history:Renk Seçici geçmiş ve favoriler panelini aç/kapat'
+          )
+          _describe -t color_args 'Renk seçici seçeneği' color_args
           ;;
       esac
       ;;
