@@ -12,6 +12,7 @@ import (
 	"ogsShell/core/services/calendar"
 	"ogsShell/core/services/capture"
 	"ogsShell/core/services/clipboard"
+	"ogsShell/core/services/colorpicker"
 	"ogsShell/core/services/currency"
 	"ogsShell/core/services/hyprland"
 	"ogsShell/core/services/keyring"
@@ -367,6 +368,30 @@ func main() {
 		})
 		wMgr.Start(ctx)
 		log.Info("Hava durumu servisi başarıyla başlatıldı")
+	}
+
+	// Renk Seçici (Color Picker / hyprpicker) servisini başlat
+	var colorPickerMgr colorpicker.ColorPickerManager
+	cpMgr, err := colorpicker.NewDefaultColorPickerManager()
+	if err != nil {
+		log.Error("Renk seçici servisi başlatılamadı", "err", err)
+	} else {
+		colorPickerMgr = cpMgr
+		cpMgr.SetUpdateCallback(func(state colorpicker.ColorPickerState) {
+			payloadBytes, _ := json.Marshal(state)
+			_ = server.Broadcast(ipc.Event{
+				Type:    "color_history_update",
+				Payload: payloadBytes,
+			})
+		})
+		cpMgr.SetPickedCallback(func(payload colorpicker.ColorPickedPayload) {
+			payloadBytes, _ := json.Marshal(payload)
+			_ = server.Broadcast(ipc.Event{
+				Type:    "color_picked",
+				Payload: payloadBytes,
+			})
+		})
+		log.Info("Renk seçici servisi başarıyla başlatıldı")
 	}
 
 	// Ekran Yakalama, OCR ve Kayıt servisini başlat
@@ -1490,7 +1515,8 @@ func main() {
 			"toggle_bluetooth_view", "open_bluetooth",
 			"toggle_audio_mixer", "open_audio_mixer",
 			"toggle_mixer", "open_mixer",
-			"toggle_weather", "open_weather":
+			"toggle_weather", "open_weather",
+			"toggle_color_picker", "open_color_picker":
 			log.Info("Uygulama kısayol aksiyonu alındı", "action", action.Name)
 			payloadBytes := action.Args
 			if len(payloadBytes) == 0 {
@@ -1701,6 +1727,102 @@ func main() {
 				return fmt.Errorf("hava durumu servisi devrede değil")
 			}
 			return weatherMgr.ReloadConfig()
+
+		case "pick_color":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			var p colorpicker.PickColorPayload
+			if len(action.Args) > 0 {
+				_ = json.Unmarshal(action.Args, &p)
+			}
+			go func() {
+				if _, err := colorPickerMgr.PickColor(p.Format); err != nil {
+					log.Warn("Renk seçimi hatası", "err", err)
+				}
+			}()
+			return nil
+
+		case "get_color_history":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			st := colorPickerMgr.GetState()
+			payloadBytes, _ := json.Marshal(st)
+			return server.Broadcast(ipc.Event{
+				Type:    "color_history_update",
+				Payload: payloadBytes,
+			})
+
+		case "copy_color":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			var p colorpicker.CopyColorPayload
+			if len(action.Args) > 0 {
+				if err := json.Unmarshal(action.Args, &p); err != nil {
+					return fmt.Errorf("geçersiz copy_color payload: %w", err)
+				}
+			}
+			if _, err := colorPickerMgr.CopyColor(p); err != nil {
+				return err
+			}
+			return nil
+
+		case "toggle_favorite_color":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			var p colorpicker.ToggleFavoritePayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("geçersiz toggle_favorite_color payload: %w", err)
+			}
+			if _, err := colorPickerMgr.ToggleFavorite(p.Hex); err != nil {
+				return err
+			}
+			return nil
+
+		case "delete_color_item":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			var p colorpicker.DeleteColorPayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("geçersiz delete_color_item payload: %w", err)
+			}
+			if _, err := colorPickerMgr.DeleteColor(p.Hex, p.FromFavorites); err != nil {
+				return err
+			}
+			return nil
+
+		case "clear_color_history":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			if _, err := colorPickerMgr.ClearHistory(); err != nil {
+				return err
+			}
+			return nil
+
+		case "set_color_format":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			var p colorpicker.SetFormatPayload
+			if err := json.Unmarshal(action.Args, &p); err != nil {
+				return fmt.Errorf("geçersiz set_color_format payload: %w", err)
+			}
+			if _, err := colorPickerMgr.SetFormat(p.Format); err != nil {
+				return err
+			}
+			return nil
+
+		case "reload_color_picker_config":
+			if colorPickerMgr == nil {
+				return fmt.Errorf("renk seçici servisi devrede değil")
+			}
+			colorPickerMgr.ReloadConfig()
+			return nil
 
 		case "freeze_screen":
 			if captureMgr == nil {
