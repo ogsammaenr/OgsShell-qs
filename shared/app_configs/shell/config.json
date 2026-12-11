@@ -1,6 +1,6 @@
 {
   "form_factor": "notch",
-  "theme": "monochrome",
+  "theme": "nord",
   "show_pinned_system_metrics": true,
   "focus_mode": false,
   "typography": {
@@ -117,6 +117,14 @@
     "sync_interval_min": 60,
     "alerts_enabled": true
   },
+  "color_picker": {
+    "default_format": "hex",
+    "lowercase_hex": false,
+    "zoom_scale": 5,
+    "lens_radius": 100,
+    "render_inactive": true,
+    "max_history": 30
+  },
   "lockscreen": {
     "blur_radius": 64,
     "dim_opacity": 0.46,
@@ -142,7 +150,7 @@
     "show_status_card": true,
     "show_subtitles": true,
     "remember_last_page": true,
-    "last_page": "appearance",
+    "last_page": "network",
     "window_rules_apply_mode": "auto"
   },
   "control_center": {

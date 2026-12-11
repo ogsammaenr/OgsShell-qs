@@ -385,6 +385,173 @@ Flickable {
       }
     }
 
+    // 2.6. Color Picker (hyprpicker)
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: 8
+
+      SettingsSectionHeader {
+        titleText: "Renk Seçici (hyprpicker)"
+      }
+
+      SettingsCard {
+        SettingsRow {
+          iconText: "󰈊"
+          iconColor: Style.accent
+          title: "Varsayılan Kopyalama Formatı"
+          subtitle: "Ekrandan renk seçildiğinde panoya kopyalanacak varsayılan renk kodu formatı."
+          showDivider: true
+
+          RowLayout {
+            spacing: 4
+
+            Repeater {
+              model: [
+                { id: "hex",   label: "HEX" },
+                { id: "rgb",   label: "RGB" },
+                { id: "hsl",   label: "HSL" },
+                { id: "oklch", label: "OKLCH" }
+              ]
+              delegate: Rectangle {
+                required property var modelData
+                readonly property bool isSel: Config.colorPickerDefaultFormat === modelData.id
+                width: 54
+                height: 26
+                radius: 6
+                color: isSel ? Qt.alpha(Style.accent, 0.16) : (cpFmtMouse.containsMouse ? Style.surfaceHover : Style.appBackground)
+                border.color: isSel ? Style.accent : Style.appBorder
+                border.width: 1
+
+                Text {
+                  anchors.centerIn: parent
+                  text: modelData.label
+                  font.family: Style.fontDisplay; font.pixelSize: 11; font.weight: isSel ? Font.DemiBold : Font.Normal
+                  color: isSel ? Style.accent : Style.textSecondary
+                }
+
+                MouseArea {
+                  id: cpFmtMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    Config.saveConfig({ "color_picker": { "default_format": modelData.id } })
+                    if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+                    root.notifyToast("Varsayılan renk formatı: " + modelData.label, false)
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        SettingsRow {
+          iconText: "󰬴"
+          title: "Küçük Harf HEX Kodları"
+          subtitle: "Açıkken #a7c080, kapalıyken #A7C080 biçiminde kopyalar ve listeler."
+          showDivider: true
+
+          SettingsToggle {
+            checked: Config.colorPickerLowercaseHex
+            onToggled: val => {
+              Config.saveConfig({ "color_picker": { "lowercase_hex": val } })
+              if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+              root.notifyToast(val ? "HEX kodları küçük harf oldu" : "HEX kodları büyük harf oldu", false)
+            }
+          }
+        }
+
+        SettingsSliderRow {
+          iconText: "󰍉"
+          title: "Büyüteç Yakınlaştırma Ölçeği"
+          subtitle: "hyprpicker piksel büyütecinin yakınlaştırma katsayısı (-s 1–10)."
+          value: Config.colorPickerZoomScale
+          minValue: 1
+          maxValue: 10
+          step: 1
+          unit: "×"
+          showDivider: true
+          onValueModified: val => {
+            Config.saveConfig({ "color_picker": { "zoom_scale": Math.round(val) } })
+            if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+          }
+        }
+
+        SettingsSliderRow {
+          iconText: "󰞌"
+          title: "Büyüteç Lens Yarıçapı"
+          subtitle: "hyprpicker dairesel büyütecinin piksel cinsinden yarıçapı (-u 40–240)."
+          value: Config.colorPickerLensRadius
+          minValue: 40
+          maxValue: 240
+          step: 10
+          unit: "px"
+          showDivider: true
+          onValueModified: val => {
+            Config.saveConfig({ "color_picker": { "lens_radius": Math.round(val) } })
+            if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+          }
+        }
+
+        SettingsRow {
+          iconText: "󰍹"
+          title: "Pasif Monitörleri Dondur (-r)"
+          subtitle: "Çoklu monitör kurulumlarında odak dışı ekranlarda da renk seçimini dondurarak etkinleştirir."
+          showDivider: true
+
+          SettingsToggle {
+            checked: Config.colorPickerRenderInactive
+            onToggled: val => {
+              Config.saveConfig({ "color_picker": { "render_inactive": val } })
+              if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+              root.notifyToast(val ? "Pasif monitörler dondurulacak" : "Yalnızca aktif monitör dondurulacak", false)
+            }
+          }
+        }
+
+        SettingsSliderRow {
+          iconText: "󰋚"
+          title: "Maksimum Renk Geçmişi Limiti"
+          subtitle: "Kaydedilecek son seçilen renk sayısı (favori renkler asla silinmez)."
+          value: Config.colorPickerMaxHistory
+          minValue: 10
+          maxValue: 100
+          step: 5
+          unit: "renk"
+          showDivider: true
+          onValueModified: val => {
+            Config.saveConfig({ "color_picker": { "max_history": Math.round(val) } })
+            if (root.ipc) root.ipc.sendAction("reload_color_picker_config", {})
+          }
+        }
+
+        SettingsRow {
+          iconText: "󰏘"
+          title: "Hızlı Test & Geçmiş Paneli"
+          subtitle: "Renk seçiciyi hemen deneyin veya Dynamic Island'da renk geçmişini açın."
+          showDivider: false
+
+          RowLayout {
+            spacing: 6
+
+            SettingsButton {
+              text: "Geçmişi Aç"
+              iconText: "󰋚"
+              onClicked: {
+                if (root.ipc) root.ipc.sendAction("toggle_color_picker", {})
+              }
+            }
+
+            SettingsButton {
+              text: "Renk Seç"
+              iconText: "󰈊"
+              isAccent: true
+              onClicked: {
+                if (root.ipc) root.ipc.sendAction("pick_color", {})
+              }
+            }
+          }
+        }
+      }
+    }
+
     // 3. System Overview & Quick Actions
     ColumnLayout {
       Layout.fillWidth: true

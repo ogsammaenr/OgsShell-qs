@@ -154,6 +154,15 @@ Item {
     "alerts_enabled": false
   })
 
+  property var colorPicker: ({
+    "default_format": "hex",
+    "lowercase_hex": false,
+    "zoom_scale": 5,
+    "lens_radius": 100,
+    "render_inactive": true,
+    "max_history": 30
+  })
+
   property var lockscreen: ({
     "blur_radius": 64,
     "dim_opacity": 0.46,
@@ -370,6 +379,16 @@ Item {
   readonly property string weatherWindUnit: (weather && weather.wind_unit) ? weather.wind_unit : "kmh"
   readonly property int weatherSyncIntervalMin: (weather && weather.sync_interval_min !== undefined) ? weather.sync_interval_min : 30
   readonly property bool weatherAlertsEnabled: (weather && weather.alerts_enabled !== undefined) ? weather.alerts_enabled : false
+
+  // =========================================================================
+  // First-Class Typed Reactive Color Picker (hyprpicker) Accessors
+  // =========================================================================
+  readonly property string colorPickerDefaultFormat: (colorPicker && colorPicker.default_format) ? colorPicker.default_format : "hex"
+  readonly property bool colorPickerLowercaseHex: (colorPicker && colorPicker.lowercase_hex !== undefined) ? colorPicker.lowercase_hex : false
+  readonly property int colorPickerZoomScale: (colorPicker && colorPicker.zoom_scale !== undefined) ? Math.max(1, Math.min(10, Number(colorPicker.zoom_scale))) : 5
+  readonly property int colorPickerLensRadius: (colorPicker && colorPicker.lens_radius !== undefined) ? Math.max(40, Math.min(240, Number(colorPicker.lens_radius))) : 100
+  readonly property bool colorPickerRenderInactive: (colorPicker && colorPicker.render_inactive !== undefined) ? colorPicker.render_inactive : true
+  readonly property int colorPickerMaxHistory: (colorPicker && colorPicker.max_history !== undefined) ? Math.max(10, Math.min(100, Number(colorPicker.max_history))) : 30
 
   // =========================================================================
   // First-Class Typed Reactive Lock Screen Accessors
@@ -665,6 +684,7 @@ Item {
     if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
     if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
     if (cfg.weather) root.weather = Object.assign({}, root.weather, cfg.weather)
+    if (cfg.color_picker) root.colorPicker = Object.assign({}, root.colorPicker, cfg.color_picker)
     if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
     if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
     if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
@@ -691,6 +711,7 @@ Item {
       "shadows": root.shadows,
       "currency": root.currency,
       "weather": root.weather,
+      "color_picker": root.colorPicker,
       "lockscreen": root.lockscreen,
       "settings_app": root.settingsApp,
       "control_center": root.controlCenter,
@@ -928,6 +949,7 @@ Item {
       if (cfg.shadows) root.shadows = Object.assign({}, root.shadows, cfg.shadows)
       if (cfg.currency) root.currency = Object.assign({}, root.currency, cfg.currency)
       if (cfg.weather) root.weather = Object.assign({}, root.weather, cfg.weather)
+      if (cfg.color_picker) root.colorPicker = Object.assign({}, root.colorPicker, cfg.color_picker)
       if (cfg.lockscreen) root.lockscreen = Object.assign({}, root.lockscreen, cfg.lockscreen)
       if (cfg.settings_app) root.settingsApp = Object.assign({}, root.settingsApp, cfg.settings_app)
       if (cfg.control_center) root.controlCenter = CCCatalog.sanitizeConfig(Object.assign({}, root.controlCenter, cfg.control_center))
