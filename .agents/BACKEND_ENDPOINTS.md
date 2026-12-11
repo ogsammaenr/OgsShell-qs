@@ -117,6 +117,14 @@ Bu doküman, `ogsShell-qs` Go daemon arka plan servisi (`core/`) ile Quickshell 
 | **Hava Durumu** | `remove_weather_city` | `{"id": "..."}` | `weather_update` | Belirtilen şehri kayıtlı listeden siler (en az 1 şehir korunur) |
 | **Hava Durumu** | `detect_weather_location` | `{}` | `weather_update` | IP tabanlı konum tespiti yapar (başarısız olursa İzmir fallback) |
 | **Hava Durumu** | `reload_weather_config` | `{}` | `weather_update` *(birim değişirse)* | `config.json` içindeki `weather` yenileme aralığı ve birim ayarlarını yeniden yükler |
+| **Renk Seçici** | `pick_color` | `{"format": "hex/rgb/hsl/oklch"}` *(opsiyonel)* | `color_picked` + `color_history_update` | `hyprpicker` başlatır, rengi seçili formatta panoya kopyalar ve geçmişe kaydeder |
+| **Renk Seçici** | `get_color_history` | `{}` | `color_history_update` | Kayıtlı renk geçmişini, favorileri, aktif formatı ve `hyprpicker` ayarlarını döner |
+| **Renk Seçici** | `copy_color` | `{"hex": "#...", "format": "..."}` veya `{"value": "..."}` | `{}` | Belirtilen rengi (veya tonu) istenen formatta `wl-copy` ile panoya kopyalar |
+| **Renk Seçici** | `toggle_favorite_color` | `{"hex": "#A7C080"}` | `color_history_update` | Rengi kalıcı favoriler listesine ekler veya çıkarır |
+| **Renk Seçici** | `delete_color_item` | `{"hex": "#A7C080", "from_favorites": false}` | `color_history_update` | Rengi geçmişten (veya favorilerden) siler |
+| **Renk Seçici** | `clear_color_history` | `{}` | `color_history_update` | Tüm renk geçmişini temizler (favoriler korunur) |
+| **Renk Seçici** | `set_color_format` | `{"format": "hex/rgb/hsl/oklch"}` | `color_history_update` | Varsayılan aktif kopyalama formatını günceller ve kaydeder |
+| **Renk Seçici** | `reload_color_picker_config` | `{}` | `color_history_update` | `config.json` içindeki `color_picker` ayarlarını (`zoom_scale`, `lens_radius`, `lowercase_hex` vb.) yeniler |
 | **Yakalama / OCR** | `freeze_screen` | `{}` | `screen_frozen` | Snipping overlay için tam ekran dondurma karesi hazırlar |
 | **Yakalama / OCR** | `capture_screenshot` | `{"geometry": "x,y wxh"}` *(opsiyonel)* | `screenshot_captured` | Ekran görüntüsü alır, diske kaydeder ve panoya kopyalar |
 | **Yakalama / OCR** | `capture_ocr` | `{"geometry": "x,y wxh"}` *(opsiyonel)* | `ocr_completed` | Seçili bölgedeki metni tanır (Tesseract tur+eng), panoya kopyalar ve adaya iletir |
@@ -140,6 +148,7 @@ Bu doküman, `ogsShell-qs` Go daemon arka plan servisi (`core/`) ile Quickshell 
 | **Kısayollar** | `toggle_bluetooth_view` / `open_bluetooth` | `{}` | `toggle_bluetooth_view` | Bluetooth ayarları panelini açar/kapatır |
 | **Kısayollar** | `toggle_audio_mixer` / `open_audio_mixer` | `{}` | `toggle_audio_mixer` | Ses karıştırıcısı (uygulama sesleri ve çıkış aygıtları) panelini açar/kapatır |
 | **Kısayollar** | `toggle_weather` / `open_weather` | `{}` | `toggle_weather` | Hava Durumu alt uygulamasını (`WeatherView`) açar/kapatır |
+| **Kısayollar** | `toggle_color_picker` / `open_color_picker` | `{}` | `toggle_color_picker` | Renk Seçici stüdyo & geçmiş alt uygulamasını (`ColorPickerView`) açar/kapatır |
 | **Kısayollar** | `toggle_bottom_notch` / `toggle_app` | `{"app": "bottom_notch"}` | `toggle_app` | Ters Çentik (Inverted Bottom Notch) ve komut paletini açar/kapatır |
 | **Keyring** | `keyring_submit_response` | `{"id": "...", "password": "...", "remember": true}` | `keyring_prompt_dismissed` | Anahtarlık kilit açma parolasını C ajanına iletir |
 | **Keyring** | `keyring_confirm_response`| `{"id": "...", "confirmed": true, "remember": true}` | `keyring_prompt_dismissed` | Onay/izin istemi sonucunu C ajanına iletir |
@@ -211,6 +220,8 @@ Bu doküman, `ogsShell-qs` Go daemon arka plan servisi (`core/`) ile Quickshell 
 | `currency_rates_update` | Periyodik veya anlık kur güncellemesinde | `CurrencyRates` | Güncel döviz ve kripto para oranları tablosu |
 | `weather_update` | Başlangıçta, periyodik (varsayılan 30 dk) veya manuel yenilemede | `WeatherState` | Aktif şehir, kayıtlı şehirler, anlık, 24 saatlik ve 7 günlük hava durumu |
 | `weather_city_search_results` | `search_weather_cities` RPC komutuna yanıt | `CitySearchResultPayload` | Open-Meteo Geocoding şehir arama sonuçları |
+| `color_picked` | `hyprpicker` ile renk seçildiğinde | `ColorPickedPayload` | Seçilen renk (`hex`/`rgb`/`hsl`/`oklch`), kopyalanan birincil ve ikincil değerler |
+| `color_history_update` | Başlangıçta, renk seçiminde, favori/silme/format/config değişiminde | `ColorPickerState` | Aktif format, `is_picking`, `config`, renk geçmişi ve favoriler listesi |
 | `screen_frozen` | `freeze_screen` RPC komutuna yanıt | `FreezeResult` | Tam ekran donmuş görselin dosya yolu ve zaman damgası |
 | `screenshot_captured` | `capture_screenshot` RPC komutuna yanıt | `CaptureResult` | Ekran görüntüsü yolu, geometri, pano kopyalama ve başarı durumu |
 | `ocr_completed` | `capture_ocr` RPC komutuna yanıt | `OCRResult` | Tanınan tam metin, HUD özeti, karakter sayısı ve kopyalama durumu |

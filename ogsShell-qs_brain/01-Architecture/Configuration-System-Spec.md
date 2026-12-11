@@ -207,6 +207,17 @@ The configuration system continuously watches both locations using a real-time e
         "alerts_enabled": { "type": "bool", "default": false, "description": "Opt-in smart incoming rain/snow/storm Dynamic Island notifications (3h cooldown, respects DND)" }
       }
     },
+    "color_picker": {
+      "type": "object",
+      "properties": {
+        "default_format": { "type": "string", "enum": ["hex", "rgb", "hsl", "oklch"], "default": "hex", "description": "Default clipboard format when picking a color via hyprpicker" },
+        "lowercase_hex": { "type": "bool", "default": false, "description": "Formats HEX strings in lowercase (#a7c080) instead of uppercase (#A7C080)" },
+        "zoom_scale": { "type": "integer", "default": 5, "description": "hyprpicker zoom lens magnification scale (-s, 1 - 10)" },
+        "lens_radius": { "type": "integer", "default": 100, "description": "hyprpicker circular lens radius in pixels (-u, 40 - 240)" },
+        "render_inactive": { "type": "bool", "default": true, "description": "Freeze inactive monitors during multi-monitor picking (-r)" },
+        "max_history": { "type": "integer", "default": 30, "description": "Maximum non-favorite color history entries retained in color_history.json (10 - 100)" }
+      }
+    },
     "lockscreen": {
       "type": "object",
       "properties": {
