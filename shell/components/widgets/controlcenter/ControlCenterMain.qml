@@ -168,6 +168,19 @@ Item {
   readonly property string weatherLowText: (weatherHasData && weatherData.current) ? (Math.round(Number(weatherData.current.temp_min)) + "°") : "--°"
   readonly property string weatherHumidityText: (weatherHasData && weatherData.current) ? ("Nem %" + weatherData.current.humidity) : "Nem --"
 
+  // Live Color Picker State (from Go daemon ipc.colorPickerState)
+  signal pickColorRequested(string formatOverride)
+  readonly property var colorPickerData: (ipc && ipc.colorPickerState) ? ipc.colorPickerState : null
+  readonly property var colorPickerLastEntry: {
+    if (ipc && ipc.lastPickedColor && ipc.lastPickedColor.hex) return ipc.lastPickedColor
+    if (colorPickerData && Array.isArray(colorPickerData.history) && colorPickerData.history.length > 0) return colorPickerData.history[0]
+    if (colorPickerData && Array.isArray(colorPickerData.favorites) && colorPickerData.favorites.length > 0) return colorPickerData.favorites[0]
+    return null
+  }
+  readonly property string lastPickedColorHex: (colorPickerLastEntry && colorPickerLastEntry.hex) ? colorPickerLastEntry.hex : ""
+  readonly property int colorHistoryCount: (colorPickerData && Array.isArray(colorPickerData.history)) ? colorPickerData.history.length : 0
+  readonly property bool isColorPicking: !!(ipc && ipc.isColorPicking)
+
   // MPRIS Media State
   readonly property var activeMediaPlayer: {
     if (!Mpris || !Mpris.players || !Mpris.players.values || Mpris.players.values.length === 0) return null
@@ -424,6 +437,10 @@ Item {
     let m = mode || "SS"
     if (ipc) ipc.freezeScreen(m)
     else SnippingService.open(m)
+  }
+
+  function startColorPick(formatOverride) {
+    root.pickColorRequested(formatOverride || "")
   }
 
   function toggleRecording() {

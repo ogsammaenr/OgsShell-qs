@@ -176,6 +176,15 @@ var WIDGETS = [
     minW: 2, maxW: 6, minH: 1, maxH: 2, defaultW: 3, defaultH: 1
   },
   {
+    id: "color_picker",
+    name: "Renk Seçici",
+    shortName: "Renk",
+    icon: "󰈊",
+    category: "Medya & Araçlar",
+    description: "Sol tık renk geçmişi & stüdyo · Sağ tık hyprpicker ile ekrandan seç",
+    minW: 1, maxW: 3, minH: 1, maxH: 2, defaultW: 1, defaultH: 1
+  },
+  {
     id: "currency",
     name: "Canlı Kur",
     shortName: "Kurlar",

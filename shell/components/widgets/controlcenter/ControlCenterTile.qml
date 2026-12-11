@@ -2771,6 +2771,195 @@ Item {
   }
 
   // =========================================================================
+  // 15.5. COLOR PICKER WIDGET (Left: Studio/History · Right: Launch hyprpicker)
+  // =========================================================================
+  Loader {
+    anchors.fill: parent
+    active: root.widgetId === "color_picker"
+    sourceComponent: Rectangle {
+      id: cpBox
+      readonly property bool hasLastColor: !!(ctrl.lastPickedColorHex && ctrl.lastPickedColorHex.length > 0)
+      readonly property color swatchCol: hasLastColor ? ctrl.lastPickedColorHex : Style.accent
+
+      radius: root.effectiveRadius
+      color: cpMouse.containsMouse ? Style.surfaceHover : (root.isSwiss ? "transparent" : Style.surface)
+      border.color: cpMouse.containsMouse
+        ? Qt.rgba(cpBox.swatchCol.r, cpBox.swatchCol.g, cpBox.swatchCol.b, 0.50)
+        : Style.borderSubtle
+      border.width: 1
+      clip: true
+      Behavior on color { ColorAnimation { duration: 140 } }
+
+      // Subtle tint wash derived from last picked color
+      Rectangle {
+        visible: !root.isSwiss && cpBox.hasLastColor
+        anchors.fill: parent
+        radius: root.effectiveRadius
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0.0; color: Qt.rgba(cpBox.swatchCol.r, cpBox.swatchCol.g, cpBox.swatchCol.b, 0.20) }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+      }
+
+      // 1x1 Compact Layout
+      Column {
+        visible: root.isCompact
+        anchors.centerIn: parent
+        spacing: 2
+
+        Item {
+          width: 24
+          height: 22
+          anchors.horizontalCenter: parent.horizontalCenter
+
+          Text {
+            anchors.centerIn: parent
+            text: "󰈊"
+            font.pixelSize: 17
+            color: cpBox.swatchCol
+          }
+
+          Rectangle {
+            visible: cpBox.hasLastColor
+            anchors.top: parent.top
+            anchors.right: parent.right
+            width: 8
+            height: 8
+            radius: 4
+            color: cpBox.swatchCol
+            border.color: "#FFFFFF"
+            border.width: 1
+          }
+        }
+
+        Text {
+          visible: cpBox.height >= 44
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: cpBox.hasLastColor && cpBox.width >= 66 ? ctrl.lastPickedColorHex : "Renk"
+          font.family: Style.fontDisplay
+          font.pixelSize: 9
+          font.weight: Font.DemiBold
+          color: Style.textSecondary
+        }
+      }
+
+      // Wide (w >= 2, h == 1) Layout
+      RowLayout {
+        visible: !root.isCompact && !root.isTall
+        anchors.fill: parent
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        spacing: 9
+
+        Rectangle {
+          Layout.preferredWidth: 30
+          Layout.preferredHeight: 30
+          radius: 9
+          color: cpBox.hasLastColor ? cpBox.swatchCol : Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16)
+          border.color: cpBox.hasLastColor ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.35)
+          border.width: 1
+
+          Text {
+            anchors.centerIn: parent
+            text: "󰈊"
+            font.pixelSize: 14
+            color: cpBox.hasLastColor ? "#FFFFFF" : Style.accent
+            style: cpBox.hasLastColor ? Text.Outline : Text.Normal
+            styleColor: Qt.rgba(0, 0, 0, 0.45)
+          }
+        }
+
+        ColumnLayout {
+          Layout.fillWidth: true
+          spacing: 1
+
+          Text {
+            Layout.fillWidth: true
+            text: cpBox.hasLastColor ? ctrl.lastPickedColorHex : "Renk Seçici"
+            font.family: Style.fontDisplay
+            font.pixelSize: 12
+            font.weight: Font.Bold
+            color: Style.textPrimary
+            elide: Text.ElideRight
+          }
+          Text {
+            Layout.fillWidth: true
+            text: ctrl.colorHistoryCount > 0 ? (ctrl.colorHistoryCount + " renk · Sağ tık: Seç") : "Sol: Stüdyo · Sağ: Seç"
+            font.family: Style.fontText
+            font.pixelSize: 9
+            color: Style.textMuted
+            elide: Text.ElideRight
+          }
+        }
+      }
+
+      // Tall (h >= 2) Layout
+      ColumnLayout {
+        visible: root.isTall
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 6
+
+        RowLayout {
+          Layout.fillWidth: true
+          Rectangle {
+            Layout.preferredWidth: 28
+            Layout.preferredHeight: 28
+            radius: 9
+            color: cpBox.hasLastColor ? cpBox.swatchCol : Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16)
+            border.color: Qt.rgba(1, 1, 1, 0.24)
+            border.width: 1
+
+            Text {
+              anchors.centerIn: parent
+              text: "󰈊"
+              font.pixelSize: 14
+              color: cpBox.hasLastColor ? "#FFFFFF" : Style.accent
+            }
+          }
+          Item { Layout.fillWidth: true }
+        }
+
+        Item { Layout.fillHeight: true }
+
+        Text {
+          Layout.fillWidth: true
+          text: cpBox.hasLastColor ? ctrl.lastPickedColorHex : "Renk Seçici"
+          font.family: Style.fontDisplay
+          font.pixelSize: 12
+          font.weight: Font.Bold
+          color: Style.textPrimary
+          elide: Text.ElideRight
+        }
+        Text {
+          Layout.fillWidth: true
+          text: "Sağ tık: Seç"
+          font.family: Style.fontText
+          font.pixelSize: 9
+          color: Style.textMuted
+          elide: Text.ElideRight
+        }
+      }
+
+      MouseArea {
+        id: cpMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.PointingHandCursor
+        onClicked: mouse => {
+          if (mouse.button === Qt.RightButton) {
+            ctrl.startColorPick("")
+          } else {
+            ctrl.openView("COLOR_PICKER")
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
   // 16. COMPACT ACTION TILES (Keyboard, Mixer, GameMode, Capture, OCR, Record, Settings, Power, Edit)
   // =========================================================================
   Loader {

@@ -99,6 +99,26 @@ Item {
   property string weatherCitySearchQuery: ""
   property string _lastWeatherCfgSig: ""
 
+  // Color Picker (hyprpicker) Subsystem
+  property var colorPickerState: ({
+    "active_format": "hex",
+    "lowercase_hex": false,
+    "is_picking": false,
+    "config": {
+      "default_format": "hex",
+      "lowercase_hex": false,
+      "zoom_scale": 5,
+      "lens_radius": 100,
+      "render_inactive": true,
+      "max_history": 30
+    },
+    "history": [],
+    "favorites": []
+  })
+  property var lastPickedColor: null
+  property bool isColorPicking: false
+  property string _lastColorPickerCfgSig: ""
+
   Connections {
     target: Config
     function onConfigUpdated(cfg) {
@@ -108,6 +128,12 @@ Item {
         root.reloadWeatherConfig();
       }
       root._lastWeatherCfgSig = sig;
+
+      let cpSig = Config.colorPickerDefaultFormat + "|" + Config.colorPickerLowercaseHex + "|" + Config.colorPickerZoomScale + "|" + Config.colorPickerLensRadius + "|" + Config.colorPickerRenderInactive + "|" + Config.colorPickerMaxHistory;
+      if (root._lastColorPickerCfgSig.length > 0 && root._lastColorPickerCfgSig !== cpSig) {
+        root.reloadColorPickerConfig();
+      }
+      root._lastColorPickerCfgSig = cpSig;
     }
   }
 
@@ -141,6 +167,8 @@ Item {
   signal currencyRatesUpdated(var payload)
   signal weatherUpdated(var payload)
   signal weatherCitySearchUpdated(var payload)
+  signal colorPicked(var payload)
+  signal colorHistoryUpdated(var payload)
   signal networkDetailsUpdated(var payload)
   signal wiredConnectionsUpdated(var payload)
   signal cleanupDuplicatesCompleted(var payload)
@@ -756,6 +784,50 @@ Item {
     sendAction("reload_weather_config", {});
   }
 
+  // Color Picker (hyprpicker) Helpers
+  function pickColor(formatOverride) {
+    let args = {};
+    if (formatOverride && formatOverride.length > 0) {
+      args.format = formatOverride;
+    }
+    sendAction("pick_color", args);
+  }
+
+  function requestColorHistory() {
+    sendAction("get_color_history", {});
+  }
+
+  function copyColor(hex, format, rawValue) {
+    let args = {};
+    if (rawValue && rawValue.length > 0) {
+      args.value = rawValue;
+    } else {
+      args.hex = hex || "";
+      if (format && format.length > 0) args.format = format;
+    }
+    sendAction("copy_color", args);
+  }
+
+  function toggleFavoriteColor(hex) {
+    sendAction("toggle_favorite_color", { "hex": hex || "" });
+  }
+
+  function deleteColorItem(hex, fromFavorites) {
+    sendAction("delete_color_item", { "hex": hex || "", "from_favorites": !!fromFavorites });
+  }
+
+  function clearColorHistory() {
+    sendAction("clear_color_history", {});
+  }
+
+  function setColorFormat(format) {
+    sendAction("set_color_format", { "format": format || "hex" });
+  }
+
+  function reloadColorPickerConfig() {
+    sendAction("reload_color_picker_config", {});
+  }
+
   // Screen Capture, OCR & Screen Recording Helpers
   function freezeScreen(mode) {
     sendAction("freeze_screen", { "mode": mode || "SS" });
@@ -815,6 +887,7 @@ Item {
     requestAppsList(50);
     requestCurrencyRates();
     requestWeather();
+    requestColorHistory();
     sendAction("get_active_wifi", {});
     sendAction("scan_wifi", {});
     sendAction("get_active_wifi", {});
@@ -999,6 +1072,22 @@ Item {
           } else if (msg.type === "weather_city_search_results") {
             root.weatherCitySearchResults = (msg.payload && msg.payload.results) ? msg.payload.results : [];
             root.weatherCitySearchUpdated(msg.payload);
+          } else if (msg.type === "color_history_update") {
+            if (msg.payload) {
+              root.colorPickerState = msg.payload;
+              root.isColorPicking = !!msg.payload.is_picking;
+              if (msg.payload.history && msg.payload.history.length > 0) {
+                root.lastPickedColor = msg.payload.history[0];
+              }
+              root.colorHistoryUpdated(msg.payload);
+            }
+          } else if (msg.type === "color_picked") {
+            if (msg.payload) {
+              if (msg.payload.entry) {
+                root.lastPickedColor = msg.payload.entry;
+              }
+              root.colorPicked(msg.payload);
+            }
           } else if (msg.type === "screen_frozen") {
             if (msg.payload) {
               if (msg.payload.file_path) {
@@ -1121,6 +1210,10 @@ Item {
             root.appToggleRequested({ "app": "weather" });
           } else if (msg.type === "open_weather") {
             root.appOpenRequested({ "app": "weather" });
+          } else if (msg.type === "toggle_color_picker") {
+            root.appToggleRequested({ "app": "color_picker" });
+          } else if (msg.type === "open_color_picker") {
+            root.appOpenRequested({ "app": "color_picker" });
           } else if (msg.type === "toggle_settings") {
             SettingsService.toggle(msg.payload ? msg.payload.category : "");
           } else if (msg.type === "open_settings") {

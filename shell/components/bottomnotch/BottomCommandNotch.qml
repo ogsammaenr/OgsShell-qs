@@ -460,6 +460,35 @@ FocusScope {
       return
     }
 
+    // 4.5. Color Picker (:color / :pick / :colors)
+    if (verb === "color" || verb === "colors" || verb === "pick" || (verb.length > 0 && ("color".startsWith(verb) || "pick".startsWith(verb)))) {
+      let colorOpts = [
+        { "cmd": ":color",         "key": "",        "title": "Ekrandan Renk Seç (hyprpicker)", "sub": "Aktif formatta yakalar ve panoya kopyalar" },
+        { "cmd": ":color history", "key": "history", "title": "Renk Geçmişi & Favoriler",       "sub": "Dynamic Island Renk Seçici stüdyo panelini açar" },
+        { "cmd": ":color hex",     "key": "hex",     "title": "Renk Seç · HEX",                 "sub": "Tek seferlik #RRGGBB formatında kopyalar" },
+        { "cmd": ":color rgb",     "key": "rgb",     "title": "Renk Seç · RGB",                 "sub": "Tek seferlik rgb(R, G, B) formatında kopyalar" },
+        { "cmd": ":color hsl",     "key": "hsl",     "title": "Renk Seç · HSL",                 "sub": "Tek seferlik hsl(H, S%, L%) formatında kopyalar" },
+        { "cmd": ":color oklch",   "key": "oklch",   "title": "Renk Seç · OKLCH",               "sub": "Tek seferlik oklch(L C H) formatında kopyalar" }
+      ]
+      for (let ci = 0; ci < colorOpts.length; ci++) {
+        let co = colorOpts[ci]
+        if (verb === "colors" && co.key !== "history") continue
+        if (arg1 === "" || co.key.indexOf(arg1) !== -1 || co.title.toLowerCase().indexOf(arg1) !== -1) {
+          suggestionsModel.append({
+            "type": "action",
+            "title": co.title,
+            "subtitle": co.sub,
+            "command": co.cmd,
+            "themeId": "color",
+            "color1": "", "color2": "", "color3": "", "color4": "",
+            "isActive": false,
+            "thumb": ""
+          })
+        }
+      }
+      return
+    }
+
     // 5. Session & Power Actions
     let powerActions = [
       { "cmd": ":lock", "title": "Ekranı Kilitle", "sub": "ogsShell kilit ekranı ile masaüstünü kilitler", "icon": "󰌾" },
@@ -490,6 +519,7 @@ FocusScope {
       let menuHints = [
         { "c": ":theme ", "t": "🎨 Tema Değiştir", "s": "Tokyo Night, Catppuccin, Everforest..." },
         { "c": ":wall ", "t": "🖼️ Duvar Kağıdı", "s": "Temaya ait havuz veya :wall next" },
+        { "c": ":color", "t": "󰈊 Renk Seçici", "s": "hyprpicker (:color [hex|rgb|hsl|oklch|history])" },
         { "c": ":set ", "t": "⚙️ Kabuk Ayarları", "s": "focus, factor, corners, dnd, volume..." },
         { "c": ":lock", "t": "󰌾 Oturumu Kilitle", "s": "ogsShell yerel kilit ekranını başlatır" },
         { "c": ":sleep", "t": "󰤄 Uyku Modu", "s": "systemctl suspend" },
@@ -601,6 +631,20 @@ FocusScope {
       }
       executeExternal(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
       BottomNotchService.close()
+      return
+    }
+
+    // 4.5. Color Picker (:color / :pick / :colors)
+    if (verb === "color" || verb === "colors" || verb === "pick") {
+      BottomNotchService.close()
+      if (!ipc) return
+      if (verb === "colors" || arg1 === "history" || arg1 === "panel" || arg1 === "view") {
+        ipc.sendAction("toggle_color_picker", {})
+      } else if (arg1 === "hex" || arg1 === "rgb" || arg1 === "hsl" || arg1 === "oklch") {
+        ipc.pickColor(arg1)
+      } else {
+        ipc.pickColor("")
+      }
       return
     }
 

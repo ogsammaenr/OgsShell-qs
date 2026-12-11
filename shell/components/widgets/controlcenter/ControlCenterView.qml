@@ -8,7 +8,8 @@ Item {
   id: root
 
   property var ipc
-  property string currentView: "MAIN" // "MAIN" | "WIFI" | "BLUETOOTH" | "NOTIFICATIONS" | "CLIPBOARD" | "KEYBOARD" | "THEMES" | "AUDIO_MIXER" | "WEATHER"
+  property string currentView: "MAIN" // "MAIN" | "WIFI" | "BLUETOOTH" | "NOTIFICATIONS" | "CLIPBOARD" | "KEYBOARD" | "THEMES" | "AUDIO_MIXER" | "WEATHER" | "COLOR_PICKER"
+  signal pickColorRequested(string formatOverride)
 
   function resetToMain() {
     currentView = "MAIN"
@@ -18,6 +19,7 @@ Item {
     if (v && v.length > 0) {
       let target = v.toUpperCase()
       if (target === "AUDIO" || target === "MIXER") target = "AUDIO_MIXER"
+      else if (target === "COLOR" || target === "COLORS") target = "COLOR_PICKER"
       currentView = target
     } else {
       currentView = "MAIN"
@@ -35,6 +37,7 @@ Item {
     if (currentView === "MAIN") return mainGridDims.islandWidth
     if (currentView === "THEMES") return 540
     if (currentView === "WEATHER") return 548
+    if (currentView === "COLOR_PICKER") return 500
     if (currentView === "AUDIO_MIXER") return 490
     return 480
   }
@@ -42,6 +45,7 @@ Item {
     if (currentView === "MAIN") return mainGridDims.islandHeight
     if (currentView === "THEMES") return 356
     if (currentView === "WEATHER") return 440
+    if (currentView === "COLOR_PICKER") return 360
     if (currentView === "AUDIO_MIXER") return 350
     return 330
   }
@@ -59,6 +63,9 @@ Item {
       visible: root.currentView === "MAIN"
       onOpenView: viewName => {
         root.currentView = viewName
+      }
+      onPickColorRequested: fmt => {
+        root.pickColorRequested(fmt)
       }
     }
 
@@ -147,6 +154,18 @@ Item {
       sourceComponent: WeatherView {
         ipc: root.ipc
         onBackRequested: root.currentView = "MAIN"
+      }
+    }
+
+    // 10. Color Picker Studio Sub-App (Lazy Loaded)
+    Loader {
+      anchors.fill: parent
+      active: root.currentView === "COLOR_PICKER"
+      visible: active
+      sourceComponent: ColorPickerView {
+        ipc: root.ipc
+        onBackRequested: root.currentView = "MAIN"
+        onPickRequested: fmt => root.pickColorRequested(fmt)
       }
     }
   }

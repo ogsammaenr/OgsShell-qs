@@ -67,6 +67,7 @@ Item {
   property string transientType: activeNotification ? (activeNotification.type || "normal") : "normal"
   property string transientThumbnail: activeNotification ? (activeNotification.thumbnail || "") : ""
   property string transientFilePath: activeNotification ? (activeNotification.filePath || "") : ""
+  property string transientSwatchColor: activeNotification ? (activeNotification.swatchColor || "") : ""
   property var transientAction: activeNotification ? (activeNotification.action || null) : null
 
   // Dismiss & Slide Transition States
@@ -253,6 +254,36 @@ Item {
         action: null
       });
     }
+
+    function onColorPicked(payload) {
+      if (!payload || !payload.entry) return;
+      // Subtle confirmation cue (focused screen only to prevent multi-monitor duplicate playback)
+      if (root.isScreenFocused && Config.audioFeedbackEnabled && root.audioFeedback && root.audioFeedback.playFeedbackSound) {
+        root.audioFeedback.playFeedbackSound();
+      }
+      let entry = payload.entry;
+      let copiedVal = payload.copied_value || entry.hex || "";
+      let secondaryVal = payload.secondary_value || entry.rgb || "";
+      let hexSwatch = entry.hex || "#89B4FA";
+      root.enqueueNotification({
+        id: "color_" + Date.now(),
+        summary: copiedVal + "  ·  Kopyalandı",
+        body: secondaryVal,
+        appName: "Renk Seçici",
+        urgency: "normal",
+        icon: "",
+        timeoutMs: 4000,
+        desktopEntry: "",
+        type: "color",
+        thumbnail: "",
+        filePath: "",
+        swatchColor: hexSwatch,
+        action: function() {
+          root.clearNotificationStack();
+          root.openApp("COLOR_PICKER", "", true);
+        }
+      });
+    }
   }
 
   // App routing and toggle methods
@@ -307,7 +338,7 @@ Item {
       return;
     }
 
-    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER") {
+    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER" || target === "COLOR_PICKER" || target === "COLOR" || target === "COLORS") {
       let sub = "MAIN";
       if (target === "THEMES" || target === "THEME") sub = "THEMES";
       else if (target === "NOTIFICATIONS" || target === "NOTIFICATION") sub = "NOTIFICATIONS";
@@ -317,6 +348,7 @@ Item {
       else if (target === "KEYBOARD") sub = "KEYBOARD";
       else if (target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") sub = "AUDIO_MIXER";
       else if (target === "WEATHER") sub = "WEATHER";
+      else if (target === "COLOR_PICKER" || target === "COLOR" || target === "COLORS") sub = "COLOR_PICKER";
       else if (subview && subview.length > 0) sub = subview.toUpperCase();
 
       if (root.stateMode === "EXPANDED" && root.expandedActiveTab === "CONTROL_CENTER" && controlCenterLoader.item && controlCenterLoader.item.currentView === sub) {
@@ -367,7 +399,7 @@ Item {
       return;
     }
 
-    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER") {
+    if (target === "CONTROL_CENTER" || target === "THEMES" || target === "THEME" || target === "NOTIFICATIONS" || target === "NOTIFICATION" || target === "CLIPBOARD" || target === "WIFI" || target === "BLUETOOTH" || target === "KEYBOARD" || target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER" || target === "WEATHER" || target === "COLOR_PICKER" || target === "COLOR" || target === "COLORS") {
       let sub = "MAIN";
       if (target === "THEMES" || target === "THEME") sub = "THEMES";
       else if (target === "NOTIFICATIONS" || target === "NOTIFICATION") sub = "NOTIFICATIONS";
@@ -377,6 +409,7 @@ Item {
       else if (target === "KEYBOARD") sub = "KEYBOARD";
       else if (target === "AUDIO" || target === "MIXER" || target === "AUDIO_MIXER") sub = "AUDIO_MIXER";
       else if (target === "WEATHER") sub = "WEATHER";
+      else if (target === "COLOR_PICKER" || target === "COLOR" || target === "COLORS") sub = "COLOR_PICKER";
       else if (subview && subview.length > 0) sub = subview.toUpperCase();
 
       root.controlCenterInitialView = sub;
@@ -415,6 +448,25 @@ Item {
         gc()
       }
     }
+  }
+
+  property string _pendingColorPickFormat: ""
+  Timer {
+    id: deferredColorPickTimer
+    interval: 150
+    repeat: false
+    onTriggered: {
+      if (root.ipc && root.ipc.pickColor) {
+        root.ipc.pickColor(root._pendingColorPickFormat)
+      }
+      root._pendingColorPickFormat = ""
+    }
+  }
+
+  function triggerColorPick(formatOverride) {
+    root._pendingColorPickFormat = formatOverride || ""
+    root.collapse()
+    deferredColorPickTimer.restart()
   }
 
   // Collapse / Dismiss helper method
@@ -1462,6 +1514,7 @@ Item {
           notificationType: root.transientType
           thumbnail: root.transientThumbnail
           filePath: root.transientFilePath
+          swatchColor: root.transientSwatchColor
           openAction: root.transientAction
         }
       }
@@ -1492,6 +1545,7 @@ Item {
           notificationType: root.incomingNotification ? (root.incomingNotification.type || "normal") : "normal"
           thumbnail: root.incomingNotification ? (root.incomingNotification.thumbnail || "") : ""
           filePath: root.incomingNotification ? (root.incomingNotification.filePath || "") : ""
+          swatchColor: root.incomingNotification ? (root.incomingNotification.swatchColor || "") : ""
           openAction: root.incomingNotification ? (root.incomingNotification.action || null) : null
         }
       }
@@ -1544,6 +1598,7 @@ Item {
         visible: active
         sourceComponent: ControlCenterView {
           ipc: root.ipc
+          onPickColorRequested: fmt => root.triggerColorPick(fmt)
         }
         onLoaded: {
           let initial = root.controlCenterInitialView

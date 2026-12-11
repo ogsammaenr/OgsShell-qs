@@ -315,11 +315,49 @@ Item {
     }
 
     // -----------------------------------------------------------------------
+    // C5. COLOR PICKER PREVIEW
+    // -----------------------------------------------------------------------
+    Item {
+      visible: root.widgetId === "color_picker"
+      anchors.fill: parent
+      Rectangle {
+        visible: !root.isSwiss
+        anchors.fill: parent; radius: root.effRadius
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0.0; color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.22) }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+      }
+      Row {
+        visible: !root.isCompact1x1
+        anchors.centerIn: parent; spacing: 6
+        Rectangle {
+          width: Math.max(16, Math.round(20 * root.previewScale))
+          height: width; radius: 6; color: Style.accent
+          anchors.verticalCenter: parent.verticalCenter
+          Text { anchors.centerIn: parent; text: "󰈊"; font.pixelSize: Math.max(9, Math.round(11 * root.previewScale)); color: "#FFFFFF" }
+        }
+        Column {
+          anchors.verticalCenter: parent.verticalCenter; spacing: 1
+          Text { text: "#A7C080"; font.family: Style.fontDisplay; font.pixelSize: Math.max(8, Math.round(10 * root.previewScale)); font.weight: Font.Bold; color: Style.textPrimary }
+          Text { text: "Renk Seçici"; font.family: Style.fontText; font.pixelSize: Math.max(7, Math.round(8 * root.previewScale)); color: Style.textMuted }
+        }
+      }
+      Column {
+        visible: root.isCompact1x1
+        anchors.centerIn: parent; spacing: 1
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰈊"; font.pixelSize: Math.max(12, Math.round(15 * root.previewScale)); color: Style.accent }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Renk"; font.family: Style.fontDisplay; font.pixelSize: Math.max(8, Math.round(9 * root.previewScale)); font.weight: Font.DemiBold; color: Style.textSecondary }
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // D. STANDALONE WI-FI / BLUETOOTH / MEDIA / GENERIC COMPACT & WIDE TILES
     // -----------------------------------------------------------------------
     Item {
       visible: root.widgetId !== "connectivity_duo" && root.widgetId !== "brightness" && root.widgetId !== "volume" && root.widgetId !== "telemetry"
-        && root.widgetId !== "capture_suite" && root.widgetId !== "currency" && root.widgetId !== "weather"
+        && root.widgetId !== "capture_suite" && root.widgetId !== "currency" && root.widgetId !== "weather" && root.widgetId !== "color_picker"
       anchors.fill: parent
 
       // Atmospheric artwork-style gradient backdrop preview for Media tile
